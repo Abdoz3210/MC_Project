@@ -1,0 +1,68 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/chat_models.dart';
+import '../data/chat_source.dart';
+import 'messages_screen.dart';
+
+/// The user's conversations, live from Firestore (read-only).
+class ConversationsScreen extends StatelessWidget {
+  const ConversationsScreen({
+    super.key,
+    required this.userId,
+    required this.source,
+    required this.onSignOut,
+  });
+
+  final String userId;
+  final ChatSource source;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Conversations'),
+        actions: [
+          IconButton(icon: const Icon(Icons.logout), tooltip: 'Sign out', onPressed: onSignOut),
+        ],
+      ),
+      // StreamBuilder rebuilds every time Firestore sends new data, like collecting a Flow on Android.
+      body: StreamBuilder<List<ConversationSummary>>(
+        stream: source.conversations(userId),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(child: Text('Could not load conversations.'));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final conversations = snapshot.data!;
+          if (conversations.isEmpty) {
+            return const Center(child: Text('No conversations yet.'));
+          }
+          return ListView.separated(
+            itemCount: conversations.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, i) {
+              final c = conversations[i];
+              return ListTile(
+                leading: CircleAvatar(child: Text(c.title.isEmpty ? '?' : c.title[0].toUpperCase())),
+                title: Text(c.title),
+                subtitle: Text(c.lastMessageText, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => MessagesScreen(
+                      conversation: c,
+                      userId: userId,
+                      source: source,
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
