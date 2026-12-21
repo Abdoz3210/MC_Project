@@ -18,6 +18,21 @@ interface ConversationDao {
     @Query("SELECT * FROM conversations ORDER BY lastMessageAt DESC")
     fun observeAll(): Flow<List<ConversationEntity>>
 
+    @Query("SELECT * FROM conversations WHERE id = :id")
+    fun observe(id: String): Flow<ConversationEntity?>
+
+    @Query("UPDATE conversations SET title = :title WHERE id = :id")
+    suspend fun setTitle(id: String, title: String)
+
+    @Query("UPDATE conversations SET description = :description WHERE id = :id")
+    suspend fun setDescription(id: String, description: String)
+
+    @Query("UPDATE conversations SET onlyAdminsEdit = :enabled WHERE id = :id")
+    suspend fun setOnlyAdminsEdit(id: String, enabled: Boolean)
+
+    @Query("UPDATE conversations SET onlyAdminsSend = :enabled WHERE id = :id")
+    suspend fun setOnlyAdminsSend(id: String, enabled: Boolean)
+
     @Query("SELECT isGroup FROM conversations WHERE id = :id")
     fun observeIsGroup(id: String): Flow<Boolean?>
 
@@ -72,7 +87,7 @@ interface MessageDao {
     suspend fun markSentIfPending(id: String)
 
     /** Messages from the other person that this phone has not yet reported as read. */
-    @Query("SELECT * FROM messages WHERE conversationId = :conversationId AND senderId != :me AND status != 'READ'")
+    @Query("SELECT * FROM messages WHERE conversationId = :conversationId AND senderId != :me AND status != 'READ' AND event IS NULL")
     suspend fun unreadIncoming(conversationId: String, me: String): List<MessageEntity>
 
     @Query("UPDATE messages SET body = :body WHERE id = :id")
@@ -88,7 +103,7 @@ interface MessageDao {
 @Dao
 interface MemberDao {
 
-    @Query("SELECT * FROM members WHERE conversationId = :conversationId")
+    @Query("SELECT * FROM members WHERE conversationId = :conversationId ORDER BY position")
     fun observe(conversationId: String): Flow<List<MemberEntity>>
 
     @Query("SELECT * FROM members WHERE conversationId = :conversationId")
@@ -96,6 +111,15 @@ interface MemberDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(members: List<MemberEntity>)
+
+    @Query("DELETE FROM members WHERE conversationId = :conversationId AND userId = :userId")
+    suspend fun remove(conversationId: String, userId: String)
+
+    @Query("UPDATE members SET isAdmin = :admin WHERE conversationId = :conversationId AND userId = :userId")
+    suspend fun setAdmin(conversationId: String, userId: String, admin: Boolean)
+
+    @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM members WHERE conversationId = :conversationId")
+    suspend fun nextPosition(conversationId: String): Int
 
     @Query("DELETE FROM members WHERE conversationId = :conversationId")
     suspend fun deleteForConversation(conversationId: String)
