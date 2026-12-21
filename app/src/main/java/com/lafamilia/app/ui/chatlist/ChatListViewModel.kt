@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lafamilia.app.AppGraph
 import com.lafamilia.app.domain.ChatRepository
+import com.lafamilia.app.domain.SyncStatus
 import com.lafamilia.app.domain.Conversation
 import com.lafamilia.app.domain.User
 import kotlinx.coroutines.CancellationException
@@ -12,24 +13,45 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ChatListViewModel(
-    private val repository: ChatRepository = AppGraph.chatRepository
+    private val repository: ChatRepository = AppGraph.chatRepository,
+    private val syncStatus: SyncStatus = AppGraph.syncStatus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatListUiState())
     val uiState: StateFlow<ChatListUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
+    private var conversationsJob: Job? = null
 
     init {
+        loadConversations()
         viewModelScope.launch {
-            repository.observeConversations().collect { list ->
-                _uiState.update { it.copy(conversations = list, isLoading = false) }
-            }
+            syncStatus.failed.collect { failed -> _uiState.update { it.copy(syncFailed = failed) } }
         }
+    }
+
+    /** Reads the saved chats. If that fails, the screen shows an error with Retry instead of spinning forever. */
+    private fun loadConversations() {
+        conversationsJob?.cancel()
+        conversationsJob = viewModelScope.launch {
+            repository.observeConversations()
+                .catch { _uiState.update { it.copy(isLoading = false, loadFailed = true) } }
+                .collect { list ->
+                    _uiState.update { it.copy(conversations = list, isLoading = false, loadFailed = false) }
+                }
+        }
+    }
+
+    /** The Retry button: read the chats again and ask Firestore to sync again. */
+    fun retry() {
+        _uiState.update { it.copy(isLoading = true, loadFailed = false) }
+        loadConversations()
+        syncStatus.retry()
     }
 
     fun onQueryChange(value: String) {

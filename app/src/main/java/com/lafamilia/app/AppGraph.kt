@@ -12,6 +12,7 @@ import com.lafamilia.app.data.local.AppDatabase
 import com.lafamilia.app.data.remote.FirestoreSync
 import com.lafamilia.app.data.remote.MessageSender
 import com.lafamilia.app.domain.ChatRepository
+import com.lafamilia.app.domain.SyncStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,6 +32,9 @@ object AppGraph {
     lateinit var chatRepository: ChatRepository
         private set
 
+    /** Did the last Firestore sync work? The chat list shows an error with Retry when it did not. */
+    val syncStatus = SyncStatus()
+
     /** The in-app assistant (Phase 2, agentic support). Uses the same repository as the screens. */
     val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient()) }
 
@@ -43,11 +47,13 @@ object AppGraph {
             .addMigrations(AppDatabase.MIGRATION_1_2)
             .build()
         messageSender = MessageSender(database, firestore)
+        val sync = FirestoreSync(database, firestore, scope, syncStatus)
+        syncStatus.onRetry { sync.restart() }
         chatRepository = RoomChatRepository(
             database = database,
             firestore = firestore,
             authRepository = authRepository,
-            sync = FirestoreSync(database, firestore, scope),
+            sync = sync,
             workManager = WorkManager.getInstance(app),
             prefs = app.getSharedPreferences("lafamilia_sync", Context.MODE_PRIVATE),
             scope = scope

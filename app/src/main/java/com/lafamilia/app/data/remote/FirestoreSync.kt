@@ -11,6 +11,7 @@ import com.lafamilia.app.data.local.MessageEntity
 import com.lafamilia.app.data.local.parseStatus
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.domain.MessageStatusRules
+import com.lafamilia.app.domain.SyncStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -22,7 +23,8 @@ import kotlinx.coroutines.launch
 class FirestoreSync(
     private val database: AppDatabase,
     private val firestore: FirebaseFirestore,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val status: SyncStatus = SyncStatus()
 ) {
 
     private var conversationListener: ListenerRegistration? = null
@@ -35,9 +37,19 @@ class FirestoreSync(
         conversationListener = firestore.collection(MessageSender.CONVERSATIONS)
             .whereArrayContains("members", uid)
             .addSnapshotListener { snapshot, error ->
-                if (error != null || snapshot == null) return@addSnapshotListener
+                if (error != null || snapshot == null) {
+                    status.reportFailure()
+                    return@addSnapshotListener
+                }
+                status.reportSuccess()
                 scope.launch { handleConversations(snapshot) }
             }
+    }
+
+    /** Retry after an error: listen again for the same user. */
+    fun restart() {
+        val uid = userId
+        if (uid.isNotEmpty()) start(uid)
     }
 
     fun stop() {
