@@ -44,8 +44,7 @@ email and password, finds other users by name, and chats with them in real time.
 Every message is saved on the device first (Room) and synced through Firebase
 Firestore, so conversations open without a connection and messages written offline
 are sent automatically when the device reconnects. The app runs in English and
-Arabic (right-to-left) with light and dark themes. It does not cover calls, media
-or group administration.
+Arabic (right-to-left) with light and dark themes. It does not cover calls or media.
 
 The design follows the **Pulse Chat** web app, which we used as the reference for two
 ideas: a visible per-message status (`SENT` → `DELIVERED` → `READ`, or `FAILED` with
@@ -63,6 +62,7 @@ retry) and an offline outbox that queues messages and retries them.
 | Settings | Language (English / Arabic with RTL), light / dark / system theme, notifications, saved with DataStore |
 | Profile | Display name and status |
 | Group chats | Named groups of 3 or more; sender names on bubbles; Delivered / Read when every member has it |
+| Group admin | Group info screen: description, members with roles, add / remove members, make admin, "only admins can send / edit info", leave with admin handover, notice lines in the chat |
 
 ### Nice-to-have (if time allows)
 
