@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "appTitle": "La Familia",
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign in",
+  "emptyFields": "Please enter your email and password.",
+  "signInFailed": "Sign-in failed. Check your email and password.",
+  "conversations": "Conversations",
+  "signOut": "Sign out",
+  "noConversations": "No conversations yet.",
+  "loadFailed": "Could not load conversations.",
+  "noMessages": "No messages yet."
+}
