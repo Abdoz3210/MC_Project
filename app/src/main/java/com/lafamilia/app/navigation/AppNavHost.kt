@@ -11,7 +11,7 @@ import com.lafamilia.app.AppGraph
 import com.lafamilia.app.ui.auth.LoginScreen
 import com.lafamilia.app.ui.auth.RegisterScreen
 import com.lafamilia.app.ui.chat.ChatScreen
-import com.lafamilia.app.ui.chatlist.ChatListScreen
+import com.lafamilia.app.ui.app.AdaptiveChatList
 import com.lafamilia.app.ui.profile.ProfileScreen
 import com.lafamilia.app.ui.settings.SettingsScreen
 
@@ -52,8 +52,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         }
 
         composable(Screen.ChatList.route) {
-            ChatListScreen(
-                onOpenChat = { conversationId -> navController.navigate(Screen.Chat.createRoute(conversationId)) },
+            AdaptiveChatList(
+                onOpenChatFullScreen = { conversationId -> navController.navigate(Screen.Chat.createRoute(conversationId)) },
                 onOpenProfile = { navController.navigate(Screen.Profile.route) },
                 onOpenSettings = { navController.navigate(Screen.Settings.route) }
             )

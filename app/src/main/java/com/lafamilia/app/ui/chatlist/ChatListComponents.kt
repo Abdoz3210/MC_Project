@@ -108,7 +108,12 @@ internal fun ConversationRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    // TalkBack reads "double-tap and hold to Show options" instead of a silent long-press.
+                    onLongClickLabel = stringResource(R.string.a11y_conversation_options)
+                )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

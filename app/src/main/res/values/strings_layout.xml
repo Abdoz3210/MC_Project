@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tablet / landscape layout and accessibility (Phase 2) -->
+    <string name="layout_pick_a_chat">Pick a conversation to start chatting</string>
+    <string name="a11y_conversation_options">Show options</string>
+    <string name="a11y_message_options">Edit or delete</string>
+    <string name="a11y_retry">Retry sending</string>
+</resources>
