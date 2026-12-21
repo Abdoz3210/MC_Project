@@ -22,7 +22,11 @@ data class ChatListUiState(
     /** true while the "Archived" section is shown instead of the main list. */
     val showArchived: Boolean = false,
     /** One-shot navigation request: set when a chat should open, cleared once it did. */
-    val openChatId: String? = null
+    val openChatId: String? = null,
+    /** Reading the saved chats failed (issue #59): the list shows an error with Retry. */
+    val loadFailed: Boolean = false,
+    /** Firestore could not refresh the chats; the saved ones still show, with a Retry bar on top. */
+    val syncFailed: Boolean = false
 ) {
     val visibleConversations: List<Conversation>
         get() = ConversationFilter.arrange(conversations, query, archived = showArchived)
