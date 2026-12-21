@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_add_message">أضف إلى لوحة العائلة</string>
+    <string name="board_not_installed">ثبّت تطبيق لوحة لا فاميليا أولاً</string>
+    <string name="board_title">لوحة العائلة</string>
+    <string name="board_body">الملاحظات وقائمة المشتريات والمواعيد القادمة، مشتركة مع عائلتك في تطبيق لوحة لا فاميليا.</string>
+    <string name="board_open">افتح لوحة العائلة</string>
+</resources>
