@@ -104,7 +104,9 @@ class FirestoreLiveStatus(
             PresenceRules.isTyping(latest, clock())
         }.distinctUntilChanged()
 
+    /** The other person of a one-to-one chat. Groups have no single dot, so null. */
     private fun otherMember(doc: DocumentSnapshot?): String? {
+        if (doc?.getBoolean(FirestoreSync.IS_GROUP) == true) return null
         val me = currentUserId()
         return (doc?.get("members") as? List<*>)?.filterIsInstance<String>()?.firstOrNull { it != me }
     }
