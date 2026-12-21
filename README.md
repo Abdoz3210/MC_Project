@@ -254,7 +254,7 @@ test: add unit tests for offline queue
 
 - Wireframes and navigation graph: [`docs/wireframes/`](docs/wireframes/)
 - Architecture and data model diagrams: [`docs/diagrams/`](docs/diagrams/)
-- 2-page abstract (ACM format): `docs/abstract.pdf` _(added in M5)_
+- 2-page abstract (ACM format): [`docs/abstract.pdf`](docs/abstract.pdf) (source: [`docs/abstract/abstract.tex`](docs/abstract/abstract.tex), built with `tectonic` or on Overleaf)
 
 ---
 

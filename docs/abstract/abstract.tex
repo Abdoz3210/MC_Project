@@ -5,6 +5,9 @@
 \documentclass[sigconf,nonacm]{acmart}
 
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 
 \settopmatter{printacmref=false, printccs=false, printfolios=false}
 \pagestyle{plain}
@@ -12,165 +15,252 @@
 \begin{document}
 
 \title{La Familia: An Offline-First Family Chat App for Android}
-\subtitle{Mobile Computing (FNI-421), Phase~1}
+\subtitle{Mobile Computing (FNI-421), Phases~1 and~2}
 
 \author{Rana Ahmed ElAhmedy}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Abdelrhman Salah Ahmed}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Alaa Ahmed Yagoub Eissa}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Abdelrhman Abdelrahman Hosnie Abdelradi}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Youssef Emad}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Muhammed Kamel}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 
 \renewcommand{\shortauthors}{ElAhmedy et al.}
 
 \begin{abstract}
 Messaging apps assume a stable connection, yet many families live with slow or
 interrupted mobile data. La Familia is an Android chat app in which a conversation
-never depends on the network being available at the moment a message is written.
-It is built with Kotlin and Jetpack Compose; a Room database is the single source of
-truth, WorkManager delivers queued messages with exponential back-off, and Firebase
-Firestore synchronises devices in real time. The app supports accounts, user search,
-one-to-one chats with edit, delete and retry, delivered and read receipts,
-per-user pin, mute and archive, English and Arabic with right-to-left layout, light and
-dark themes saved with DataStore, and sharing through implicit Intents. Business rules
-are pure Kotlin functions covered by 51 unit tests, and the project passes Android lint
-with no warnings.
+never depends on the network being available when a message is written. It is built
+with Kotlin and Jetpack Compose; Room is the single source of truth, WorkManager
+delivers queued messages with back-off, and Firebase Firestore synchronises devices in
+real time. Phase~2 adds an in-app assistant that uses a large language model with tool
+calling but never sends anything without the user's confirmation, a Flutter companion
+app on the same backend, presence and typing indicators, and an accessibility pass.
+Business rules are pure Kotlin covered by 110 JVM unit tests, with Mockito for
+dependencies and Espresso and Compose tests on the device.
 \end{abstract}
 
-\keywords{Android, Jetpack Compose, Room, WorkManager, Firebase Firestore, DataStore,
-offline-first, Intents, localisation}
+\keywords{Android, Jetpack Compose, Room, WorkManager, Firestore, offline-first,
+LLM agents, tool calling, Flutter, Mockito, Espresso}
 
 \maketitle
 
 \section{Problem}
-Popular messengers treat the network as always present: when the connection drops, the
-composer still accepts text but the message silently waits, fails, or is lost when the
-app is closed. Families who share a single data plan or live in areas with weak coverage
-need the opposite behaviour. A message written offline should be saved at once, shown
-with an honest status, and delivered automatically later, and the history of every
-conversation should be readable without a connection. Our goal for Phase~1 was a
-complete, small messenger that demonstrates this offline-first design together with the
-course topics: a Compose user interface, Intents, persistence with full CRUD, and clean,
-tested Kotlin.
+Popular messengers treat the network as always present: when the connection drops, a
+message silently waits, fails, or is lost when the app closes. Families who share a data
+plan or live with weak coverage need the opposite. A message written offline should be
+saved at once, shown with an honest status, and delivered automatically later, and every
+conversation should stay readable without a connection. On top of this, Phase~2 asked
+for agentic support, Flutter as an outside project, and automated tests.
 
 \section{Solution and Architecture}
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, minimum height=5.2mm, inner sep=2pt, font=\scriptsize, align=center},
+      lay/.style={font=\scriptsize\bfseries, anchor=east},
+      arr/.style={-{Stealth[length=1.6mm]}, thick}]
+    \node[box, minimum width=78mm] (ui) {Compose screens: login $\cdot$ chat list $\cdot$ thread $\cdot$ settings $\cdot$ assistant panel};
+    \node[box, minimum width=78mm, below=3mm of ui] (vm) {ViewModels \;$\rightarrow$\; immutable UI state as \texttt{StateFlow}};
+    \node[box, minimum width=78mm, below=3mm of vm] (rules) {Pure Kotlin rules: validation, filters, status, retry, presence};
+    \node[box, minimum width=37mm, below=3mm of rules.south west, anchor=north west] (repo) {\texttt{ChatRepository}\\(Room implementation)};
+    \node[box, minimum width=37mm, below=3mm of rules.south east, anchor=north east] (agent) {\texttt{ChatAgent}\\tool loop + confirm};
+    \node[box, minimum width=17mm, below=4mm of repo.south west, anchor=north west] (room) {Room};
+    \node[box, minimum width=18mm, right=2mm of room] (wm) {WorkManager};
+    \node[box, minimum width=17mm, below=4mm of agent.south west, anchor=north west] (fs) {Firestore};
+    \node[box, minimum width=18mm, right=2mm of fs] (llm) {Gemini};
+    \draw[arr] (ui) -- (vm);
+    \draw[arr] (vm) -- (rules);
+    \draw[arr] (rules.south -| repo) -- (repo);
+    \draw[arr] (rules.south -| agent) -- (agent);
+    \draw[arr] (agent.west) -- (repo.east);
+    \draw[arr] (repo.south -| room) -- (room);
+    \draw[arr] (repo.south -| wm) -- (wm);
+    \draw[arr] (wm.east) -- (fs.west);
+    \draw[arr] (agent.south -| llm) -- (llm);
+    \draw[arr, dashed] (fs.south) to[out=-150, in=-30] (room.south);
+  \end{tikzpicture}
+  \caption{Layers of La Familia. Screens read only Room through the repository;
+  Firestore is a sync channel (dashed: listeners copy changes into Room). The agent uses the same repository, and its writes wait
+  for the user's confirmation.}
+  \label{fig:arch}
+\end{figure}
+
 La Familia is a single-activity app with unidirectional data flow. Each screen is a
-composable driven by a \texttt{ViewModel} that exposes one immutable UI-state object
-through a Kotlin \texttt{StateFlow}; user actions are plain function calls back into the
-ViewModel. Screens only know a \texttt{ChatRepository} interface, which let six team
-members build their parts in parallel against one contract.
+composable driven by a \texttt{ViewModel} exposing one immutable UI state through a
+\texttt{StateFlow}. Screens only know a \texttt{ChatRepository} interface, which let six
+members build their parts in parallel.
 
-\textbf{Room as the single source of truth.} The production repository reads
-conversations and messages only from Room. DAO queries return \texttt{Flow}s, so the
-user interface redraws itself whenever a row changes, whether the change came from the
-user or from the server.
+\textbf{Room as the source of truth.} The repository reads conversations and messages
+only from Room, whose DAOs return \texttt{Flow}s, so the interface redraws on every
+change, local or remote.
 
-\textbf{Outbox with WorkManager.} Sending a message inserts it into Room with the status
-\textsc{queued} and enqueues a unique WorkManager job with a network constraint and
-exponential back-off. The worker writes the message to Firestore in a batch with the
-conversation's last-message preview. Because the document id is fixed, a retry can never
-create a duplicate. After repeated failures the message becomes \textsc{failed} and the
-user can tap it to retry.
+\textbf{Outbox.} Sending inserts the message into Room as \textsc{queued} and enqueues a
+WorkManager job with a network constraint and exponential back-off. The worker writes
+the message and the conversation preview in one Firestore batch; the id is created on
+the phone, so a retry never duplicates. After five failures the message becomes
+\textsc{failed} and can be retried with a tap.
 
-\textbf{Firestore to Room.} A snapshot listener on the user's conversations, and one on
-each conversation's messages, copies additions, edits and deletions into Room. The
-receiving phone writes a \texttt{deliveredAt} timestamp when a message arrives and a
-\texttt{readAt} timestamp when the chat is opened; the sender's phone turns them into
-\textsc{delivered} and \textsc{read}. A pure rule only lets a status move forward, so a
-late update can never turn ``read'' back into ``delivered''.
+\begin{figure}[h]
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw, rounded corners=6pt, minimum height=5mm, inner sep=2.5pt, font=\scriptsize\scshape},
+      arr/.style={-{Stealth[length=1.5mm]}, thick},
+      lbl/.style={font=\tiny, align=center}]
+    \node[st] (q) {queued};
+    \node[st, right=6mm of q] (s) {sending};
+    \node[st, right=6mm of s] (t) {sent};
+    \node[st, right=6mm of t] (d) {delivered};
+    \node[st, right=6mm of d] (r) {read};
+    \node[st, below=7mm of s] (f) {failed};
+    \draw[arr] (q) -- node[lbl, below]{online} (s);
+    \draw[arr] (s) -- node[lbl, above]{batch} (t);
+    \draw[arr] (t) -- node[lbl, above]{arrives} (d);
+    \draw[arr] (d) -- node[lbl, above]{opened} (r);
+    \draw[arr] (s.north) to[bend right=35] node[lbl, above]{error, back-off} (q.north);
+    \draw[arr] (s) -- node[lbl, right]{5th error} (f);
+    \draw[arr] (f.west) to[bend left=25] node[lbl, below left]{tap to retry} (q.south west);
+  \end{tikzpicture}
+  \caption{Life of a message. It is saved as \textsc{queued} before any network call;
+  receipts only move the status forward.}
+  \label{fig:status}
+\end{figure}
 
-\textbf{Security.} Firestore rules allow a signed-in user to read public profiles and to
-change only their own. Conversations and messages are visible only to members, only the
-sender may edit or delete a message, and the other member may add nothing except the two
-receipt fields.
+\textbf{Sync and receipts.} Snapshot listeners copy Firestore changes into Room. The
+receiver writes \texttt{deliveredAt} and \texttt{readAt}; a pure rule lets a status only
+move forward. Firestore rules restrict every conversation to its members.
+
+\textbf{Agent.} \texttt{ChatAgent} runs a loop: Gemini (through Firebase AI Logic)
+chooses one of five tools, the app runs it on the real repository, and the result goes
+back until the model answers, at most six steps. Read tools run at once; tools that send
+or start a chat only return a \emph{pending action} that the user confirms. The model is
+hidden behind an \texttt{LlmClient} interface, so the loop is tested with a scripted fake.
 
 \section{Features}
-Table~\ref{tab:features} maps the features to the course topics they demonstrate.
-
 \begin{table}[h]
   \caption{Features and the topics they cover}
   \label{tab:features}
   \small
-  \begin{tabular}{@{}p{0.30\linewidth}p{0.64\linewidth}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}
     \toprule
     Topic & Implementation in La Familia \\
     \midrule
-    Compose UI & Six screens in Material~3 (login, register, chat list, chat thread,
-                 profile, settings) plus a new-chat dialog; navigation with an auth gate \\
-    Intents & Invite through the share sheet (\texttt{ACTION\_SEND} with a chooser) and
-              feedback e-mail (\texttt{ACTION\_SENDTO}, \texttt{mailto:}) \\
-    Room CRUD & Create, read, edit and delete messages; create, update and remove
-                conversations; schema migration from version~1 to~2 \\
-    DataStore & Theme, language and notification settings, with reset \\
-    Background work & WorkManager outbox with constraints and back-off \\
-    Firebase & E-mail/password authentication and real-time Firestore sync \\
-    Localisation & English and Arabic with automatic right-to-left mirroring \\
+    Compose UI & Login, register, chat list, thread, profile, settings; two panes on tablets \\
+    Intents & Invite (\texttt{ACTION\_SEND}, chooser), feedback (\texttt{ACTION\_SENDTO}) \\
+    Room CRUD & Messages and conversations; migration from version~1 to~2 \\
+    DataStore & Theme, language and notification settings \\
+    Background & WorkManager outbox with constraints and back-off \\
+    Firebase & Authentication, real-time Firestore sync, presence \\
+    Agentic & LLM tool loop with user confirmation for every write \\
+    Flutter & Companion app reading the same Firestore data \\
+    Localisation & English and Arabic with right-to-left mirroring \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{Accounts.} Registration and login use Firebase Authentication with input
-validation and a password-strength hint. A signed-in user skips the login screen, and
-each user has a public profile (name and status) that others can search by name.
+\textbf{Conversations and messages.} The list shows the last message, time, an unread
+badge and the other member's presence dot; it can be searched, and a long press pins,
+mutes, archives or removes a chat for the current user only. Bubbles show one tick when
+the server has a message and two when it arrived or was read. Users edit their own
+messages and delete them with a few seconds to undo. The thread shows ``typing\ldots''
+from a short-lived Firestore field, and an offline banner and a sync error bar with
+Retry explain what the app is doing.
 
-\textbf{Conversations.} The list shows the last message, its time and an unread badge,
-and can be searched. A long press opens a menu to pin, mute, archive or remove a chat.
-These choices are stored per user, so two members of the same conversation can organise
-it differently. Pinned chats stay on top and archived chats move to their own section.
+\begin{figure}[b]
+  \centering
+  \begin{tikzpicture}[
+      b/.style={draw, rounded corners=3pt, minimum height=5mm, minimum width=17mm, inner sep=2pt, font=\scriptsize, align=center},
+      arr/.style={-{Stealth[length=1.5mm]}, thick},
+      lbl/.style={font=\tiny, align=center}]
+    \node[b] (u) {User\\request};
+    \node[b, right=7mm of u] (a) {\texttt{ChatAgent}};
+    \node[b, right=7mm of a] (m) {Gemini};
+    \node[b, below=7mm of a] (t) {Read tools\\(repository)};
+    \node[b, below=7mm of m] (p) {Pending\\action};
+    \node[b, below=7mm of u] (c) {User taps\\Send};
+    \draw[arr] (u) -- (a);
+    \draw[arr] (a) to[bend left=15] node[lbl, above]{prompt + tools} (m);
+    \draw[arr] (m) to[bend left=15] node[lbl, below]{tool call} (a);
+    \draw[arr] (a) to[bend left=12] (t);
+    \draw[arr] (t) to[bend left=12] node[lbl, left]{result} (a);
+    \draw[arr] (m) -- node[lbl, right]{write tool} (p);
+    \draw[arr] (p.south) -- ++(0,-3.5mm) -| node[lbl, below, pos=0.25]{shown with Send / Discard} (c.south);
+  \end{tikzpicture}
+  \caption{The agent loop (at most six steps). Reads run at once; writes become a
+  pending action that only the user can confirm.}
+  \label{fig:agent}
+\end{figure}
 
-\textbf{Messages.} Bubbles show the time and a status with ticks (one tick when the
-server has the message, two when it reached the other phone, two in the accent colour
-when it was read). Users can edit or delete their own messages.
+\textbf{Assistant.} A panel in the chat summarises the conversation or drafts a reply;
+the draft appears with Send and Discard (Figure~\ref{fig:agent}), so nothing leaves the phone by itself.
 
-\textbf{Personalisation.} Language and theme can be changed at runtime without
-restarting the app. Choosing Arabic mirrors every screen to right-to-left.
+\textbf{Flutter companion.} A separate Flutter project signs in to the same Firebase
+project and shows conversations and messages live, with the same colours, dark mode and
+Arabic right-to-left layout.
+
+\textbf{Accessibility.} Labels for every action, plural-aware unread counts for
+TalkBack, 48\,dp touch targets, and contrast of at least 4.5:1 for text, checked by a test.
 
 \section{Implementation and Results}
-The app targets Android~8.0 (API~26) and newer and is written entirely in Kotlin, with
-Jetpack Compose, Navigation Compose, Lifecycle ViewModels, Room with KSP, WorkManager,
-Preferences DataStore and the Firebase BoM.
+\begin{table}[h]
+  \caption{Automated tests}
+  \label{tab:tests}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}r>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+    \toprule
+    Suite & Tests & Tooling \\
+    \midrule
+    Business rules (validation, filters, status, retry, presence, contrast) & 57 & JUnit \\
+    Agent tool loop with a scripted model & 7 & JUnit, fake \texttt{LlmClient} \\
+    Repository fake, mappers and setup & 15 & JUnit \\
+    ViewModels and message sender & 31 & Mockito, coroutines-test \\
+    Chat list, thread, settings screens & 8 & Compose UI test \\
+    Share and e-mail intents & 2 & Espresso Intents \\
+    Flutter companion & 9 & flutter\_test \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-Rules that do not need Android, such as input validation, password strength, who may
-edit a message, time formatting, conversation filtering and ordering, entity mapping and
-status transitions, are pure Kotlin functions. They are covered by 51 JVM unit tests,
-together with an in-memory fake of the repository used to test create, read, update and
-delete without a device. All tests pass, Android lint reports no issues, and the build
-has no compiler warnings. The code uses \texttt{val} by default, no non-null assertions
-(\texttt{!!}), and Kotlin idioms such as scope functions, sequences and KTX helpers.
+The app targets Android~8.0 (API~26) and newer and uses Jetpack Compose, Navigation
+Compose, Room with KSP, WorkManager, DataStore, the Firebase BoM and Firebase AI Logic.
+Validation, filtering, status transitions, retry decisions, presence windows and colour
+contrast are pure Kotlin functions. In total 110 JVM unit tests pass, including
+Mockito tests of the ViewModels and the message sender. On the device, Compose UI tests
+cover the chat list, the chat thread and settings, and Espresso Intents checks the share
+and e-mail intents. The Flutter app has 9 widget tests with a fake data source.
 
-The work was split into six parts, one per member (foundation and accounts; conversation
-list; chat thread; Room, Firestore and WorkManager; settings, theme and localisation;
-Intents, tests and documentation). Each part was delivered as its own pull request
-against the shared repository contract and reviewed before merging. Because every read
-comes from Room, conversations stay readable in airplane mode; a message written offline
-shows ``waiting'' and is delivered automatically when the connection returns, and
-settings survive restarts.
+Table~\ref{tab:tests} lists the suites; every one runs from Gradle or the Flutter tool,
+so a reviewer can repeat them with one command each.
+
+Work was split into six parts, one per member, each delivered as reviewed pull requests
+against the shared contract. In airplane mode conversations stay readable, a new
+message shows ``waiting'' and is delivered when the connection returns, and settings
+survive restarts.
+
+\section{Lessons Learned}
+Agreeing on the \texttt{ChatRepository} interface first, with an in-memory fake, let six
+people work in parallel: every screen ran on the fake before Room and Firestore existed,
+and the same fake later drove the unit and UI tests. Keeping rules as pure functions
+made most of the logic testable in milliseconds, and moving the worker's retry decision
+out of \texttt{doWork()} turned a hard-to-test background job into four plain tests.
+For the agent, the safest design was also the simplest: the model can only reach data
+through the repository, and it can propose a message but never send one.
 
 \section{Conclusion}
-La Familia shows that an offline-first design is practical for a small team: treating
-the local database as the source of truth and the network as a synchronisation channel
-makes the app fast, honest about message status, and usable with poor connectivity.
-Future work includes group chats, push notifications, typing indicators, an offline
-banner and layouts tuned for tablets.
+Treating the local database as the source of truth and the network as a synchronisation
+channel makes a small chat app fast, honest about message status, and usable with poor
+connectivity. The same discipline made the agent safe: it works through the repository
+and every action that changes data waits for the user. Future work includes group chats
+and push notifications.
 
 % ---------------------------------------------------------------------------
 % Notes for the team (not printed):
-% * The course asks for EXACTLY two pages. Compile and check the page count:
-%   - more than two pages: shorten "Features" or the table first;
-%   - less than two pages: add a figure with two app screenshots, e.g.
-%       \begin{figure}[h]\centering
-%         \includegraphics[width=0.48\linewidth]{chatlist.png}\hfill
-%         \includegraphics[width=0.48\linewidth]{chat.png}
-%         \caption{Chat list and chat thread (light theme).}\end{figure}
-%     (upload the PNGs to Overleaf next to this file).
-% * Two members must peer-review the text before the PDF is added to the repo.
-% * Before submitting, confirm on a device what the text claims: airplane mode keeps chats
-%   readable, an offline message shows "waiting" then sends, settings survive a restart,
-%   and receipts / pin / mute / archive work (PRs #95 and #96 must be merged).
+% * Exactly two pages. Over two: shorten "Features" first. Under two: add a figure with
+%   two screenshots (chat list, thread) uploaded next to this file.
+% * Two members peer-review the text before the PDF is added (issue #67).
 \end{document}
