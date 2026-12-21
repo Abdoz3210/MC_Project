@@ -10,7 +10,7 @@
     <string name="chat_edit">Edit</string>
     <string name="chat_delete">Delete</string>
     <string name="chat_delete_title">Delete this message?</string>
-    <string name="chat_delete_body">This cannot be undone.</string>
+    <string name="chat_delete_body">You can undo for a few seconds.</string>
     <string name="chat_tap_retry">tap to retry</string>
     <string name="chat_status_queued">Waiting</string>
     <string name="chat_status_sending">Sending</string>
@@ -18,4 +18,22 @@
     <string name="chat_status_delivered">Delivered</string>
     <string name="chat_status_read">Read</string>
     <string name="chat_status_failed">Failed</string>
+    <!-- Assistant (Phase 2) -->
+    <string name="assistant_open">Assistant</string>
+    <string name="assistant_title">Assistant</string>
+    <string name="assistant_summarise">Summarise</string>
+    <string name="assistant_draft_reply">Draft a reply</string>
+    <string name="assistant_prompt_summarise">Summarise this chat in a few lines.</string>
+    <string name="assistant_prompt_reply">Draft a short reply to the last message in this chat.</string>
+    <string name="assistant_hint">Ask about this chat</string>
+    <string name="assistant_ask">Ask</string>
+    <string name="assistant_error">The assistant is not available right now. Check your connection and try again.</string>
+    <string name="assistant_confirm_title">Send this message?</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_discard">Discard</string>
+    <string name="assistant_sent">Sent</string>
+
+    <!-- Undo delete (Phase 2) -->
+    <string name="chat_deleted">Message deleted</string>
+    <string name="chat_undo">Undo</string>
 </resources>

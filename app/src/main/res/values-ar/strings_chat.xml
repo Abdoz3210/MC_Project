@@ -10,7 +10,7 @@
     <string name="chat_edit">تعديل</string>
     <string name="chat_delete">حذف</string>
     <string name="chat_delete_title">حذف هذه الرسالة؟</string>
-    <string name="chat_delete_body">لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="chat_delete_body">يمكنك التراجع خلال بضع ثوانٍ.</string>
     <string name="chat_tap_retry">اضغط لإعادة المحاولة</string>
     <string name="chat_status_queued">في الانتظار</string>
     <string name="chat_status_sending">جارٍ الإرسال</string>
@@ -18,4 +18,22 @@
     <string name="chat_status_delivered">تم التسليم</string>
     <string name="chat_status_read">تمت القراءة</string>
     <string name="chat_status_failed">فشل</string>
+    <!-- Assistant (Phase 2) -->
+    <string name="assistant_open">المساعد</string>
+    <string name="assistant_title">المساعد</string>
+    <string name="assistant_summarise">تلخيص</string>
+    <string name="assistant_draft_reply">اقترح رداً</string>
+    <string name="assistant_prompt_summarise">لخّص هذه المحادثة في بضعة أسطر.</string>
+    <string name="assistant_prompt_reply">اكتب رداً قصيراً على آخر رسالة في هذه المحادثة.</string>
+    <string name="assistant_hint">اسأل عن هذه المحادثة</string>
+    <string name="assistant_ask">اسأل</string>
+    <string name="assistant_error">المساعد غير متاح الآن. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="assistant_confirm_title">إرسال هذه الرسالة؟</string>
+    <string name="assistant_send">إرسال</string>
+    <string name="assistant_discard">تجاهل</string>
+    <string name="assistant_sent">تم الإرسال</string>
+
+    <!-- Undo delete (Phase 2) -->
+    <string name="chat_deleted">تم حذف الرسالة</string>
+    <string name="chat_undo">تراجع</string>
 </resources>
