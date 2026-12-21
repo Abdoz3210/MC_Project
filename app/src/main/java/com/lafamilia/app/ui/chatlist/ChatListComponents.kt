@@ -1,5 +1,8 @@
 package com.lafamilia.app.ui.chatlist
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -78,8 +81,10 @@ internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Prese
 /** Unread counter. A muted chat still shows the count, but in a quiet color. */
 @Composable
 internal fun UnreadBadge(count: Int, muted: Boolean = false) {
+    val description = pluralStringResource(R.plurals.a11y_unread, count, count)
     Box(
         modifier = Modifier
+            .clearAndSetSemantics { contentDescription = description }
             .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
             .clip(CircleShape)
             .background(if (muted) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary)

@@ -1,5 +1,9 @@
 package com.lafamilia.app.ui.settings
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,13 +96,21 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
+            // The whole row is the switch: a bigger target, and TalkBack reads label and state together.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .toggleable(
+                        value = settings.notificationsEnabled,
+                        onValueChange = viewModel::setNotifications,
+                        role = Role.Switch
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(stringResource(R.string.settings_notifications), style = MaterialTheme.typography.bodyLarge)
-                Switch(checked = settings.notificationsEnabled, onCheckedChange = viewModel::setNotifications)
+                Switch(checked = settings.notificationsEnabled, onCheckedChange = null)
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -145,7 +157,13 @@ private fun languageLabel(language: AppLanguage): Int = when (language) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text = text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    // heading(): TalkBack users can jump between sections.
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.semantics { heading() }
+    )
 }
 
 @Composable
@@ -153,6 +171,7 @@ private fun OptionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
         verticalAlignment = Alignment.CenterVertically
     ) {
