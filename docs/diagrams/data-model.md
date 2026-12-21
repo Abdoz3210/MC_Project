@@ -42,6 +42,9 @@ erDiagram
 - `conversations/{conversationId}`: direct chats use the sorted user IDs joined by `_`; groups use a random ID.
   The map `typing` (uid -> ms of the last key press) drives "typing..."; an entry is removed when the message is sent
 - `conversations/{conversationId}/messages/{messageId}`: the ID is created on the phone (retry-safe)
+- `board/{itemId}`: family board item, written by the Flutter app: `kind` (note / shopping / event), `text`,
+  `members` (copied from the chat it is shared with), `conversationId`, `createdBy`, `createdByName`, `createdAt`,
+  `done` (shopping) and `eventAt` (optional day of an event)
 
 ## Rules
 - The UI reads only from Room; the repository syncs Firestore into Room.
@@ -49,3 +52,5 @@ erDiagram
 - Presence and typing are never stored in Room: they only mean something while online.
   Online = "online" with a heartbeat in the last 2 minutes; away = up to 10 minutes; then offline.
   "typing..." lasts 5 seconds after the last key press (see `PresenceRules`).
+- The board lives only in Firestore (no Room table): La Familia sends a message to it with an explicit
+  `ACTION_SEND` intent, and the Flutter app saves it. Only the person who added an item may delete it.

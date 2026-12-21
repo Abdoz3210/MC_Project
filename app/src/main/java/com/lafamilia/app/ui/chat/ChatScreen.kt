@@ -31,12 +31,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import com.lafamilia.app.util.IntentHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +52,8 @@ fun ChatScreen(
     )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val boardMissing = stringResource(R.string.board_not_installed)
     val listState = rememberLazyListState()
 
     // Scroll to the newest message whenever the list grows.
@@ -106,7 +111,7 @@ fun ChatScreen(
                     MessageBubble(
                         message = message,
                         mine = mine,
-                        onLongClick = { if (ChatRules.canModify(message, state.currentUserId)) viewModel.select(message) },
+                        onLongClick = { viewModel.select(message) },
                         onRetry = { if (ChatRules.canRetry(message, state.currentUserId)) viewModel.retry(message) }
                     )
                 }
@@ -114,8 +119,15 @@ fun ChatScreen(
         }
     }
 
-    if (state.selected != null) {
+    state.selected?.let { selected ->
         MessageActionsDialog(
+            canModify = ChatRules.canModify(selected, state.currentUserId),
+            onAddToBoard = {
+                viewModel.dismissMenu()
+                if (!IntentHelper.addToFamilyBoard(context, selected.body, conversationId)) {
+                    Toast.makeText(context, boardMissing, Toast.LENGTH_SHORT).show()
+                }
+            },
             onEdit = viewModel::startEdit,
             onDelete = viewModel::askDelete,
             onDismiss = viewModel::dismissMenu

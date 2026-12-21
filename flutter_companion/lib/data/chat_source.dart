@@ -60,6 +60,8 @@ class FirestoreChatSource implements ChatSource {
       title: title.isEmpty ? 'Chat' : title,
       lastMessageText: (data['lastMessageText'] as String?) ?? '',
       lastMessageAt: (data['lastMessageAt'] as num?)?.toInt() ?? 0,
+      members: members,
+      myName: (names[userId] as String?) ?? '',
     );
   }
 

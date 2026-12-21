@@ -42,4 +42,80 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noMessages => 'لا توجد رسائل بعد.';
+
+  @override
+  String get board => 'اللوحة';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String get shopping => 'المشتريات';
+
+  @override
+  String get events => 'المواعيد';
+
+  @override
+  String get addItem => 'أضف إلى اللوحة';
+
+  @override
+  String get itemText => 'ماذا يجب أن تعرف العائلة؟';
+
+  @override
+  String get itemEmpty => 'اكتب شيئاً أولاً.';
+
+  @override
+  String get shareWith => 'مشاركة مع';
+
+  @override
+  String get pickDate => 'اختر يوماً';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get emptyNotes => 'لا توجد ملاحظات بعد.';
+
+  @override
+  String get emptyShopping => 'قائمة المشتريات فارغة.';
+
+  @override
+  String get emptyEvents => 'لا توجد مواعيد قادمة.';
+
+  @override
+  String get boardLoadFailed => 'تعذّر تحميل اللوحة.';
+
+  @override
+  String get needChat => 'ابدأ محادثة في لا فاميليا أولاً، ثم شارك معها.';
+
+  @override
+  String get itemSaved => 'أُضيف إلى اللوحة';
+
+  @override
+  String get addedByYou => 'أضفتها أنت';
+
+  @override
+  String addedBy(String name) {
+    return 'أضافها $name';
+  }
+
+  @override
+  String toBuy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count عنصراً للشراء',
+      few: 'بقيت $count عناصر للشراء',
+      two: 'بقي عنصران للشراء',
+      one: 'بقي عنصر واحد للشراء',
+      zero: 'تم شراء كل شيء',
+    );
+    return '$_temp0';
+  }
 }

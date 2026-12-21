@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_add_message">Add to family board</string>
+    <string name="board_not_installed">Install the La Familia Board app first</string>
+    <string name="board_title">Family board</string>
+    <string name="board_body">Notes, the shopping list and upcoming events, shared with your family in the La Familia Board app.</string>
+    <string name="board_open">Open family board</string>
+</resources>

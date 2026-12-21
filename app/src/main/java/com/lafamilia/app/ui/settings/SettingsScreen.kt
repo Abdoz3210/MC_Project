@@ -43,6 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
 import com.lafamilia.app.data.settings.AppLanguage
 import com.lafamilia.app.data.settings.ThemeMode
+import com.lafamilia.app.ui.board.FamilyBoardSection
 import com.lafamilia.app.ui.invite.InviteSection
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,6 +113,10 @@ fun SettingsScreen(
                 Text(stringResource(R.string.settings_notifications), style = MaterialTheme.typography.bodyLarge)
                 Switch(checked = settings.notificationsEnabled, onCheckedChange = null)
             }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
+            FamilyBoardSection()
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 

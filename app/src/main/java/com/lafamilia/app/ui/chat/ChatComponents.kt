@@ -127,6 +127,8 @@ internal fun MessageBubble(
 /** Menu shown after a long press on one of your own messages. */
 @Composable
 internal fun MessageActionsDialog(
+    canModify: Boolean,
+    onAddToBoard: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit
@@ -136,9 +138,13 @@ internal fun MessageActionsDialog(
         title = { Text(stringResource(R.string.chat_message_actions)) },
         text = {
             Column {
-                TextButton(onClick = onEdit) { Text(stringResource(R.string.chat_edit)) }
-                TextButton(onClick = onDelete) {
-                    Text(stringResource(R.string.chat_delete), color = MaterialTheme.colorScheme.error)
+                // Any message can go to the family board; only your own can be edited or deleted.
+                TextButton(onClick = onAddToBoard) { Text(stringResource(R.string.board_add_message)) }
+                if (canModify) {
+                    TextButton(onClick = onEdit) { Text(stringResource(R.string.chat_edit)) }
+                    TextButton(onClick = onDelete) {
+                        Text(stringResource(R.string.chat_delete), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
         },
