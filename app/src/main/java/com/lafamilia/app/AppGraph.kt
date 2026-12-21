@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.google.firebase.firestore.FirebaseFirestore
+import com.lafamilia.app.agent.ChatAgent
+import com.lafamilia.app.agent.FirebaseLlmClient
 import com.lafamilia.app.data.RoomChatRepository
 import com.lafamilia.app.data.auth.AuthRepository
 import com.lafamilia.app.data.local.AppDatabase
@@ -28,6 +30,9 @@ object AppGraph {
         private set
     lateinit var chatRepository: ChatRepository
         private set
+
+    /** The in-app assistant (Phase 2, agentic support). Uses the same repository as the screens. */
+    val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient()) }
 
     fun init(context: Context) {
         val app = context.applicationContext
