@@ -26,10 +26,16 @@ service cloud.firestore {
         allow read: if isMember();
         allow create: if isMember() && request.resource.data.senderId == request.auth.uid;
         // The sender may edit their message. The other member may only add the
-        // delivered / read receipts (issue #45), nothing else.
+        // delivered / read receipts (issue #45), nothing else. In a group each member
+        // adds only their own entry to deliveredTo / readBy.
         allow update: if isMember() && (
           resource.data.senderId == request.auth.uid
           || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deliveredAt', 'readAt'])
+          || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deliveredTo', 'readBy'])
+            && request.resource.data.get('deliveredTo', {}).diff(resource.data.get('deliveredTo', {})).affectedKeys().hasOnly([request.auth.uid])
+            && request.resource.data.get('readBy', {}).diff(resource.data.get('readBy', {})).affectedKeys().hasOnly([request.auth.uid])
+          )
         );
         allow delete: if isMember() && resource.data.senderId == request.auth.uid;
       }
