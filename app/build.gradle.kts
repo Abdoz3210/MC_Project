@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+// Mockito's Java agent, passed to the unit-test JVM in testOptions below.
+val mockitoAgent: Configuration by configurations.creating
+
 android {
     namespace = "com.lafamilia.app"
     compileSdk {
@@ -36,6 +39,12 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests.all { test ->
+            // Mockito needs its agent loaded at start-up on Java 21+ (it can no longer attach itself).
+            test.jvmArgs("-javaagent:${mockitoAgent.asPath}")
+        }
+    }
     bundle {
         // The app switches language itself (Settings -> Language), so every language must
         // ship in the install; otherwise Play could leave Arabic out of the downloaded split.
@@ -56,9 +65,15 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
+    mockitoAgent(libs.mockito.core) { isTransitive = false }
+    testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.work.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.espresso.intents)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
