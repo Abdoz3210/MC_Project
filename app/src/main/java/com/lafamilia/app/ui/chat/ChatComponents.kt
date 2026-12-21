@@ -71,7 +71,12 @@ internal fun MessageBubble(
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .widthIn(max = 300.dp)
-                .combinedClickable(onClick = { if (failed) onRetry() }, onLongClick = onLongClick)
+                .combinedClickable(
+                    onClick = { if (failed) onRetry() },
+                    onClickLabel = if (failed) stringResource(R.string.a11y_retry) else null,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = stringResource(R.string.a11y_message_options)
+                )
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Text(text = message.body, style = MaterialTheme.typography.bodyLarge)
