@@ -5,4 +5,8 @@
     <string name="a11y_conversation_options">Show options</string>
     <string name="a11y_message_options">Edit or delete</string>
     <string name="a11y_retry">Retry sending</string>
+    <plurals name="a11y_unread">
+        <item quantity="one">%d unread message</item>
+        <item quantity="other">%d unread messages</item>
+    </plurals>
 </resources>

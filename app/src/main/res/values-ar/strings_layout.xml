@@ -5,4 +5,12 @@
     <string name="a11y_conversation_options">عرض الخيارات</string>
     <string name="a11y_message_options">تعديل أو حذف</string>
     <string name="a11y_retry">إعادة الإرسال</string>
+    <plurals name="a11y_unread">
+        <item quantity="zero">لا توجد رسائل غير مقروءة</item>
+        <item quantity="one">رسالة واحدة غير مقروءة</item>
+        <item quantity="two">رسالتان غير مقروءتين</item>
+        <item quantity="few">%d رسائل غير مقروءة</item>
+        <item quantity="many">%d رسالة غير مقروءة</item>
+        <item quantity="other">%d رسالة غير مقروءة</item>
+    </plurals>
 </resources>
