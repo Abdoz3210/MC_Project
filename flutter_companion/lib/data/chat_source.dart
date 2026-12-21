@@ -54,7 +54,9 @@ class FirestoreChatSource implements ChatSource {
     final members = List<String>.from(data['members'] ?? const []);
     final names = Map<String, dynamic>.from(data['memberNames'] ?? const {});
     final otherId = members.firstWhere((m) => m != userId, orElse: () => '');
-    final title = (names[otherId] as String?) ?? '';
+    final isGroup = data['isGroup'] == true;
+    // A group shows its own name, a direct chat the other person's (same as Android).
+    final title = isGroup ? (data['name'] as String?) ?? '' : (names[otherId] as String?) ?? '';
     return ConversationSummary(
       id: doc.id,
       title: title.isEmpty ? 'Chat' : title,
@@ -62,6 +64,8 @@ class FirestoreChatSource implements ChatSource {
       lastMessageAt: (data['lastMessageAt'] as num?)?.toInt() ?? 0,
       members: members,
       myName: (names[userId] as String?) ?? '',
+      isGroup: isGroup,
+      memberNames: names.map((k, v) => MapEntry(k, '$v')),
     );
   }
 

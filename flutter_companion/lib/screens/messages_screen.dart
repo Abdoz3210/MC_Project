@@ -35,6 +35,7 @@ class MessagesScreen extends StatelessWidget {
             itemBuilder: (context, i) {
               final m = messages[i];
               final mine = m.senderId == userId;
+              final sender = conversation.isGroup && !mine ? conversation.memberNames[m.senderId] : null;
               return Align(
                 // "start/end" instead of left/right, so Arabic (RTL) mirrors correctly.
                 alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
@@ -45,7 +46,18 @@ class MessagesScreen extends StatelessWidget {
                     color: mine ? colors.primaryContainer : colors.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(m.body),
+                  child: sender == null
+                      ? Text(m.body)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Groups only: who wrote it.
+                            Text(sender,
+                                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.primary)),
+                            Text(m.body),
+                          ],
+                        ),
                 ),
               );
             },

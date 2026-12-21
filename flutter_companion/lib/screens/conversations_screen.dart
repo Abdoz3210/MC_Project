@@ -48,7 +48,11 @@ class ConversationsScreen extends StatelessWidget {
             itemBuilder: (context, i) {
               final c = conversations[i];
               return ListTile(
-                leading: CircleAvatar(child: Text(c.title.isEmpty ? '?' : c.title[0].toUpperCase())),
+                leading: CircleAvatar(
+                  child: c.isGroup
+                      ? const Icon(Icons.group)
+                      : Text(c.title.isEmpty ? '?' : c.title[0].toUpperCase()),
+                ),
                 title: Text(c.title),
                 subtitle: Text(c.lastMessageText, maxLines: 1, overflow: TextOverflow.ellipsis),
                 onTap: () => Navigator.of(context).push(

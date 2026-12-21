@@ -75,6 +75,28 @@ void main() {
     expect(find.text('Hi there'), findsOneWidget);
   });
 
+  testWidgets('a group shows its name, a group icon and who wrote each message', (tester) async {
+    final source = FakeChatSource(const [
+      ConversationSummary(
+        id: 'g1',
+        title: 'Family',
+        lastMessageText: 'Hi there',
+        lastMessageAt: 3,
+        isGroup: true,
+        memberNames: {'me': 'Abdo', 'other': 'Mona'},
+      ),
+    ]);
+    await tester.pumpWidget(app(ConversationsScreen(userId: 'me', source: source, onSignOut: () {})));
+    await tester.pump();
+    expect(find.text('Family'), findsOneWidget);
+    expect(find.byIcon(Icons.group), findsOneWidget);
+
+    await tester.tap(find.text('Family'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mona'), findsOneWidget); // sender name above "Hi there"
+    expect(find.text('Hi there'), findsWidgets);
+  });
+
   testWidgets('empty list shows a friendly message', (tester) async {
     await tester.pumpWidget(app(ConversationsScreen(userId: 'me', source: FakeChatSource(const []), onSignOut: () {})));
     await tester.pump();
