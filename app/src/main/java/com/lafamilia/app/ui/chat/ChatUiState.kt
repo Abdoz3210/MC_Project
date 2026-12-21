@@ -15,5 +15,11 @@ data class ChatUiState(
     val editing: Message? = null,
     /** Message the user long-pressed; shows the action menu. */
     val selected: Message? = null,
-    val pendingDelete: Message? = null
-)
+    val pendingDelete: Message? = null,
+    /** Deleted but not yet removed: hidden while the Undo snackbar is showing. */
+    val recentlyDeleted: Message? = null
+) {
+    /** What the list shows: everything except a message waiting to be deleted. */
+    val visibleMessages: List<Message>
+        get() = recentlyDeleted?.let { gone -> messages.filterNot { it.id == gone.id } } ?: messages
+}

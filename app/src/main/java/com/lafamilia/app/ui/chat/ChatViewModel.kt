@@ -1,5 +1,7 @@
 package com.lafamilia.app.ui.chat
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -100,10 +102,31 @@ class ChatViewModel(
         _uiState.update { it.copy(pendingDelete = null) }
     }
 
+    /** Delete confirmed: hide the message now, delete it for real when the snackbar closes. */
     fun confirmDelete() {
         val message = _uiState.value.pendingDelete ?: return
-        _uiState.update { it.copy(pendingDelete = null) }
+        commitDelete()                                   // a previous delete still waiting? finish it first
+        _uiState.update { it.copy(pendingDelete = null, recentlyDeleted = message) }
+    }
+
+    /** Undo pressed: show the message again; nothing was deleted. */
+    fun undoDelete() {
+        _uiState.update { it.copy(recentlyDeleted = null) }
+    }
+
+    /** Snackbar closed without Undo: now delete it in the repository. */
+    fun commitDelete() {
+        val message = _uiState.value.recentlyDeleted ?: return
+        _uiState.update { it.copy(recentlyDeleted = null) }
         viewModelScope.launch { repository.deleteMessage(message) }
+    }
+
+    /** Leaving the screen with a delete still waiting: finish it so it isn't lost. */
+    override fun onCleared() {
+        _uiState.value.recentlyDeleted?.let { message ->
+            // viewModelScope is already cancelled here, so use a short-lived scope of its own.
+            CoroutineScope(Dispatchers.IO).launch { repository.deleteMessage(message) }
+        }
     }
 
     fun retry(message: Message) {

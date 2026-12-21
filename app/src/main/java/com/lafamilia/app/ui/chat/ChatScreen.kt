@@ -1,5 +1,14 @@
 package com.lafamilia.app.ui.chat
 
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,10 +64,21 @@ fun ChatScreen(
     val context = LocalContext.current
     val boardMissing = stringResource(R.string.board_not_installed)
     val listState = rememberLazyListState()
+    var showAssistant by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deletedText = stringResource(R.string.chat_deleted)
+    val undoText = stringResource(R.string.chat_undo)
+
+    // A message was deleted: offer Undo. Delete for real only if the snackbar closes without it.
+    LaunchedEffect(state.recentlyDeleted) {
+        if (state.recentlyDeleted == null) return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(deletedText, actionLabel = undoText, duration = SnackbarDuration.Short)
+        if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete() else viewModel.commitDelete()
+    }
 
     // Scroll to the newest message whenever the list grows.
-    LaunchedEffect(state.messages.size) {
-        if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.lastIndex)
+    LaunchedEffect(state.visibleMessages.size) {
+        if (state.visibleMessages.isNotEmpty()) listState.animateScrollToItem(state.visibleMessages.lastIndex)
     }
 
     // Leaving the chat clears our "typing..." on the other phone.
@@ -66,6 +86,7 @@ fun ChatScreen(
 
     Scaffold(
         modifier = Modifier.imePadding(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -78,6 +99,11 @@ fun ChatScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.chat_back))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showAssistant = true }) {
+                        Icon(Icons.Filled.Face, contentDescription = stringResource(R.string.assistant_open))
                     }
                 }
             )
@@ -92,7 +118,7 @@ fun ChatScreen(
             )
         }
     ) { padding ->
-        if (state.messages.isEmpty()) {
+        if (state.visibleMessages.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(R.string.chat_empty),
@@ -106,7 +132,7 @@ fun ChatScreen(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)
             ) {
-                items(state.messages, key = { it.id }) { message ->
+                items(state.visibleMessages, key = { it.id }) { message ->
                     val mine = ChatRules.isMine(message, state.currentUserId)
                     MessageBubble(
                         message = message,
@@ -135,6 +161,9 @@ fun ChatScreen(
     }
     if (state.pendingDelete != null) {
         DeleteMessageDialog(onConfirm = viewModel::confirmDelete, onDismiss = viewModel::cancelDelete)
+    }
+    if (showAssistant) {
+        AssistantSheet(conversationId = conversationId, onDismiss = { showAssistant = false })
     }
 }
 
