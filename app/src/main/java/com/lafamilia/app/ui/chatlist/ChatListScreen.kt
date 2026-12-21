@@ -1,5 +1,8 @@
 package com.lafamilia.app.ui.chatlist
 
+import com.lafamilia.app.util.isOnlineFlow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +47,8 @@ fun ChatListScreen(
     viewModel: ChatListViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val online by remember(context) { context.isOnlineFlow() }.collectAsStateWithLifecycle(initialValue = true)
 
     // The ViewModel asks to open a chat (after "new chat"); we navigate once, then clear the request.
     LaunchedEffect(state.openChatId) {
@@ -86,6 +91,7 @@ fun ChatListScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            OfflineBanner(visible = !online)
             OutlinedTextField(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,

@@ -26,4 +26,5 @@
     <string name="chatlist_muted">مكتومة</string>
     <string name="chatlist_archived">المؤرشفة</string>
     <string name="chatlist_back">رجوع</string>
+    <string name="chatlist_offline">لا يوجد اتصال بالإنترنت. سيتم إرسال الرسائل عند عودة الاتصال.</string>
 </resources>

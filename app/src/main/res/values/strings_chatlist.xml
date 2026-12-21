@@ -26,4 +26,5 @@
     <string name="chatlist_muted">Muted</string>
     <string name="chatlist_archived">Archived</string>
     <string name="chatlist_back">Back</string>
+    <string name="chatlist_offline">No internet. Messages will be sent when you\'re back online.</string>
 </resources>

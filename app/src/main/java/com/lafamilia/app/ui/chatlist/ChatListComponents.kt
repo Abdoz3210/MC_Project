@@ -1,5 +1,10 @@
 package com.lafamilia.app.ui.chatlist
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.material3.Surface
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -313,4 +318,21 @@ internal fun RemoveChatDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.chatlist_cancel)) }
         }
     )
+}
+
+/** Shown at the top of the list while there is no internet. Messages still queue and send later. */
+@Composable
+fun OfflineBanner(visible: Boolean) {
+    AnimatedVisibility(visible = visible) {
+        Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.chatlist_offline),
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite }   // TalkBack announces it when it appears
+            )
+        }
+    }
 }
