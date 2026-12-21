@@ -39,6 +39,12 @@ object IntentHelper {
         return start(context, email)
     }
 
+    /** Explicit intents to the Flutter board app. False when it is not installed. */
+    fun addToFamilyBoard(context: Context, text: String, conversationId: String): Boolean =
+        start(context, FamilyBoard.addIntent(text, conversationId))
+
+    fun openFamilyBoard(context: Context): Boolean = start(context, FamilyBoard.openIntent())
+
     private fun start(context: Context, intent: Intent): Boolean {
         val host = context.findActivity() ?: context
         if (host !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
