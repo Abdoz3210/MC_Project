@@ -5,10 +5,18 @@ class ConversationSummary {
     required this.title,
     required this.lastMessageText,
     required this.lastMessageAt,
+    this.members = const [],
+    this.myName = '',
   });
 
   final String id;
   final String title;
+
+  /// Everyone in the chat; a board item shared "with this chat" is visible to them.
+  final List<String> members;
+
+  /// The signed-in user's own name in this chat (shown as "added by").
+  final String myName;
   final String lastMessageText;
 
   /// Milliseconds since 1970, like `lastMessageAt` in Firestore.
