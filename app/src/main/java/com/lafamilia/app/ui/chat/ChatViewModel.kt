@@ -9,6 +9,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lafamilia.app.AppGraph
 import com.lafamilia.app.domain.ChatRepository
+import com.lafamilia.app.domain.GroupPermissions
+import com.lafamilia.app.domain.GroupRepository
 import com.lafamilia.app.domain.LiveStatus
 import com.lafamilia.app.domain.Message
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +22,8 @@ import kotlinx.coroutines.launch
 class ChatViewModel(
     private val conversationId: String,
     private val repository: ChatRepository,
-    private val liveStatus: LiveStatus = AppGraph.liveStatus
+    private val liveStatus: LiveStatus = AppGraph.liveStatus,
+    private val groups: GroupRepository = AppGraph.groupRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState(currentUserId = repository.currentUserId))
@@ -45,6 +48,18 @@ class ChatViewModel(
             }
         }
         viewModelScope.launch {
+            groups.observeGroup(conversationId).collect { group ->
+                val me = repository.currentUserId
+                _uiState.update {
+                    it.copy(
+                        isGroup = group != null,
+                        memberNames = group?.let { g -> GroupPermissions.sortedMembers(g, me).filter { m -> m.id != me }.map { m -> m.name } }.orEmpty(),
+                        canSend = GroupPermissions.canSend(group, me)
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
             liveStatus.observeOtherTyping(conversationId).collect { typing ->
                 _uiState.update { it.copy(otherTyping = typing) }
             }
@@ -64,6 +79,7 @@ class ChatViewModel(
     /** Send button: creates a new message, or saves the edit when in edit mode. */
     fun submit() {
         val state = _uiState.value
+        if (!state.canSend) return
         val body = ChatRules.cleanBody(state.draft) ?: return
         val target = state.editing
         _uiState.update { it.copy(draft = "", editing = null) }

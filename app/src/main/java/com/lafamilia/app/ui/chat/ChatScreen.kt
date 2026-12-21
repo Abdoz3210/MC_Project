@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +57,7 @@ import com.lafamilia.app.util.IntentHelper
 fun ChatScreen(
     conversationId: String,
     onBack: () -> Unit,
+    onOpenGroupInfo: (String) -> Unit = {},
     viewModel: ChatViewModel = viewModel(
         key = "chat-$conversationId",
         factory = ChatViewModel.factory(conversationId)
@@ -90,11 +93,20 @@ fun ChatScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    ChatTitle(
-                        title = state.title.ifBlank { stringResource(R.string.app_name) },
-                        presence = state.otherPresence,
-                        typing = state.otherTyping
-                    )
+                    val you = stringResource(R.string.group_you)
+                    val openInfo = stringResource(R.string.group_open_info)
+                    // In a group, tapping the name opens the group info screen.
+                    Box(
+                        if (state.isGroup) Modifier.clickable(onClickLabel = openInfo) { onOpenGroupInfo(conversationId) }
+                        else Modifier
+                    ) {
+                        ChatTitle(
+                            title = state.title.ifBlank { stringResource(R.string.app_name) },
+                            presence = state.otherPresence,
+                            typing = state.otherTyping,
+                            members = if (state.isGroup) (state.memberNames + you).joinToString(", ") else null
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -102,6 +114,11 @@ fun ChatScreen(
                     }
                 },
                 actions = {
+                    if (state.isGroup) {
+                        IconButton(onClick = { onOpenGroupInfo(conversationId) }) {
+                            Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.group_open_info))
+                        }
+                    }
                     IconButton(onClick = { showAssistant = true }) {
                         Icon(Icons.Filled.Face, contentDescription = stringResource(R.string.assistant_open))
                     }
@@ -109,13 +126,17 @@ fun ChatScreen(
             )
         },
         bottomBar = {
-            Composer(
-                draft = state.draft,
-                isEditing = state.editing != null,
-                onDraftChange = viewModel::onDraftChange,
-                onSend = viewModel::submit,
-                onCancelEdit = viewModel::cancelEdit
-            )
+            if (!state.canSend) {
+                LockedComposer()
+            } else {
+                Composer(
+                    draft = state.draft,
+                    isEditing = state.editing != null,
+                    onDraftChange = viewModel::onDraftChange,
+                    onSend = viewModel::submit,
+                    onCancelEdit = viewModel::cancelEdit
+                )
+            }
         }
     ) { padding ->
         if (state.visibleMessages.isEmpty()) {
@@ -164,6 +185,19 @@ fun ChatScreen(
     }
     if (showAssistant) {
         AssistantSheet(conversationId = conversationId, onDismiss = { showAssistant = false })
+    }
+}
+
+/** Shown instead of the text field when only admins can write in this group. */
+@Composable
+private fun LockedComposer() {
+    Surface(tonalElevation = 3.dp) {
+        Text(
+            text = stringResource(R.string.group_locked_composer),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().padding(16.dp)
+        )
     }
 }
 

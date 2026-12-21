@@ -11,6 +11,10 @@ data class ChatUiState(
     /** The other person's dot and "typing..." in the top bar (issue #60). */
     val otherPresence: Presence? = null,
     val otherTyping: Boolean = false,
+    /** Groups: the other members' names for the top bar, and whether you may write (admins-only mode). */
+    val isGroup: Boolean = false,
+    val memberNames: List<String> = emptyList(),
+    val canSend: Boolean = true,
     /** Message being edited; the composer is then in "edit mode". */
     val editing: Message? = null,
     /** Message the user long-pressed; shows the action menu. */
