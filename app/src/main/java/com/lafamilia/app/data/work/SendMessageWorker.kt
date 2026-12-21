@@ -19,19 +19,32 @@ class SendMessageWorker(
     override suspend fun doWork(): Result {
         val messageId = inputData.getString(KEY_MESSAGE_ID) ?: return Result.failure()
         val sender = AppGraph.messageSender
-        return when (sender.send(messageId)) {
-            SendResult.DONE -> Result.success()
-            SendResult.RETRY -> if (runAttemptCount >= MAX_ATTEMPTS) {
+        return when (decide(sender.send(messageId), runAttemptCount)) {
+            Outcome.SUCCESS -> Result.success()
+            Outcome.RETRY -> Result.retry()
+            Outcome.GIVE_UP -> {
                 sender.markFailed(messageId)
                 Result.failure()
-            } else {
-                Result.retry()
             }
         }
     }
 
+    /** What the worker does after one send attempt. */
+    enum class Outcome { SUCCESS, RETRY, GIVE_UP }
+
     companion object {
         const val KEY_MESSAGE_ID = "message_id"
-        private const val MAX_ATTEMPTS = 5
+        const val MAX_ATTEMPTS = 5
+
+        /**
+         * Pure decision, kept out of doWork() so it can be unit-tested without WorkManager:
+         * delivered → success; failed but attempts left → retry (WorkManager backs off);
+         * failed [MAX_ATTEMPTS] times → give up and mark the message FAILED.
+         */
+        fun decide(result: SendResult, attempt: Int): Outcome = when {
+            result == SendResult.DONE -> Outcome.SUCCESS
+            attempt >= MAX_ATTEMPTS -> Outcome.GIVE_UP
+            else -> Outcome.RETRY
+        }
     }
 }
