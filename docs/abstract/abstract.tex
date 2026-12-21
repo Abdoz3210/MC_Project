@@ -5,6 +5,9 @@
 \documentclass[sigconf,nonacm]{acmart}
 
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 
 \settopmatter{printacmref=false, printccs=false, printfolios=false}
 \pagestyle{plain}
@@ -15,17 +18,17 @@
 \subtitle{Mobile Computing (FNI-421), Phases~1 and~2}
 
 \author{Rana Ahmed ElAhmedy}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Abdelrhman Salah Ahmed}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Alaa Ahmed Yagoub Eissa}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Abdelrhman Abdelrahman Hosnie Abdelradi}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Youssef Emad}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 \author{Muhammed Kamel}
-\affiliation{\institution{Mobile Computing (FNI-421), Team 43}\country{}}
+\affiliation{\institution{Team 43}\country{}}
 
 \renewcommand{\shortauthors}{ElAhmedy et al.}
 
@@ -56,6 +59,38 @@ conversation should stay readable without a connection. On top of this, Phase~2 
 for agentic support, Flutter as an outside project, and automated tests.
 
 \section{Solution and Architecture}
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, minimum height=5.2mm, inner sep=2pt, font=\scriptsize, align=center},
+      lay/.style={font=\scriptsize\bfseries, anchor=east},
+      arr/.style={-{Stealth[length=1.6mm]}, thick}]
+    \node[box, minimum width=78mm] (ui) {Compose screens: login $\cdot$ chat list $\cdot$ thread $\cdot$ settings $\cdot$ assistant panel};
+    \node[box, minimum width=78mm, below=3mm of ui] (vm) {ViewModels \;$\rightarrow$\; immutable UI state as \texttt{StateFlow}};
+    \node[box, minimum width=78mm, below=3mm of vm] (rules) {Pure Kotlin rules: validation, filters, status, retry, presence};
+    \node[box, minimum width=37mm, below=3mm of rules.south west, anchor=north west] (repo) {\texttt{ChatRepository}\\(Room implementation)};
+    \node[box, minimum width=37mm, below=3mm of rules.south east, anchor=north east] (agent) {\texttt{ChatAgent}\\tool loop + confirm};
+    \node[box, minimum width=17mm, below=4mm of repo.south west, anchor=north west] (room) {Room};
+    \node[box, minimum width=18mm, right=2mm of room] (wm) {WorkManager};
+    \node[box, minimum width=17mm, below=4mm of agent.south west, anchor=north west] (fs) {Firestore};
+    \node[box, minimum width=18mm, right=2mm of fs] (llm) {Gemini};
+    \draw[arr] (ui) -- (vm);
+    \draw[arr] (vm) -- (rules);
+    \draw[arr] (rules.south -| repo) -- (repo);
+    \draw[arr] (rules.south -| agent) -- (agent);
+    \draw[arr] (agent.west) -- (repo.east);
+    \draw[arr] (repo.south -| room) -- (room);
+    \draw[arr] (repo.south -| wm) -- (wm);
+    \draw[arr] (wm.east) -- (fs.west);
+    \draw[arr] (agent.south -| llm) -- (llm);
+    \draw[arr, dashed] (fs.south) to[out=-150, in=-30] (room.south);
+  \end{tikzpicture}
+  \caption{Layers of La Familia. Screens read only Room through the repository;
+  Firestore is a sync channel (dashed: listeners copy changes into Room). The agent uses the same repository, and its writes wait
+  for the user's confirmation.}
+  \label{fig:arch}
+\end{figure}
+
 La Familia is a single-activity app with unidirectional data flow. Each screen is a
 composable driven by a \texttt{ViewModel} exposing one immutable UI state through a
 \texttt{StateFlow}. Screens only know a \texttt{ChatRepository} interface, which let six
@@ -70,6 +105,31 @@ WorkManager job with a network constraint and exponential back-off. The worker w
 the message and the conversation preview in one Firestore batch; the id is created on
 the phone, so a retry never duplicates. After five failures the message becomes
 \textsc{failed} and can be retried with a tap.
+
+\begin{figure}[h]
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw, rounded corners=6pt, minimum height=5mm, inner sep=2.5pt, font=\scriptsize\scshape},
+      arr/.style={-{Stealth[length=1.5mm]}, thick},
+      lbl/.style={font=\tiny, align=center}]
+    \node[st] (q) {queued};
+    \node[st, right=6mm of q] (s) {sending};
+    \node[st, right=6mm of s] (t) {sent};
+    \node[st, right=6mm of t] (d) {delivered};
+    \node[st, right=6mm of d] (r) {read};
+    \node[st, below=7mm of s] (f) {failed};
+    \draw[arr] (q) -- node[lbl, below]{online} (s);
+    \draw[arr] (s) -- node[lbl, above]{batch} (t);
+    \draw[arr] (t) -- node[lbl, above]{arrives} (d);
+    \draw[arr] (d) -- node[lbl, above]{opened} (r);
+    \draw[arr] (s.north) to[bend right=35] node[lbl, above]{error, back-off} (q.north);
+    \draw[arr] (s) -- node[lbl, right]{5th error} (f);
+    \draw[arr] (f.west) to[bend left=25] node[lbl, below left]{tap to retry} (q.south west);
+  \end{tikzpicture}
+  \caption{Life of a message. It is saved as \textsc{queued} before any network call;
+  receipts only move the status forward.}
+  \label{fig:status}
+\end{figure}
 
 \textbf{Sync and receipts.} Snapshot listeners copy Firestore changes into Room. The
 receiver writes \texttt{deliveredAt} and \texttt{readAt}; a pure rule lets a status only
@@ -86,7 +146,7 @@ hidden behind an \texttt{LlmClient} interface, so the loop is tested with a scri
   \caption{Features and the topics they cover}
   \label{tab:features}
   \small
-  \begin{tabular}{@{}p{0.27\linewidth}p{0.67\linewidth}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}
     \toprule
     Topic & Implementation in La Familia \\
     \midrule
@@ -111,8 +171,33 @@ messages and delete them with a few seconds to undo. The thread shows ``typing\l
 from a short-lived Firestore field, and an offline banner and a sync error bar with
 Retry explain what the app is doing.
 
+\begin{figure}[b]
+  \centering
+  \begin{tikzpicture}[
+      b/.style={draw, rounded corners=3pt, minimum height=5mm, minimum width=17mm, inner sep=2pt, font=\scriptsize, align=center},
+      arr/.style={-{Stealth[length=1.5mm]}, thick},
+      lbl/.style={font=\tiny, align=center}]
+    \node[b] (u) {User\\request};
+    \node[b, right=7mm of u] (a) {\texttt{ChatAgent}};
+    \node[b, right=7mm of a] (m) {Gemini};
+    \node[b, below=7mm of a] (t) {Read tools\\(repository)};
+    \node[b, below=7mm of m] (p) {Pending\\action};
+    \node[b, below=7mm of u] (c) {User taps\\Send};
+    \draw[arr] (u) -- (a);
+    \draw[arr] (a) to[bend left=15] node[lbl, above]{prompt + tools} (m);
+    \draw[arr] (m) to[bend left=15] node[lbl, below]{tool call} (a);
+    \draw[arr] (a) to[bend left=12] (t);
+    \draw[arr] (t) to[bend left=12] node[lbl, left]{result} (a);
+    \draw[arr] (m) -- node[lbl, right]{write tool} (p);
+    \draw[arr] (p.south) -- ++(0,-3.5mm) -| node[lbl, below, pos=0.25]{shown with Send / Discard} (c.south);
+  \end{tikzpicture}
+  \caption{The agent loop (at most six steps). Reads run at once; writes become a
+  pending action that only the user can confirm.}
+  \label{fig:agent}
+\end{figure}
+
 \textbf{Assistant.} A panel in the chat summarises the conversation or drafts a reply;
-the draft appears with Send and Discard, so nothing leaves the phone by itself.
+the draft appears with Send and Discard (Figure~\ref{fig:agent}), so nothing leaves the phone by itself.
 
 \textbf{Flutter companion.} A separate Flutter project signs in to the same Firebase
 project and shows conversations and messages live, with the same colours, dark mode and
@@ -122,6 +207,25 @@ Arabic right-to-left layout.
 TalkBack, 48\,dp touch targets, and contrast of at least 4.5:1 for text, checked by a test.
 
 \section{Implementation and Results}
+\begin{table}[h]
+  \caption{Automated tests}
+  \label{tab:tests}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}r>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+    \toprule
+    Suite & Tests & Tooling \\
+    \midrule
+    Business rules (validation, filters, status, retry, presence, contrast) & 57 & JUnit \\
+    Agent tool loop with a scripted model & 7 & JUnit, fake \texttt{LlmClient} \\
+    Repository fake, mappers and setup & 15 & JUnit \\
+    ViewModels and message sender & 31 & Mockito, coroutines-test \\
+    Chat list, thread, settings screens & 8 & Compose UI test \\
+    Share and e-mail intents & 2 & Espresso Intents \\
+    Flutter companion & 9 & flutter\_test \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 The app targets Android~8.0 (API~26) and newer and uses Jetpack Compose, Navigation
 Compose, Room with KSP, WorkManager, DataStore, the Firebase BoM and Firebase AI Logic.
 Validation, filtering, status transitions, retry decisions, presence windows and colour
@@ -130,10 +234,22 @@ Mockito tests of the ViewModels and the message sender. On the device, Compose U
 cover the chat list, the chat thread and settings, and Espresso Intents checks the share
 and e-mail intents. The Flutter app has 9 widget tests with a fake data source.
 
+Table~\ref{tab:tests} lists the suites; every one runs from Gradle or the Flutter tool,
+so a reviewer can repeat them with one command each.
+
 Work was split into six parts, one per member, each delivered as reviewed pull requests
 against the shared contract. In airplane mode conversations stay readable, a new
 message shows ``waiting'' and is delivered when the connection returns, and settings
 survive restarts.
+
+\section{Lessons Learned}
+Agreeing on the \texttt{ChatRepository} interface first, with an in-memory fake, let six
+people work in parallel: every screen ran on the fake before Room and Firestore existed,
+and the same fake later drove the unit and UI tests. Keeping rules as pure functions
+made most of the logic testable in milliseconds, and moving the worker's retry decision
+out of \texttt{doWork()} turned a hard-to-test background job into four plain tests.
+For the agent, the safest design was also the simplest: the model can only reach data
+through the repository, and it can propose a message but never send one.
 
 \section{Conclusion}
 Treating the local database as the source of truth and the network as a synchronisation
