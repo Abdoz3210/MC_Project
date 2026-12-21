@@ -14,7 +14,8 @@ fun ConversationEntity.toDomain() = Conversation(
     unreadCount = unreadCount,
     isPinned = pinned,
     isMuted = muted,
-    isArchived = archived
+    isArchived = archived,
+    isGroup = isGroup
 )
 
 fun MessageEntity.toDomain() = Message(
