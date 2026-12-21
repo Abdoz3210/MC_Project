@@ -89,6 +89,14 @@ internal fun MessageBubble(
                 )
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                // Groups only: who wrote it (the repository leaves the name empty in direct chats).
+                if (!mine && message.senderName.isNotBlank()) {
+                    Text(
+                        text = message.senderName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Text(text = message.body, style = MaterialTheme.typography.bodyLarge)
                 Row(
                     modifier = Modifier.align(Alignment.End),

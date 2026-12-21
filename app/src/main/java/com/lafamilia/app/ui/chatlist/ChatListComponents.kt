@@ -28,7 +28,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.InputChip
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -54,10 +61,17 @@ import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.util.TimeFormat
 
-/** Round badge with the first letter of a name, and the presence dot in the corner (issue #60). */
+/**
+ * Round badge with the first letter of a name, and the presence dot in the corner (issue #60).
+ * A group gets two people instead of a letter, and no dot.
+ */
 @Composable
-internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Presence? = null) {
+internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Presence? = null, isGroup: Boolean = false) {
     val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
+    if (isGroup) {
+        GroupAvatar(modifier)
+        return
+    }
     Box(modifier = modifier.size(48.dp)) {
         Box(
             modifier = Modifier
@@ -75,6 +89,25 @@ internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Prese
         if (presence != null) {
             PresenceDot(presence, Modifier.align(Alignment.BottomEnd))
         }
+    }
+}
+
+@Composable
+private fun GroupAvatar(modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.a11y_group)
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        val tint = MaterialTheme.colorScheme.onTertiaryContainer
+        Icon(Icons.Filled.Person, contentDescription = null, tint = tint.copy(alpha = 0.6f),
+            modifier = Modifier.size(24.dp).offset(x = (-7).dp, y = (-3).dp))
+        Icon(Icons.Filled.Person, contentDescription = null, tint = tint,
+            modifier = Modifier.size(26.dp).offset(x = 6.dp, y = 3.dp))
     }
 }
 
@@ -136,7 +169,7 @@ internal fun ConversationRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Avatar(conversation.title, presence = presence)
+            Avatar(conversation.title, presence = presence, isGroup = conversation.isGroup)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -250,18 +283,66 @@ internal fun EmptyState(hasQuery: Boolean) {
     }
 }
 
+/**
+ * Start a chat: search people and tap one. In "New group" mode the same search picks several
+ * people (at least 2) and the group gets a name.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NewChatDialog(
     state: NewChatState,
     onQueryChange: (String) -> Unit,
     onPick: (User) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onGroupMode: (Boolean) -> Unit = {},
+    onGroupNameChange: (String) -> Unit = {},
+    onTogglePicked: (User) -> Unit = {},
+    onCreateGroup: () -> Unit = {},
+    canCreateGroup: Boolean = false
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.chatlist_new_chat)) },
+        title = { Text(stringResource(if (state.groupMode) R.string.group_new else R.string.chatlist_new_chat)) },
         text = {
             Column {
+                if (state.groupMode) {
+                    OutlinedTextField(
+                        value = state.groupName,
+                        onValueChange = onGroupNameChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.group_name)) }
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text(
+                        text = if (state.picked.isEmpty()) stringResource(R.string.group_pick_hint)
+                        else pluralStringResource(R.plurals.group_picked, state.picked.size, state.picked.size),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (state.picked.isNotEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            state.picked.forEach { user ->
+                                val remove = stringResource(R.string.a11y_remove_member, user.name)
+                                InputChip(
+                                    selected = true,
+                                    onClick = { onTogglePicked(user) },
+                                    label = { Text(user.name) },
+                                    trailingIcon = {
+                                        Icon(Icons.Filled.Close, contentDescription = remove, modifier = Modifier.size(16.dp))
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.size(8.dp))
+                } else {
+                    TextButton(onClick = { onGroupMode(true) }) {
+                        Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.group_new))
+                    }
+                }
                 OutlinedTextField(
                     value = state.query,
                     onValueChange = onQueryChange,
@@ -279,16 +360,17 @@ internal fun NewChatDialog(
                     state.query.isNotBlank() && state.results.isEmpty() -> Text(stringResource(R.string.chatlist_no_users))
                     else -> LazyColumn(modifier = Modifier.heightIn(max = 280.dp)) {
                         items(state.results, key = { it.id }) { user ->
+                            val picked = state.picked.any { it.id == user.id }
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { onPick(user) }
+                                    .clickable { if (state.groupMode) onTogglePicked(user) else onPick(user) }
                                     .padding(vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Avatar(user.name)
                                 Spacer(Modifier.width(12.dp))
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(user.name, style = MaterialTheme.typography.titleMedium)
                                     if (user.status.isNotBlank()) {
                                         Text(
@@ -300,15 +382,29 @@ internal fun NewChatDialog(
                                         )
                                     }
                                 }
+                                if (state.groupMode) {
+                                    // The whole row is the click target; the box only shows the choice.
+                                    Checkbox(checked = picked, onCheckedChange = null)
+                                }
                             }
                         }
                     }
                 }
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            if (state.groupMode) {
+                Button(onClick = onCreateGroup, enabled = canCreateGroup && !state.creating) {
+                    Text(stringResource(R.string.group_create))
+                }
+            }
+        },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.chatlist_cancel)) }
+            if (state.groupMode) {
+                TextButton(onClick = { onGroupMode(false) }) { Text(stringResource(R.string.group_back_to_chat)) }
+            } else {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.chatlist_cancel)) }
+            }
         }
     )
 }

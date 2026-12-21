@@ -147,7 +147,12 @@ fun ChatListScreen(
             state = newChat,
             onQueryChange = viewModel::onUserQueryChange,
             onPick = viewModel::startChatWith,
-            onDismiss = viewModel::closeNewChat
+            onDismiss = viewModel::closeNewChat,
+            onGroupMode = viewModel::setGroupMode,
+            onGroupNameChange = viewModel::onGroupNameChange,
+            onTogglePicked = viewModel::togglePicked,
+            onCreateGroup = viewModel::createGroup,
+            canCreateGroup = viewModel.canCreateGroup(newChat)
         )
     }
 

@@ -6,13 +6,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [ConversationEntity::class, MessageEntity::class],
-    version = 2,
+    entities = [ConversationEntity::class, MessageEntity::class, MemberEntity::class],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
     abstract fun messageDao(): MessageDao
+    abstract fun memberDao(): MemberDao
 
     companion object {
         /** Version 2 adds pin / mute / archive (issue #42). Existing chats and messages are kept. */
@@ -21,6 +22,18 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE conversations ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE conversations ADD COLUMN muted INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE conversations ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** Version 3 adds group chats: a flag on the conversation and a members table. Nothing is lost. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE conversations ADD COLUMN isGroup INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS members (" +
+                        "conversationId TEXT NOT NULL, userId TEXT NOT NULL, name TEXT NOT NULL, " +
+                        "PRIMARY KEY(conversationId, userId))"
+                )
             }
         }
     }

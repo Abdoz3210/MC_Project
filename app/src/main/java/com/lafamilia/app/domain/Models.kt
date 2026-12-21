@@ -19,7 +19,9 @@ data class Conversation(
     /** Per-user choices (issue #42): each member pins, mutes or archives a chat for themselves only. */
     val isPinned: Boolean = false,
     val isMuted: Boolean = false,
-    val isArchived: Boolean = false
+    val isArchived: Boolean = false,
+    /** A group has its own name and more than two members; a direct chat is titled with the other person. */
+    val isGroup: Boolean = false
 )
 
 data class Message(
@@ -28,5 +30,7 @@ data class Message(
     val senderId: String,
     val body: String,
     val status: MessageStatus,
-    val createdAt: Long
+    val createdAt: Long,
+    /** Filled in group chats only, so each bubble can show who wrote it. */
+    val senderName: String = ""
 )

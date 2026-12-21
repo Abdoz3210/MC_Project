@@ -18,7 +18,7 @@ erDiagram
     }
     CONVERSATION {
         string id PK
-        string type
+        boolean isGroup
         string title
         string lastMessageText
         long lastMessageAt
@@ -26,6 +26,7 @@ erDiagram
     CONVERSATION_MEMBER {
         string conversationId PK, FK
         string userId PK, FK
+        string name
     }
     MESSAGE {
         string id PK
@@ -39,9 +40,12 @@ erDiagram
 
 ## Firestore structure
 - `users/{uid}`: public profile, plus `presence` ("online" / "away") and `lastSeen` (ms) for the presence dot
-- `conversations/{conversationId}`: direct chats use the sorted user IDs joined by `_`; groups use a random ID.
+- `conversations/{conversationId}`: direct chats use the sorted user IDs joined by `_`; groups use a random ID
+  and also store `isGroup: true`, `name` and `createdBy`.
   The map `typing` (uid -> ms of the last key press) drives "typing..."; an entry is removed when the message is sent
-- `conversations/{conversationId}/messages/{messageId}`: the ID is created on the phone (retry-safe)
+- `conversations/{conversationId}/messages/{messageId}`: the ID is created on the phone (retry-safe).
+  Direct chats use `deliveredAt` / `readAt`; groups use the maps `deliveredTo` and `readBy` (uid -> ms),
+  where each member may only add their own entry
 - `board/{itemId}`: family board item, written by the Flutter app: `kind` (note / shopping / event), `text`,
   `members` (copied from the chat it is shared with), `conversationId`, `createdBy`, `createdByName`, `createdAt`,
   `done` (shopping) and `eventAt` (optional day of an event)
@@ -49,6 +53,9 @@ erDiagram
 ## Rules
 - The UI reads only from Room; the repository syncs Firestore into Room.
 - Message status: QUEUED, SENDING, SENT, DELIVERED, READ, FAILED.
+- Groups: the members table (Room version 3) keeps who is in each chat and their names, so bubbles
+  show the sender. A group message is Delivered when every other member has it and Read when every
+  other member has read it. Groups have no presence dot; "typing..." shows when anyone else types.
 - Presence and typing are never stored in Room: they only mean something while online.
   Online = "online" with a heartbeat in the last 2 minutes; away = up to 10 minutes; then offline.
   "typing..." lasts 5 seconds after the last key press (see `PresenceRules`).

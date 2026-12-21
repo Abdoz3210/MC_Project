@@ -54,6 +54,14 @@ class InMemoryChatRepository(
         return id
     }
 
+    override suspend fun createGroup(name: String, members: List<User>): String {
+        val id = "group-" + UUID.randomUUID().toString()
+        conversations.update { list ->
+            list + Conversation(id = id, title = name, lastMessageText = "", lastMessageAt = clock(), unreadCount = 0, isGroup = true)
+        }
+        return id
+    }
+
     override suspend fun sendMessage(conversationId: String, body: String) {
         val message = Message(
             id = UUID.randomUUID().toString(),

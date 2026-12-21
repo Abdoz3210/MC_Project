@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -16,6 +17,9 @@ interface ConversationDao {
 
     @Query("SELECT * FROM conversations ORDER BY lastMessageAt DESC")
     fun observeAll(): Flow<List<ConversationEntity>>
+
+    @Query("SELECT isGroup FROM conversations WHERE id = :id")
+    fun observeIsGroup(id: String): Flow<Boolean?>
 
     @Query("SELECT title FROM conversations WHERE id = :id")
     fun observeTitle(id: String): Flow<String?>
@@ -79,4 +83,27 @@ interface MessageDao {
 
     @Query("DELETE FROM messages WHERE conversationId = :conversationId")
     suspend fun deleteForConversation(conversationId: String)
+}
+
+@Dao
+interface MemberDao {
+
+    @Query("SELECT * FROM members WHERE conversationId = :conversationId")
+    fun observe(conversationId: String): Flow<List<MemberEntity>>
+
+    @Query("SELECT * FROM members WHERE conversationId = :conversationId")
+    suspend fun forConversation(conversationId: String): List<MemberEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(members: List<MemberEntity>)
+
+    @Query("DELETE FROM members WHERE conversationId = :conversationId")
+    suspend fun deleteForConversation(conversationId: String)
+
+    /** The member list from the server replaces the old one (people can leave a group). */
+    @Transaction
+    suspend fun replace(conversationId: String, members: List<MemberEntity>) {
+        deleteForConversation(conversationId)
+        insertAll(members)
+    }
 }

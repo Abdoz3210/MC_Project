@@ -62,6 +62,7 @@ retry) and an offline outbox that queues messages and retries them.
 | Sharing | Invite friends and send feedback with Android Intents |
 | Settings | Language (English / Arabic with RTL), light / dark / system theme, notifications, saved with DataStore |
 | Profile | Display name and status |
+| Group chats | Named groups of 3 or more; sender names on bubbles; Delivered / Read when every member has it |
 
 ### Nice-to-have (if time allows)
 
@@ -70,7 +71,7 @@ retry) and an offline outbox that queues messages and retries them.
 - Pin, mute and archive conversations
 - Typing indicator and online presence
 - Offline banner, responsive landscape and tablet layouts
-- Group chats and push notifications
+- Push notifications
 
 **Out of scope:** voice and video calls, file and image sharing, end-to-end encryption.
 

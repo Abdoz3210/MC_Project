@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_new">مجموعة جديدة</string>
+    <string name="group_name">اسم المجموعة</string>
+    <string name="group_pick_hint">اختر شخصين على الأقل</string>
+    <string name="group_create">إنشاء</string>
+    <string name="group_back_to_chat">شخص واحد بدلاً من ذلك</string>
+    <string name="a11y_group">مجموعة</string>
+    <string name="a11y_remove_member">إزالة %1$s</string>
+    <plurals name="group_picked">
+        <item quantity="zero">لم يتم اختيار أحد</item>
+        <item quantity="one">تم اختيار شخص واحد</item>
+        <item quantity="two">تم اختيار شخصين</item>
+        <item quantity="few">تم اختيار %d أشخاص</item>
+        <item quantity="many">تم اختيار %d شخصاً</item>
+        <item quantity="other">تم اختيار %d شخص</item>
+    </plurals>
+</resources>

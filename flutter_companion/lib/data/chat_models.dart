@@ -7,6 +7,8 @@ class ConversationSummary {
     required this.lastMessageAt,
     this.members = const [],
     this.myName = '',
+    this.isGroup = false,
+    this.memberNames = const {},
   });
 
   final String id;
@@ -17,6 +19,12 @@ class ConversationSummary {
 
   /// The signed-in user's own name in this chat (shown as "added by").
   final String myName;
+
+  /// A group chat has its own name; its messages show who wrote them.
+  final bool isGroup;
+
+  /// uid → name of everyone in the chat.
+  final Map<String, String> memberNames;
   final String lastMessageText;
 
   /// Milliseconds since 1970, like `lastMessageAt` in Firestore.

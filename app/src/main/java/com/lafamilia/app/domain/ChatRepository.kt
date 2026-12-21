@@ -27,6 +27,9 @@ interface ChatRepository {
     /** Creates (or reuses) the one-to-one conversation with [other] and returns its id. */
     suspend fun startDirectChat(other: User): String
 
+    /** Creates a group chat named [name] with [members] and the current user. Returns its id. */
+    suspend fun createGroup(name: String, members: List<User>): String
+
     /** Create: stores the message locally as QUEUED, then delivers it when possible. */
     suspend fun sendMessage(conversationId: String, body: String)
 

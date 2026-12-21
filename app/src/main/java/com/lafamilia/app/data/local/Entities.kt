@@ -15,7 +15,8 @@ data class ConversationEntity(
     val unreadCount: Int,
     @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
     @ColumnInfo(defaultValue = "0") val muted: Boolean = false,
-    @ColumnInfo(defaultValue = "0") val archived: Boolean = false
+    @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val isGroup: Boolean = false
 )
 
 /** One row per message. [status] stores a MessageStatus name, e.g. "QUEUED". */
@@ -27,4 +28,12 @@ data class MessageEntity(
     val body: String,
     val status: String,
     val createdAt: Long
+)
+
+/** Who is in a conversation, with the name shown on their messages in a group (database version 3). */
+@Entity(tableName = "members", primaryKeys = ["conversationId", "userId"])
+data class MemberEntity(
+    val conversationId: String,
+    val userId: String,
+    val name: String
 )

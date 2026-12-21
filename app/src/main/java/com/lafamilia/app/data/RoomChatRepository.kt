@@ -9,12 +9,14 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.lafamilia.app.data.auth.AuthRepository
 import com.lafamilia.app.data.local.AppDatabase
 import com.lafamilia.app.data.local.ConversationEntity
+import com.lafamilia.app.data.local.MemberEntity
 import com.lafamilia.app.data.local.toDomain
 import com.lafamilia.app.data.local.toEntity
 import com.lafamilia.app.data.remote.FirestoreSync
@@ -29,6 +31,7 @@ import com.lafamilia.app.util.await
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -54,6 +57,7 @@ class RoomChatRepository(
 
     private val conversationDao = database.conversationDao()
     private val messageDao = database.messageDao()
+    private val memberDao = database.memberDao()
 
     private var syncedUserId: String? = null
 
@@ -65,7 +69,15 @@ class RoomChatRepository(
             .onStart { ensureSync() }
 
     override fun observeMessages(conversationId: String): Flow<List<Message>> =
-        messageDao.observe(conversationId).map { rows -> rows.map { it.toDomain() } }
+        combine(
+            messageDao.observe(conversationId),
+            memberDao.observe(conversationId),
+            conversationDao.observeIsGroup(conversationId)
+        ) { rows, members, isGroup ->
+            // Only groups show who wrote each message.
+            val names = if (isGroup == true) members.associate { it.userId to it.name } else emptyMap()
+            rows.map { row -> row.toDomain().copy(senderName = names[row.senderId].orEmpty()) }
+        }
 
     override fun observeConversationTitle(conversationId: String): Flow<String> =
         conversationDao.observeTitle(conversationId).map { it.orEmpty() }
@@ -109,6 +121,30 @@ class RoomChatRepository(
                 "memberNames" to mapOf(me to myName, other.id to other.name)
             ),
             SetOptions.merge()
+        )
+        return id
+    }
+
+    override suspend fun createGroup(name: String, members: List<User>): String {
+        val me = currentUserId
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val people = members.distinctBy { it.id }.filter { it.id != me }
+        val names = people.associate { it.id to it.name } + (me to authRepository.displayName.ifBlank { "Me" })
+
+        // Local first, like a direct chat: the group opens at once, even offline.
+        conversationDao.upsert(ConversationEntity(id, name, "", now, 0, isGroup = true))
+        memberDao.replace(id, names.map { (uid, memberName) -> MemberEntity(id, uid, memberName) })
+        firestore.collection(MessageSender.CONVERSATIONS).document(id).set(
+            mapOf(
+                FirestoreSync.IS_GROUP to true,
+                FirestoreSync.GROUP_NAME to name,
+                "createdBy" to me,
+                "members" to names.keys.toList(),
+                "memberNames" to names,
+                "lastMessageText" to "",
+                "lastMessageAt" to now
+            )
         )
         return id
     }
@@ -162,16 +198,22 @@ class RoomChatRepository(
         val unread = messageDao.unreadIncoming(conversationId, me)
         if (unread.isEmpty()) return
         val now = System.currentTimeMillis()
+        val isGroup = conversationDao.get(conversationId)?.isGroup == true
         val messages = firestore.collection(MessageSender.CONVERSATIONS).document(conversationId)
             .collection(MessageSender.MESSAGES)
         val batch = firestore.batch()
-        unread.forEach { batch.update(messages.document(it.id), MessageSender.READ_AT, now) }
+        unread.forEach {
+            // In a group each member writes their own entry, so "Read" waits for everyone.
+            if (isGroup) batch.update(messages.document(it.id), FieldPath.of(FirestoreSync.READ_BY, me), now)
+            else batch.update(messages.document(it.id), MessageSender.READ_AT, now)
+        }
         batch.commit()
         unread.forEach { messageDao.setStatus(it.id, MessageStatus.READ.name) }
     }
 
     override suspend fun leaveConversation(conversationId: String) {
         messageDao.deleteForConversation(conversationId)
+        memberDao.deleteForConversation(conversationId)
         conversationDao.delete(conversationId)
         firestore.collection(MessageSender.CONVERSATIONS).document(conversationId)
             .update("members", FieldValue.arrayRemove(currentUserId))

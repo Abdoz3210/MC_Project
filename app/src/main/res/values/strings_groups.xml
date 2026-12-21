@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_new">New group</string>
+    <string name="group_name">Group name</string>
+    <string name="group_pick_hint">Pick at least 2 people</string>
+    <string name="group_create">Create</string>
+    <string name="group_back_to_chat">One person instead</string>
+    <string name="a11y_group">Group</string>
+    <string name="a11y_remove_member">Remove %1$s</string>
+    <plurals name="group_picked">
+        <item quantity="one">%d person picked</item>
+        <item quantity="other">%d people picked</item>
+    </plurals>
+</resources>
