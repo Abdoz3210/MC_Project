@@ -1,5 +1,6 @@
 package com.lafamilia.app.util
 
+import android.content.Context
 import android.content.Intent
 
 /**
@@ -23,10 +24,16 @@ object FamilyBoard {
             putExtra(EXTRA_CONVERSATION_ID, conversationId)
         }
 
-    /** MAIN + LAUNCHER limited to the board's package: opens the app on its home screen. */
-    fun openIntent(): Intent =
-        Intent(Intent.ACTION_MAIN).apply {
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            setPackage(PACKAGE)
-        }
+    /**
+     * Opens the board on its home screen. Android only starts a launcher activity from
+     * another app when we name it, so we ask the package manager for the board's launch
+     * intent. If the board is not installed we still return the MAIN + LAUNCHER request,
+     * which then fails cleanly and La Familia shows "install it first".
+     */
+    fun openIntent(context: Context): Intent =
+        context.packageManager.getLaunchIntentForPackage(PACKAGE)
+            ?: Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
+                setPackage(PACKAGE)
+            }
 }

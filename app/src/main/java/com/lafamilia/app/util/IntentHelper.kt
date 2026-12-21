@@ -43,7 +43,7 @@ object IntentHelper {
     fun addToFamilyBoard(context: Context, text: String, conversationId: String): Boolean =
         start(context, FamilyBoard.addIntent(text, conversationId))
 
-    fun openFamilyBoard(context: Context): Boolean = start(context, FamilyBoard.openIntent())
+    fun openFamilyBoard(context: Context): Boolean = start(context, FamilyBoard.openIntent(context))
 
     private fun start(context: Context, intent: Intent): Boolean {
         val host = context.findActivity() ?: context
