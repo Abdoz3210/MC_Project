@@ -17,7 +17,8 @@ object ChatRules {
     fun isMine(message: Message, currentUserId: String): Boolean = message.senderId == currentUserId
 
     /** Only your own messages can be edited or deleted. */
-    fun canModify(message: Message, currentUserId: String): Boolean = isMine(message, currentUserId)
+    fun canModify(message: Message, currentUserId: String): Boolean =
+        isMine(message, currentUserId) && message.event == null
 
     /** A failed message can be sent again. */
     fun canRetry(message: Message, currentUserId: String): Boolean =
