@@ -38,10 +38,14 @@ class ChatMessage {
     required this.senderId,
     required this.body,
     required this.createdAt,
+    this.isNotice = false,
   });
 
   final String id;
   final String senderId;
   final String body;
   final int createdAt;
+
+  /// A group notice such as "Abdo added Karim": shown as a centered line, not a bubble.
+  final bool isNotice;
 }

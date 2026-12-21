@@ -76,6 +76,7 @@ class FirestoreChatSource implements ChatSource {
       senderId: (data['senderId'] as String?) ?? '',
       body: (data['body'] as String?) ?? '',
       createdAt: (data['createdAt'] as num?)?.toInt() ?? 0,
+      isNotice: data['event'] is Map,
     );
   }
 }
