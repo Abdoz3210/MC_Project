@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/chat_models.dart';
+import '../l10n/app_localizations.dart';
 import '../data/chat_source.dart';
 import 'messages_screen.dart';
 
@@ -19,11 +20,12 @@ class ConversationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Conversations'),
+        title: Text(t.conversations),
         actions: [
-          IconButton(icon: const Icon(Icons.logout), tooltip: 'Sign out', onPressed: onSignOut),
+          IconButton(icon: const Icon(Icons.logout), tooltip: t.signOut, onPressed: onSignOut),
         ],
       ),
       // StreamBuilder rebuilds every time Firestore sends new data, like collecting a Flow on Android.
@@ -31,14 +33,14 @@ class ConversationsScreen extends StatelessWidget {
         stream: source.conversations(userId),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('Could not load conversations.'));
+            return Center(child: Text(t.loadFailed));
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           final conversations = snapshot.data!;
           if (conversations.isEmpty) {
-            return const Center(child: Text('No conversations yet.'));
+            return Center(child: Text(t.noConversations));
           }
           return ListView.separated(
             itemCount: conversations.length,

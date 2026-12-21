@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Sign in with the same email and password as in the Android app.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.onSignIn});
@@ -26,10 +28,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _signIn() async {
+    final t = AppLocalizations.of(context)!;
     final email = _email.text.trim();
     final password = _password.text;
     if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Please enter your email and password.');
+      setState(() => _error = t.emptyFields);
       return;
     }
     setState(() {
@@ -42,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await signIn(email, password);
       // No navigation here: main.dart listens to the sign-in state and swaps the screen.
     } catch (e) {
-      setState(() => _error = 'Sign-in failed. Check your email and password.');
+      setState(() => _error = t.signInFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -50,8 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('La Familia')),
+      appBar: AppBar(title: Text(t.appTitle)),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -61,21 +65,21 @@ class _LoginScreenState extends State<LoginScreen> {
               key: const Key('email'),
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: InputDecoration(labelText: t.email),
             ),
             const SizedBox(height: 12),
             TextField(
               key: const Key('password'),
               controller: _password,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
+              decoration: InputDecoration(labelText: t.password),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _loading ? null : _signIn,
               child: _loading
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Sign in'),
+                  : Text(t.signIn),
             ),
             if (_error != null) ...[
               const SizedBox(height: 16),
