@@ -41,4 +41,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMessages => 'No messages yet.';
+
+  @override
+  String get board => 'Board';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get shopping => 'Shopping';
+
+  @override
+  String get events => 'Events';
+
+  @override
+  String get addItem => 'Add to board';
+
+  @override
+  String get itemText => 'What should the family know?';
+
+  @override
+  String get itemEmpty => 'Write something first.';
+
+  @override
+  String get shareWith => 'Share with';
+
+  @override
+  String get pickDate => 'Pick a day';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get emptyNotes => 'No notes yet.';
+
+  @override
+  String get emptyShopping => 'The shopping list is empty.';
+
+  @override
+  String get emptyEvents => 'No upcoming events.';
+
+  @override
+  String get boardLoadFailed => 'Could not load the board.';
+
+  @override
+  String get needChat =>
+      'Start a chat in La Familia first, then share with it.';
+
+  @override
+  String get itemSaved => 'Added to the board';
+
+  @override
+  String get addedByYou => 'by you';
+
+  @override
+  String addedBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String toBuy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items left to buy',
+      one: '1 item left to buy',
+      zero: 'Everything is bought',
+    );
+    return '$_temp0';
+  }
 }

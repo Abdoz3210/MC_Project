@@ -10,5 +10,40 @@
   "signOut": "Sign out",
   "noConversations": "No conversations yet.",
   "loadFailed": "Could not load conversations.",
-  "noMessages": "No messages yet."
+  "noMessages": "No messages yet.",
+  "board": "Board",
+  "notes": "Notes",
+  "shopping": "Shopping",
+  "events": "Events",
+  "addItem": "Add to board",
+  "itemText": "What should the family know?",
+  "itemEmpty": "Write something first.",
+  "shareWith": "Share with",
+  "pickDate": "Pick a day",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "emptyNotes": "No notes yet.",
+  "emptyShopping": "The shopping list is empty.",
+  "emptyEvents": "No upcoming events.",
+  "boardLoadFailed": "Could not load the board.",
+  "needChat": "Start a chat in La Familia first, then share with it.",
+  "itemSaved": "Added to the board",
+  "addedByYou": "by you",
+  "addedBy": "by {name}",
+  "@addedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toBuy": "{count, plural, =0{Everything is bought} =1{1 item left to buy} other{{count} items left to buy}}",
+  "@toBuy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

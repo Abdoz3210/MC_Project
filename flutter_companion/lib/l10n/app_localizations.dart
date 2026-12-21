@@ -163,6 +163,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No messages yet.'**
   String get noMessages;
+
+  /// No description provided for @board.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get board;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @shopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get shopping;
+
+  /// No description provided for @events.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get events;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to board'**
+  String get addItem;
+
+  /// No description provided for @itemText.
+  ///
+  /// In en, this message translates to:
+  /// **'What should the family know?'**
+  String get itemText;
+
+  /// No description provided for @itemEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something first.'**
+  String get itemEmpty;
+
+  /// No description provided for @shareWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with'**
+  String get shareWith;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get pickDate;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @emptyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet.'**
+  String get emptyNotes;
+
+  /// No description provided for @emptyShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'The shopping list is empty.'**
+  String get emptyShopping;
+
+  /// No description provided for @emptyEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming events.'**
+  String get emptyEvents;
+
+  /// No description provided for @boardLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the board.'**
+  String get boardLoadFailed;
+
+  /// No description provided for @needChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a chat in La Familia first, then share with it.'**
+  String get needChat;
+
+  /// No description provided for @itemSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the board'**
+  String get itemSaved;
+
+  /// No description provided for @addedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'by you'**
+  String get addedByYou;
+
+  /// No description provided for @addedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String addedBy(String name);
+
+  /// No description provided for @toBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Everything is bought} =1{1 item left to buy} other{{count} items left to buy}}'**
+  String toBuy(int count);
 }
 
 class _AppLocalizationsDelegate
