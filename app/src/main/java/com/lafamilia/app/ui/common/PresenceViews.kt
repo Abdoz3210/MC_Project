@@ -37,6 +37,6 @@ fun presenceLabel(presence: Presence): Int = when (presence) {
 
 fun presenceColor(presence: Presence): Color = when (presence) {
     Presence.ONLINE -> Color(0xFF2E7D32)
-    Presence.AWAY -> Color(0xFFF9A825)
-    Presence.OFFLINE -> Color(0xFF9E9E9E)
+    Presence.AWAY -> Color(0xFFB26A00)
+    Presence.OFFLINE -> Color(0xFF757575)
 }
