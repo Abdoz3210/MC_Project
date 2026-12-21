@@ -6,10 +6,13 @@ import com.lafamilia.app.AppGraph
 import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.SyncStatus
 import com.lafamilia.app.domain.Conversation
+import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.domain.User
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +22,8 @@ import kotlinx.coroutines.launch
 
 class ChatListViewModel(
     private val repository: ChatRepository = AppGraph.chatRepository,
-    private val syncStatus: SyncStatus = AppGraph.syncStatus
+    private val syncStatus: SyncStatus = AppGraph.syncStatus,
+    private val liveStatus: LiveStatus = AppGraph.liveStatus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatListUiState())
@@ -53,6 +57,9 @@ class ChatListViewModel(
         loadConversations()
         syncStatus.retry()
     }
+
+    /** The other member's presence dot for one row of the list (issue #60). */
+    fun presenceOf(conversationId: String): Flow<Presence?> = liveStatus.observeOtherPresence(conversationId)
 
     fun onQueryChange(value: String) {
         _uiState.update { it.copy(query = value) }

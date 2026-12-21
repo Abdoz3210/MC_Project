@@ -12,4 +12,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent { AppRoot() }
     }
+
+    // Presence (issue #60): "online" while the app is on screen, "away" once it goes to the background.
+    override fun onStart() {
+        super.onStart()
+        AppGraph.liveStatus.setInForeground(true)
+    }
+
+    override fun onStop() {
+        AppGraph.liveStatus.setInForeground(false)
+        super.onStop()
+    }
 }

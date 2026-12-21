@@ -38,10 +38,14 @@ erDiagram
 ```
 
 ## Firestore structure
-- `users/{uid}`
-- `conversations/{conversationId}`: direct chats use the sorted user IDs joined by `_`; groups use a random ID
+- `users/{uid}`: public profile, plus `presence` ("online" / "away") and `lastSeen` (ms) for the presence dot
+- `conversations/{conversationId}`: direct chats use the sorted user IDs joined by `_`; groups use a random ID.
+  The map `typing` (uid -> ms of the last key press) drives "typing..."; an entry is removed when the message is sent
 - `conversations/{conversationId}/messages/{messageId}`: the ID is created on the phone (retry-safe)
 
 ## Rules
 - The UI reads only from Room; the repository syncs Firestore into Room.
 - Message status: QUEUED, SENDING, SENT, DELIVERED, READ, FAILED.
+- Presence and typing are never stored in Room: they only mean something while online.
+  Online = "online" with a heartbeat in the last 2 minutes; away = up to 10 minutes; then offline.
+  "typing..." lasts 5 seconds after the last key press (see `PresenceRules`).

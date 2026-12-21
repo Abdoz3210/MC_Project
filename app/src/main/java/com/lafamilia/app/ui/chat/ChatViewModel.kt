@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lafamilia.app.AppGraph
 import com.lafamilia.app.domain.ChatRepository
+import com.lafamilia.app.domain.LiveStatus
 import com.lafamilia.app.domain.Message
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 
 class ChatViewModel(
     private val conversationId: String,
-    private val repository: ChatRepository
+    private val repository: ChatRepository,
+    private val liveStatus: LiveStatus = AppGraph.liveStatus
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState(currentUserId = repository.currentUserId))
@@ -35,10 +37,26 @@ class ChatViewModel(
                 _uiState.update { it.copy(title = title) }
             }
         }
+        viewModelScope.launch {
+            liveStatus.observeOtherPresence(conversationId).collect { presence ->
+                _uiState.update { it.copy(otherPresence = presence) }
+            }
+        }
+        viewModelScope.launch {
+            liveStatus.observeOtherTyping(conversationId).collect { typing ->
+                _uiState.update { it.copy(otherTyping = typing) }
+            }
+        }
     }
 
     fun onDraftChange(value: String) {
         _uiState.update { it.copy(draft = value) }
+        if (value.isBlank()) liveStatus.stopTyping(conversationId) else liveStatus.onTyping(conversationId)
+    }
+
+    /** The chat screen closed: do not leave "typing..." behind for the other person. */
+    fun onScreenClosed() {
+        liveStatus.stopTyping(conversationId)
     }
 
     /** Send button: creates a new message, or saves the edit when in edit mode. */
@@ -47,6 +65,7 @@ class ChatViewModel(
         val body = ChatRules.cleanBody(state.draft) ?: return
         val target = state.editing
         _uiState.update { it.copy(draft = "", editing = null) }
+        liveStatus.stopTyping(conversationId)
         viewModelScope.launch {
             if (target == null) repository.sendMessage(conversationId, body)
             else repository.editMessage(target, body)

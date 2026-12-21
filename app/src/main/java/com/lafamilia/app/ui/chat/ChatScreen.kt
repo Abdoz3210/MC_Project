@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -55,11 +56,20 @@ fun ChatScreen(
         if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.lastIndex)
     }
 
+    // Leaving the chat clears our "typing..." on the other phone.
+    DisposableEffect(viewModel) { onDispose { viewModel.onScreenClosed() } }
+
     Scaffold(
         modifier = Modifier.imePadding(),
         topBar = {
             TopAppBar(
-                title = { Text(state.title.ifBlank { stringResource(R.string.app_name) }) },
+                title = {
+                    ChatTitle(
+                        title = state.title.ifBlank { stringResource(R.string.app_name) },
+                        presence = state.otherPresence,
+                        typing = state.otherTyping
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.chat_back))

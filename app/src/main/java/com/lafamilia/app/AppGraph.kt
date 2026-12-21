@@ -9,9 +9,12 @@ import com.lafamilia.app.agent.FirebaseLlmClient
 import com.lafamilia.app.data.RoomChatRepository
 import com.lafamilia.app.data.auth.AuthRepository
 import com.lafamilia.app.data.local.AppDatabase
+import com.lafamilia.app.data.remote.FirestoreLiveStatus
 import com.lafamilia.app.data.remote.FirestoreSync
 import com.lafamilia.app.data.remote.MessageSender
 import com.lafamilia.app.domain.ChatRepository
+import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.NoLiveStatus
 import com.lafamilia.app.domain.SyncStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +38,10 @@ object AppGraph {
     /** Did the last Firestore sync work? The chat list shows an error with Retry when it did not. */
     val syncStatus = SyncStatus()
 
+    /** Presence dots and "typing..." (issue #60). Nobody is online until init() sets the real one. */
+    var liveStatus: LiveStatus = NoLiveStatus
+        private set
+
     /** The in-app assistant (Phase 2, agentic support). Uses the same repository as the screens. */
     val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient()) }
 
@@ -49,6 +56,7 @@ object AppGraph {
         messageSender = MessageSender(database, firestore)
         val sync = FirestoreSync(database, firestore, scope, syncStatus)
         syncStatus.onRetry { sync.restart() }
+        liveStatus = FirestoreLiveStatus(firestore, { authRepository.userId }, scope)
         chatRepository = RoomChatRepository(
             database = database,
             firestore = firestore,
