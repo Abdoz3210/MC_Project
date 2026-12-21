@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/chat_models.dart';
+import '../l10n/app_localizations.dart';
 import '../data/chat_source.dart';
 
 /// The messages of one conversation, live and read-only.
@@ -19,6 +20,7 @@ class MessagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(conversation.title)),
       body: StreamBuilder<List<ChatMessage>>(
@@ -26,7 +28,7 @@ class MessagesScreen extends StatelessWidget {
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           final messages = snapshot.data!;
-          if (messages.isEmpty) return const Center(child: Text('No messages yet.'));
+          if (messages.isEmpty) return Center(child: Text(t.noMessages));
           return ListView.builder(
             padding: const EdgeInsets.symmetric(vertical: 8),
             itemCount: messages.length,

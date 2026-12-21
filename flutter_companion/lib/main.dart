@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/chat_source.dart';
 import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
 import 'screens/conversations_screen.dart';
 import 'screens/login_screen.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,8 +22,18 @@ class LaFamiliaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'La Familia',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
+      // La Familia colours; light or dark follows the phone's setting.
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: ThemeMode.system,
+      // English and Arabic. Arabic switches the whole layout to right-to-left automatically.
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates, // Material, Cupertino and widgets texts (from material_ui)
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       // Signed in → conversations, signed out → login. Same idea as the persistent session on Android.
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),

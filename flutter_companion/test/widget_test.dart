@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:la_familia_flutter/data/chat_models.dart';
 import 'package:la_familia_flutter/data/chat_source.dart';
+import 'package:la_familia_flutter/l10n/app_localizations.dart';
 import 'package:la_familia_flutter/screens/conversations_screen.dart';
 import 'package:la_familia_flutter/screens/login_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,9 +22,20 @@ class FakeChatSource implements ChatSource {
       ]);
 }
 
+/// The app's MaterialApp setup (theme + translations) around one screen.
+Widget app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
+      locale: locale,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates, // Material, Cupertino and widgets texts (from material_ui)
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    );
+
 void main() {
   testWidgets('login shows email, password and a sign-in button', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpWidget(app(const LoginScreen()));
     expect(find.byKey(const Key('email')), findsOneWidget);
     expect(find.byKey(const Key('password')), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
@@ -31,7 +43,7 @@ void main() {
 
   testWidgets('empty form shows an error and does not sign in', (tester) async {
     var called = false;
-    await tester.pumpWidget(MaterialApp(home: LoginScreen(onSignIn: (_, _) async => called = true)));
+    await tester.pumpWidget(app(LoginScreen(onSignIn: (_, _) async => called = true)));
     await tester.tap(find.text('Sign in'));
     await tester.pump();
     expect(find.text('Please enter your email and password.'), findsOneWidget);
@@ -40,7 +52,7 @@ void main() {
 
   testWidgets('filled form calls sign-in with the trimmed email', (tester) async {
     String? email;
-    await tester.pumpWidget(MaterialApp(home: LoginScreen(onSignIn: (e, _) async => email = e)));
+    await tester.pumpWidget(app(LoginScreen(onSignIn: (e, _) async => email = e)));
     await tester.enterText(find.byKey(const Key('email')), '  mona@example.com ');
     await tester.enterText(find.byKey(const Key('password')), 'secret1');
     await tester.tap(find.text('Sign in'));
@@ -53,9 +65,7 @@ void main() {
       ConversationSummary(id: 'c1', title: 'Mona', lastMessageText: 'See you', lastMessageAt: 2),
       ConversationSummary(id: 'c2', title: 'Karim', lastMessageText: 'ok', lastMessageAt: 1),
     ]);
-    await tester.pumpWidget(MaterialApp(
-      home: ConversationsScreen(userId: 'me', source: source, onSignOut: () {}),
-    ));
+    await tester.pumpWidget(app(ConversationsScreen(userId: 'me', source: source, onSignOut: () {})));
     await tester.pump();
     expect(find.text('Mona'), findsOneWidget);
     expect(find.text('Karim'), findsOneWidget);
@@ -66,9 +76,7 @@ void main() {
   });
 
   testWidgets('empty list shows a friendly message', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: ConversationsScreen(userId: 'me', source: FakeChatSource(const []), onSignOut: () {}),
-    ));
+    await tester.pumpWidget(app(ConversationsScreen(userId: 'me', source: FakeChatSource(const []), onSignOut: () {})));
     await tester.pump();
     expect(find.text('No conversations yet.'), findsOneWidget);
   });
