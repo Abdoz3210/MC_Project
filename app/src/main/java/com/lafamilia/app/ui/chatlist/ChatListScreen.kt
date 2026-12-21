@@ -119,8 +119,11 @@ fun ChatListScreen(
                         }
                     }
                     items(visible, key = { it.id }) { conversation ->
+                        val presence by remember(conversation.id) { viewModel.presenceOf(conversation.id) }
+                            .collectAsStateWithLifecycle(initialValue = null)
                         ConversationRow(
                             conversation = conversation,
+                            presence = presence,
                             onClick = { onOpenChat(conversation.id) },
                             onLongClick = { viewModel.openMenu(conversation) },
                             menuOpen = state.menuFor?.id == conversation.id,

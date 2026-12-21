@@ -47,24 +47,31 @@ import androidx.compose.ui.unit.dp
 import com.lafamilia.app.R
 import com.lafamilia.app.domain.Conversation
 import com.lafamilia.app.domain.User
+import com.lafamilia.app.domain.Presence
+import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.util.TimeFormat
 
-/** Round badge with the first letter of a name. */
+/** Round badge with the first letter of a name, and the presence dot in the corner (issue #60). */
 @Composable
-internal fun Avatar(name: String, modifier: Modifier = Modifier) {
+internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Presence? = null) {
     val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = initial,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+    Box(modifier = modifier.size(48.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = initial,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+        if (presence != null) {
+            PresenceDot(presence, Modifier.align(Alignment.BottomEnd))
+        }
     }
 }
 
@@ -104,7 +111,8 @@ internal fun ConversationRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     menuOpen: Boolean = false,
-    menu: ConversationMenuActions? = null
+    menu: ConversationMenuActions? = null,
+    presence: Presence? = null
 ) {
     val placeholder = stringResource(R.string.chatlist_no_messages)
     val preview = conversation.lastMessageText.ifBlank { placeholder }
@@ -123,7 +131,7 @@ internal fun ConversationRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Avatar(conversation.title)
+            Avatar(conversation.title, presence = presence)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
