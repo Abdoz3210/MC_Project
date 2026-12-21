@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -333,6 +334,45 @@ fun OfflineBanner(visible: Boolean) {
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite }   // TalkBack announces it when it appears
             )
+        }
+    }
+}
+
+/** Saved chats could not be read (issue #59): message and a Retry button instead of an empty list. */
+@Composable
+internal fun ErrorState(onRetry: () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text = stringResource(R.string.chatlist_error_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.chatlist_error_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(onClick = onRetry) { Text(stringResource(R.string.chatlist_retry)) }
+        }
+    }
+}
+
+/** Firestore sync failed but the saved chats are still shown: a thin bar with Retry. */
+@Composable
+fun SyncErrorBar(visible: Boolean, onRetry: () -> Unit) {
+    AnimatedVisibility(visible = visible) {
+        Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.padding(start = 16.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.chatlist_sync_failed),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.chatlist_retry)) }
+            }
         }
     }
 }

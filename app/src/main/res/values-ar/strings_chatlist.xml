@@ -27,4 +27,8 @@
     <string name="chatlist_archived">المؤرشفة</string>
     <string name="chatlist_back">رجوع</string>
     <string name="chatlist_offline">لا يوجد اتصال بالإنترنت. سيتم إرسال الرسائل عند عودة الاتصال.</string>
+    <string name="chatlist_error_title">تعذّر تحميل محادثاتك</string>
+    <string name="chatlist_error_body">حدث خطأ أثناء قراءة محادثاتك.</string>
+    <string name="chatlist_sync_failed">تعذّر تحديث محادثاتك.</string>
+    <string name="chatlist_retry">إعادة المحاولة</string>
 </resources>

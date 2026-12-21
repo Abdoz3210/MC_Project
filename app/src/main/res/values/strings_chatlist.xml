@@ -27,4 +27,8 @@
     <string name="chatlist_archived">Archived</string>
     <string name="chatlist_back">Back</string>
     <string name="chatlist_offline">No internet. Messages will be sent when you\'re back online.</string>
+    <string name="chatlist_error_title">Couldn\'t load your chats</string>
+    <string name="chatlist_error_body">Something went wrong while reading your conversations.</string>
+    <string name="chatlist_sync_failed">Couldn\'t refresh your chats.</string>
+    <string name="chatlist_retry">Retry</string>
 </resources>

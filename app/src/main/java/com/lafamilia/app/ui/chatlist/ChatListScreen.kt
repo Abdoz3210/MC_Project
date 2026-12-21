@@ -92,6 +92,8 @@ fun ChatListScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             OfflineBanner(visible = !online)
+            // Offline already has its own banner; this one is for real sync errors.
+            SyncErrorBar(visible = online && state.syncFailed && !state.loadFailed, onRetry = viewModel::retry)
             OutlinedTextField(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
@@ -106,6 +108,7 @@ fun ChatListScreen(
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
+                state.loadFailed -> ErrorState(onRetry = viewModel::retry)
                 visible.isEmpty() && (state.showArchived || state.archivedCount == 0) ->
                     EmptyState(hasQuery = state.query.isNotBlank())
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
