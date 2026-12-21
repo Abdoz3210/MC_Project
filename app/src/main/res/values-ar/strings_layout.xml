@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tablet / landscape layout and accessibility (Phase 2) -->
+    <string name="layout_pick_a_chat">اختر محادثة لبدء الدردشة</string>
+    <string name="a11y_conversation_options">عرض الخيارات</string>
+    <string name="a11y_message_options">تعديل أو حذف</string>
+    <string name="a11y_retry">إعادة الإرسال</string>
+</resources>
