@@ -11,6 +11,9 @@ import com.lafamilia.app.data.local.ConversationEntity
 import com.lafamilia.app.data.local.MemberEntity
 import com.lafamilia.app.data.local.MessageEntity
 import com.lafamilia.app.data.local.parseStatus
+import com.lafamilia.app.domain.GroupEvent
+import com.lafamilia.app.domain.GroupEventCodec
+import com.lafamilia.app.domain.GroupEventType
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.domain.MessageStatusRules
 import com.lafamilia.app.domain.SyncStatus
@@ -93,9 +96,14 @@ class FirestoreSync(
             (names?.get(otherId) as? String).orEmpty().ifBlank { "Chat" }
         }
         val existing = dao.get(document.id)
+        // Groups made before admins existed have no list: their creator is the admin.
+        val admins = (document.get(ADMINS) as? List<*>)?.filterIsInstance<String>()
+            ?: listOfNotNull(document.getString(CREATED_BY))
         database.memberDao().replace(
             document.id,
-            members.map { MemberEntity(document.id, it, (names?.get(it) as? String).orEmpty()) }
+            members.mapIndexed { index, uid ->
+                MemberEntity(document.id, uid, (names?.get(uid) as? String).orEmpty(), isAdmin = uid in admins, position = index)
+            }
         )
         dao.upsert(
             ConversationEntity(
@@ -107,7 +115,12 @@ class FirestoreSync(
                 pinned = document.hasMember(PINNED_BY, userId),
                 muted = document.hasMember(MUTED_BY, userId),
                 archived = document.hasMember(ARCHIVED_BY, userId),
-                isGroup = isGroup
+                isGroup = isGroup,
+                description = document.getString(DESCRIPTION).orEmpty(),
+                createdBy = document.getString(CREATED_BY).orEmpty(),
+                createdAt = document.getLong(CREATED_AT) ?: 0L,
+                onlyAdminsEdit = document.getBoolean(ONLY_ADMINS_EDIT) == true,
+                onlyAdminsSend = document.getBoolean(ONLY_ADMINS_SEND) == true
             )
         )
     }
@@ -152,7 +165,23 @@ class FirestoreSync(
                 continue
             }
             val existing = messages.get(document.id)
+            val event = eventOf(document)
             when {
+                existing == null && event != null -> {
+                    // A group notice: shown as a line in the chat, never counted as unread.
+                    messages.upsert(
+                        MessageEntity(
+                            id = document.id,
+                            conversationId = conversationId,
+                            senderId = sender,
+                            body = document.getString("body").orEmpty(),
+                            status = MessageStatus.SENT.name,
+                            createdAt = document.getLong("createdAt") ?: 0L,
+                            event = GroupEventCodec.encode(event)
+                        )
+                    )
+                }
+                event != null -> Unit
                 existing == null -> {
                     messages.upsert(
                         MessageEntity(
@@ -189,6 +218,18 @@ class FirestoreSync(
             readAt = document.getLong(MessageSender.READ_AT)
         )
 
+    /** The `event` map of a group notice, or null for a normal message. */
+    private fun eventOf(document: DocumentSnapshot): GroupEvent? {
+        val map = document.get(EVENT) as? Map<*, *> ?: return null
+        val type = GroupEventType.entries.firstOrNull { it.name == map["type"] } ?: return null
+        return GroupEvent(
+            type = type,
+            actor = map["actor"] as? String ?: "",
+            target = map["target"] as? String ?: "",
+            value = map["value"] as? String ?: ""
+        )
+    }
+
     private fun groupReceiptStatus(document: DocumentSnapshot, others: List<String>): MessageStatus =
         MessageStatusRules.fromGroupReceipts(
             others = others,
@@ -223,5 +264,14 @@ class FirestoreSync(
         const val GROUP_NAME = "name"
         const val DELIVERED_TO = "deliveredTo"
         const val READ_BY = "readBy"
+
+        /** Group roles, details and settings on the conversation; notices on a message. */
+        const val ADMINS = "admins"
+        const val DESCRIPTION = "description"
+        const val CREATED_BY = "createdBy"
+        const val CREATED_AT = "createdAt"
+        const val ONLY_ADMINS_EDIT = "onlyAdminsEdit"
+        const val ONLY_ADMINS_SEND = "onlyAdminsSend"
+        const val EVENT = "event"
     }
 }

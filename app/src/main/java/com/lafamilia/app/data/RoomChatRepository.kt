@@ -20,10 +20,13 @@ import com.lafamilia.app.data.local.MemberEntity
 import com.lafamilia.app.data.local.toDomain
 import com.lafamilia.app.data.local.toEntity
 import com.lafamilia.app.data.remote.FirestoreSync
+import com.lafamilia.app.data.remote.GroupNotices
 import com.lafamilia.app.data.remote.MessageSender
 import com.lafamilia.app.data.work.SendMessageWorker
 import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.Conversation
+import com.lafamilia.app.domain.GroupEvent
+import com.lafamilia.app.domain.GroupEventType
 import com.lafamilia.app.domain.Message
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.domain.User
@@ -32,6 +35,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -130,22 +134,39 @@ class RoomChatRepository(
         val id = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
         val people = members.distinctBy { it.id }.filter { it.id != me }
-        val names = people.associate { it.id to it.name } + (me to authRepository.displayName.ifBlank { "Me" })
+        // The creator first: member order is "who joined first" when admin is handed over.
+        val names = mapOf(me to authRepository.displayName.ifBlank { "Me" }) + people.associate { it.id to it.name }
 
         // Local first, like a direct chat: the group opens at once, even offline.
-        conversationDao.upsert(ConversationEntity(id, name, "", now, 0, isGroup = true))
-        memberDao.replace(id, names.map { (uid, memberName) -> MemberEntity(id, uid, memberName) })
-        firestore.collection(MessageSender.CONVERSATIONS).document(id).set(
+        conversationDao.upsert(
+            ConversationEntity(id, name, "", now, 0, isGroup = true, createdBy = me, createdAt = now)
+        )
+        memberDao.replace(
+            id,
+            names.entries.mapIndexed { index, (uid, memberName) ->
+                MemberEntity(id, uid, memberName, isAdmin = uid == me, position = index)
+            }
+        )
+        val conversation = firestore.collection(MessageSender.CONVERSATIONS).document(id)
+        val batch = firestore.batch()
+        batch.set(
+            conversation,
             mapOf(
                 FirestoreSync.IS_GROUP to true,
                 FirestoreSync.GROUP_NAME to name,
-                "createdBy" to me,
+                FirestoreSync.CREATED_BY to me,
+                FirestoreSync.CREATED_AT to now,
+                // The creator is the first admin.
+                FirestoreSync.ADMINS to listOf(me),
                 "members" to names.keys.toList(),
                 "memberNames" to names,
                 "lastMessageText" to "",
                 "lastMessageAt" to now
             )
         )
+        val created = GroupEvent(GroupEventType.CREATED, actor = names.getValue(me), value = name)
+        batch.set(conversation.collection(MessageSender.MESSAGES).document(UUID.randomUUID().toString()), GroupNotices.document(me, created, now))
+        batch.commit()
         return id
     }
 
@@ -211,7 +232,14 @@ class RoomChatRepository(
         unread.forEach { messageDao.setStatus(it.id, MessageStatus.READ.name) }
     }
 
+    /** Leaving a group also hands over admin if needed and tells the others. */
+    private val groups by lazy { RoomGroupRepository(database, firestore, authRepository) }
+
     override suspend fun leaveConversation(conversationId: String) {
+        if (conversationDao.observeIsGroup(conversationId).first() == true) {
+            groups.leave(conversationId)
+            return
+        }
         messageDao.deleteForConversation(conversationId)
         memberDao.deleteForConversation(conversationId)
         conversationDao.delete(conversationId)
