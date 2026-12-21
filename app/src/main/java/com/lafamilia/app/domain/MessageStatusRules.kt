@@ -25,6 +25,18 @@ object MessageStatusRules {
         else -> MessageStatus.SENT
     }
 
+    /**
+     * Group chats: each member writes their own receipt (`deliveredTo.<uid>`, `readBy.<uid>`).
+     * The sender sees DELIVERED once every other member has the message, and READ once every
+     * other member has read it, like the double ticks in other messengers.
+     */
+    fun fromGroupReceipts(others: Collection<String>, deliveredTo: Set<String>, readBy: Set<String>): MessageStatus = when {
+        others.isEmpty() -> MessageStatus.SENT
+        readBy.containsAll(others) -> MessageStatus.READ
+        (deliveredTo + readBy).containsAll(others) -> MessageStatus.DELIVERED
+        else -> MessageStatus.SENT
+    }
+
     /** The newer of the two; never goes backwards. */
     fun advance(current: MessageStatus, incoming: MessageStatus): MessageStatus =
         if (rank(incoming) > rank(current)) incoming else current
