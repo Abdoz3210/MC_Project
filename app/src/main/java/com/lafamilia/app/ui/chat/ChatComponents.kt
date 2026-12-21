@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.chat
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -102,6 +103,8 @@ internal fun MessageBubble(
                         Text(
                             text = statusTicks(message.status),
                             style = MaterialTheme.typography.labelSmall,
+                            // "✓✓" would be read as "check mark check mark"; the status text says it in words.
+                            modifier = Modifier.clearAndSetSemantics { },
                             color = when {
                                 failed -> MaterialTheme.colorScheme.error
                                 read -> MaterialTheme.colorScheme.primary
