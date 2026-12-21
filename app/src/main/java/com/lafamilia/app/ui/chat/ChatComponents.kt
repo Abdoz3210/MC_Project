@@ -19,6 +19,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.lafamilia.app.domain.Presence
+import com.lafamilia.app.ui.common.PresenceDot
+import com.lafamilia.app.ui.common.presenceLabel
 import com.lafamilia.app.R
 import com.lafamilia.app.domain.Message
 import com.lafamilia.app.domain.MessageStatus
@@ -148,4 +157,31 @@ internal fun DeleteMessageDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.chat_cancel)) } }
     )
+}
+
+/** Top bar title: the name, and under it "typing..." or the presence (issue #60). */
+@Composable
+internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean) {
+    Column {
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val subtitle = when {
+            typing -> stringResource(R.string.presence_typing)
+            presence != null -> stringResource(presenceLabel(presence))
+            else -> null
+        }
+        if (subtitle != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!typing && presence != null) {
+                    PresenceDot(presence)
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (typing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+        }
+    }
 }

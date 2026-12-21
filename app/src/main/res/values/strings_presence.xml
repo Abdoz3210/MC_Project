@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presence_online">Online</string>
+    <string name="presence_away">Away</string>
+    <string name="presence_offline">Offline</string>
+    <string name="presence_typing">typing…</string>
+</resources>

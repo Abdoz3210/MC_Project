@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presence_online">متصل</string>
+    <string name="presence_away">بعيد</string>
+    <string name="presence_offline">غير متصل</string>
+    <string name="presence_typing">يكتب…</string>
+</resources>
