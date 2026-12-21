@@ -1,5 +1,9 @@
 package com.lafamilia.app.ui.chat
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +59,7 @@ fun ChatScreen(
     val context = LocalContext.current
     val boardMissing = stringResource(R.string.board_not_installed)
     val listState = rememberLazyListState()
+    var showAssistant by rememberSaveable { mutableStateOf(false) }
 
     // Scroll to the newest message whenever the list grows.
     LaunchedEffect(state.messages.size) {
@@ -78,6 +83,11 @@ fun ChatScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.chat_back))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showAssistant = true }) {
+                        Icon(Icons.Filled.Face, contentDescription = stringResource(R.string.assistant_open))
                     }
                 }
             )
@@ -135,6 +145,9 @@ fun ChatScreen(
     }
     if (state.pendingDelete != null) {
         DeleteMessageDialog(onConfirm = viewModel::confirmDelete, onDismiss = viewModel::cancelDelete)
+    }
+    if (showAssistant) {
+        AssistantSheet(conversationId = conversationId, onDismiss = { showAssistant = false })
     }
 }
 
