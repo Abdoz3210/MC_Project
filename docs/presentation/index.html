@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Familia · Team 43 · Who built what</title><style>
+:root{--bg:#fff8f6;--card:#ffffff;--ink:#231a17;--soft:#6b5a55;--line:#ecd9d3;--brand:#b4492f;--brand2:#00696b;--gold:#7a5900;--tint:#ffdbd1;--tint2:#d6f3f2;--code:#2b211e;--codeink:#f9eee9;--mine:#b4492f;--shadow:0 10px 30px rgba(90,40,25,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#1a110f;--card:#241a17;--ink:#f6e7e2;--soft:#c6b1aa;--line:#3d2f2b;--brand:#ffb4a1;--brand2:#4cdadc;--gold:#f2bf48;--tint:#53261a;--tint2:#123c3d;--code:#120b09;--codeink:#f6e7e2;--mine:#ffb4a1;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme=light]{--bg:#fff8f6;--card:#ffffff;--ink:#231a17;--soft:#6b5a55;--line:#ecd9d3;--brand:#b4492f;--brand2:#00696b;--gold:#7a5900;--tint:#ffdbd1;--tint2:#d6f3f2;--code:#2b211e;--codeink:#f9eee9;--mine:#b4492f}
+:root[data-theme=dark]{--bg:#1a110f;--card:#241a17;--ink:#f6e7e2;--soft:#c6b1aa;--line:#3d2f2b;--brand:#ffb4a1;--brand2:#4cdadc;--gold:#f2bf48;--tint:#53261a;--tint2:#123c3d;--code:#120b09;--codeink:#f6e7e2;--mine:#ffb4a1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Roboto,"Noto Sans Arabic",system-ui,sans-serif}
+a{color:var(--brand2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--tint),transparent 70%),var(--bg);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding-top:34px;padding-bottom:34px}
+.kicker{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--brand)}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:blink 1.6s infinite}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;margin:10px 0 12px}
+.lead{font-size:18px;color:var(--soft);max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip b{color:var(--brand)}
+.art{width:100%;max-width:400px;justify-self:center;filter:drop-shadow(0 18px 30px rgba(120,50,30,.18))}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;align-items:center}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 11px;border-radius:999px}
+nav.toc a:hover{background:var(--tint)}
+nav.toc .home{font-weight:700;color:var(--brand)}
+nav.toc button{margin-inline-start:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer;font:inherit;font-size:13px}
+section{padding:46px 0 10px}
+h2{font-size:28px;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--brand);color:var(--bg);font-size:17px}
+.sub{color:var(--soft);margin:0 0 22px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
+.card h3{margin:2px 0 8px;font-size:18px}
+.card p{margin:6px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;margin-bottom:6px}
+.p1{background:var(--tint);color:var(--brand)}.p2{background:var(--tint2);color:var(--brand2)}
+.files{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--soft);margin-top:8px}
+.why{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.why .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--tint);font-size:22px}
+.steps{counter-reset:s;display:grid;gap:18px}
+.step{display:grid;grid-template-columns:52px 1fr;gap:14px}
+.step::before{counter-increment:s;content:counter(s);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--brand);color:var(--bg);box-shadow:0 0 0 6px var(--tint)}
+.step h3{margin:6px 0 4px;font-size:18px}
+pre{background:var(--code);color:var(--codeink);border-radius:14px;padding:14px 16px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0 0}
+pre .k{color:#ff9d7e}pre .s{color:#9be3c4}pre .c{color:#a8928b;font-style:italic}pre .f{color:#ffd479}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--tint);padding:1px 5px;border-radius:6px}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);overflow-x:auto}
+.diagram svg{display:block;width:100%;height:auto;min-width:640px}
+.node rect{fill:var(--card);stroke:var(--line);stroke-width:2}
+.node text{fill:var(--ink);font:600 14px "Segoe UI",Roboto,sans-serif}
+.node .s2{fill:var(--soft);font-weight:400;font-size:12px}
+.edge{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.flowline{fill:none;stroke:var(--brand);stroke-width:3;stroke-dasharray:8 10;animation:dash 1.2s linear infinite;opacity:.55}
+.pulse{fill:var(--brand)}
+.lay rect.band{fill:var(--bg);stroke:var(--line)}
+.lay text.lt{fill:var(--soft);font:700 12px "Segoe UI",Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.box rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.box text{fill:var(--ink);font:13px "Segoe UI",Roboto,sans-serif}
+.box.mine rect{fill:var(--tint);stroke:var(--mine);stroke-width:2.5;animation:mine 2.4s ease-in-out infinite}
+.box.mine text{font-weight:700}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.test{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.test .num{font-size:24px;font-weight:800;color:var(--brand2);min-width:34px;text-align:center}
+.test small{display:block;color:var(--soft)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{color:var(--brand)}
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:d}
+.demo div{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 52px}
+.demo div::before{counter-increment:d;content:counter(d);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--brand2);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+.demo div .t{font-size:12px;color:var(--soft)}
+footer{margin-top:50px;padding:26px 0;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.on{opacity:1;transform:none}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.person{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:transform .25s ease}
+.person:hover{transform:translateY(-4px)}
+.person .pic{background:linear-gradient(135deg,var(--tint),var(--tint2));padding:10px 30px}
+.person .pic svg{width:100%;height:150px}
+.person .tx{padding:14px 18px 18px}
+.person h3{margin:0 0 2px}
+.person .role{color:var(--brand);font-weight:600;font-size:14px}
+@keyframes blink{50%{opacity:.25}}
+@keyframes dash{to{stroke-dashoffset:-18}}
+@keyframes mine{50%{stroke-opacity:.35}}
+@keyframes floaty{50%{transform:translateY(-8px)}}
+@keyframes pop{0%,10%{transform:scale(0);opacity:0}20%,85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes slideIn{0%,8%{transform:translateX(40px);opacity:0}18%,88%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes typing{0%,60%,100%{opacity:.25}30%{opacity:1}}
+@keyframes fly{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@keyframes sway{50%{transform:rotate(-8deg)}}
+@keyframes fill{0%{stroke-dashoffset:var(--len)}60%,100%{stroke-dashoffset:0}}
+@keyframes glowA{0%,100%{opacity:.15}50%{opacity:.9}}
+.float{animation:floaty 4s ease-in-out infinite}
+@media (max-width:820px){.hero .wrap,.g2,.g3{grid-template-columns:1fr}.art{max-width:300px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media print{nav.toc{display:none}.reveal{opacity:1;transform:none}section{break-inside:avoid}}
+</style></head><body><header class="hero"><div class="wrap"><div><span class="kicker"><span class="dot"></span>Mobile Computing (FNI-421) · Team 43</span>
+<h1>La Familia<br><span style="color:var(--brand)">who built what</span></h1>
+<p class="lead">An offline-first family chat app for Android (Kotlin, Jetpack Compose, Room, WorkManager, Firestore), with an AI assistant and a Flutter companion app. Six people, six parts: pick one to see what it does, why, and how the code works.</p>
+<div class="chips"><span class="chip"><b>Phase 1</b> chat app</span><span class="chip"><b>Phase 2</b> agent · Flutter · tests</span><span class="chip"><b>EN / ع</b> RTL</span></div></div>
+<div class="art float"><svg viewBox="0 0 400 320" aria-hidden="true">
+<circle cx="200" cy="160" r="140" fill="var(--tint)" opacity=".55"/>
+<g stroke="var(--line)" stroke-width="3">
+<line x1="200" y1="160" x2="200" y2="40"/><line x1="200" y1="160" x2="304" y2="100"/><line x1="200" y1="160" x2="304" y2="220"/>
+<line x1="200" y1="160" x2="200" y2="280"/><line x1="200" y1="160" x2="96" y2="220"/><line x1="200" y1="160" x2="96" y2="100"/></g>
+<rect x="168" y="112" width="64" height="100" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+<text x="183" y="170" font-size="28">💬</text>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 3s ease-in-out infinite"><circle cx="200" cy="40" r="26" fill="var(--brand)"/><text x="188" y="48" font-size="22">🔐</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 3s .5s ease-in-out infinite"><circle cx="304" cy="100" r="26" fill="var(--brand2)"/><text x="291" y="108" font-size="22">📋</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 3s 1s ease-in-out infinite"><circle cx="304" cy="220" r="26" fill="var(--gold)"/><text x="291" y="228" font-size="22">✍</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 3s 1.5s ease-in-out infinite"><circle cx="200" cy="280" r="26" fill="var(--brand)"/><text x="187" y="288" font-size="22">🗄</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 3s 2s ease-in-out infinite"><circle cx="96" cy="220" r="26" fill="var(--brand2)"/><text x="83" y="228" font-size="22">🌙</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 3s 2.5s ease-in-out infinite"><circle cx="96" cy="100" r="26" fill="var(--gold)"/><text x="83" y="108" font-size="22">✈</text></g>
+</svg></div></div></header><nav class="toc"><div class="wrap"><a class="home" href="#team">Team</a><a href="#arch">Architecture</a><a href="#flow">A message's journey</a><button id="themeBtn" type="button">☾ Dark</button></div></nav><main class="wrap"><section id="team" class="reveal"><h2><span class="n">★</span>The six parts</h2><p class="sub">Phase 1 area · Phase 2 additions.</p><div class="team"><a class="person" href="1-abdelrhman-salah.html"><div class="pic"><svg viewBox="0 0 400 320" aria-hidden="true">
+<circle cx="200" cy="160" r="140" fill="var(--tint)" opacity=".55"/>
+<rect x="120" y="20" width="160" height="280" rx="26" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+<rect x="176" y="32" width="48" height="8" rx="4" fill="var(--line)"/>
+<rect x="140" y="60" width="120" height="34" rx="10" fill="var(--tint2)"/>
+<text x="152" y="82" font-size="14" fill="var(--brand2)" font-weight="700">✉ you@family</text>
+<rect x="140" y="102" width="120" height="34" rx="10" fill="var(--tint2)"/>
+<g style="transform-box:fill-box;transform-origin:center;animation:typing 1.4s infinite"><circle cx="160" cy="119" r="5" fill="var(--brand2)"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:typing 1.4s .2s infinite"><circle cx="178" cy="119" r="5" fill="var(--brand2)"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:typing 1.4s .4s infinite"><circle cx="196" cy="119" r="5" fill="var(--brand2)"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:typing 1.4s .6s infinite"><circle cx="214" cy="119" r="5" fill="var(--brand2)"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 2.4s ease-in-out infinite">
+ <rect x="172" y="150" width="56" height="44" rx="10" fill="var(--brand)"/>
+ <path d="M182 150 v-14 a18 18 0 0 1 36 0 v14" fill="none" stroke="var(--brand)" stroke-width="7"/>
+ <circle cx="200" cy="168" r="6" fill="var(--bg)"/><rect x="197" y="170" width="6" height="12" rx="2" fill="var(--bg)"/>
+</g>
+<rect x="140" y="214" width="120" height="58" rx="14" fill="var(--card)" stroke="var(--brand)" stroke-width="3"/>
+<text x="152" y="238" font-size="13" fill="var(--ink)" font-weight="700">Assistant</text>
+<text x="152" y="258" font-size="12" fill="var(--soft)">Send? ✓ Confirm</text>
+<g style="transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite"><circle cx="320" cy="80" r="22" fill="none" stroke="var(--gold)" stroke-width="8" stroke-dasharray="9 7"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite reverse"><circle cx="350" cy="120" r="14" fill="none" stroke="var(--brand2)" stroke-width="7" stroke-dasharray="7 6"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 3s infinite"><text x="62" y="96" font-size="34">✨</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 3s 1.2s infinite"><text x="70" y="250" font-size="30">🔑</text></g>
+</svg></div><div class="tx"><span class="role">#71 · Auth &amp; Profile · AI assistant</span><h3>Abdelrhman Salah</h3><p style="margin:6px 0 0;color:var(--soft)">Sign-in, register, profile; the Phase 2 agent core, error states, typing and presence, accessibility.</p></div></a><a class="person" href="2-youssef-emad.html"><div class="pic"><svg viewBox="0 0 400 320" aria-hidden="true">
+<circle cx="200" cy="160" r="140" fill="var(--tint2)" opacity=".6"/>
+<rect x="120" y="20" width="160" height="280" rx="26" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+<rect x="176" y="32" width="48" height="8" rx="4" fill="var(--line)"/>
+<rect x="136" y="52" width="128" height="26" rx="13" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<g style="transform-box:fill-box;transform-origin:center;animation:sway 3s ease-in-out infinite"><circle cx="152" cy="65" r="6" fill="none" stroke="var(--brand)" stroke-width="3"/><path d="M156 69 l6 6" stroke="var(--brand)" stroke-width="3"/></g>
+<g style="animation:slideIn 5s infinite">
+ <circle cx="152" cy="106" r="13" fill="var(--tint)"/><circle cx="162" cy="116" r="5" fill="#2e7d32" stroke="var(--card)" stroke-width="2"/>
+ <rect x="172" y="98" width="62" height="7" rx="3" fill="var(--ink)"/><rect x="172" y="110" width="44" height="6" rx="3" fill="var(--line)"/>
+ <text x="238" y="106" font-size="12" fill="var(--gold)">★</text><circle cx="252" cy="114" r="7" fill="var(--brand)"/></g>
+<g style="animation:slideIn 5s .3s infinite">
+ <circle cx="152" cy="146" r="13" fill="var(--tint)"/><circle cx="162" cy="156" r="5" fill="#b26a00" stroke="var(--card)" stroke-width="2"/>
+ <rect x="172" y="138" width="70" height="7" rx="3" fill="var(--ink)"/><rect x="172" y="150" width="52" height="6" rx="3" fill="var(--line)"/></g>
+<g style="animation:slideIn 5s .6s infinite">
+ <circle cx="152" cy="186" r="13" fill="var(--tint)"/>
+ <rect x="172" y="178" width="56" height="7" rx="3" fill="var(--ink)"/><rect x="172" y="190" width="60" height="6" rx="3" fill="var(--line)"/></g>
+<g style="animation:slideIn 5s .9s infinite">
+ <circle cx="152" cy="226" r="13" fill="var(--tint)"/>
+ <rect x="172" y="218" width="66" height="7" rx="3" fill="var(--ink)"/><rect x="172" y="230" width="40" height="6" rx="3" fill="var(--line)"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 2s ease-in-out infinite"><circle cx="248" cy="272" r="16" fill="var(--brand)"/><path d="M248 264 v16 M240 272 h16" stroke="var(--bg)" stroke-width="3"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 4s infinite"><rect x="290" y="70" width="92" height="44" rx="14" fill="var(--card)" stroke="var(--brand2)" stroke-width="3"/><text x="302" y="97" font-size="14" fill="var(--brand2)" font-weight="700">Flutter ◆</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 4s 1.6s infinite"><rect x="12" y="210" width="98" height="36" rx="12" fill="#ffdad6"/><text x="22" y="233" font-size="12" fill="#410002">No internet</text></g>
+</svg></div><div class="tx"><span class="role">#72 · Chat list &amp; Search · Flutter app</span><h3>Youssef Emad</h3><p style="margin:6px 0 0;color:var(--soft)">The main list, search, new chat, pin / mute / archive; the Flutter companion app and the offline banner.</p></div></a><a class="person" href="3-abdelrhman-hosnie.html"><div class="pic"><svg viewBox="0 0 400 320" aria-hidden="true">
+<circle cx="200" cy="160" r="140" fill="var(--tint)" opacity=".55"/>
+<rect x="120" y="20" width="160" height="280" rx="26" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+<rect x="176" y="32" width="48" height="8" rx="4" fill="var(--line)"/>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 6s infinite"><rect x="136" y="60" width="92" height="30" rx="14" fill="var(--line)"/><text x="146" y="80" font-size="12" fill="var(--ink)">Coming home?</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 6s .9s infinite"><rect x="172" y="100" width="92" height="38" rx="14" fill="var(--tint)"/><text x="182" y="118" font-size="12" fill="var(--ink)">On my way</text><text x="232" y="132" font-size="11" fill="var(--brand)">✓✓</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 6s 1.8s infinite"><rect x="136" y="148" width="104" height="30" rx="14" fill="var(--line)"/><text x="146" y="168" font-size="12" fill="var(--ink)">Bring bread 🍞</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 6s 2.7s infinite"><rect x="136" y="188" width="58" height="26" rx="13" fill="var(--line)"/>
+ <circle cx="152" cy="201" r="4" fill="var(--soft)" style="animation:typing 1.2s infinite"/><circle cx="165" cy="201" r="4" fill="var(--soft)" style="animation:typing 1.2s .2s infinite"/><circle cx="178" cy="201" r="4" fill="var(--soft)" style="animation:typing 1.2s .4s infinite"/></g>
+<rect x="132" y="256" width="104" height="30" rx="15" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<text x="144" y="276" font-size="12" fill="var(--soft)">Message</text>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 1.6s ease-in-out infinite"><circle cx="254" cy="271" r="15" fill="var(--brand)"/><path d="M247 264 l16 7 -16 7 3 -7z" fill="var(--bg)"/></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 5s 1s infinite"><rect x="286" y="120" width="104" height="58" rx="14" fill="var(--card)" stroke="var(--brand)" stroke-width="3"/><text x="296" y="144" font-size="12" fill="var(--ink)">Message deleted</text><text x="296" y="164" font-size="13" fill="var(--brand)" font-weight="700">UNDO</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:floaty 3s ease-in-out infinite"><text x="36" y="110" font-size="40">🙂</text></g>
+</svg></div><div class="tx"><span class="role">#73 · Thread &amp; Composer · Assistant panel</span><h3>Abdelrhman Hosnie</h3><p style="margin:6px 0 0;color:var(--soft)">The chat screen, bubbles, edit / delete / retry; the assistant panel and undo delete.</p></div></a><a class="person" href="4-muhammed-kamel.html"><div class="pic"><svg viewBox="0 0 400 320" aria-hidden="true">
+<circle cx="200" cy="160" r="140" fill="var(--tint2)" opacity=".6"/>
+<g style="transform-box:fill-box;transform-origin:center;animation:bob 3s ease-in-out infinite">
+ <ellipse cx="110" cy="120" rx="62" ry="18" fill="var(--brand2)"/>
+ <rect x="48" y="120" width="124" height="96" fill="var(--brand2)"/>
+ <ellipse cx="110" cy="216" rx="62" ry="18" fill="var(--brand2)"/>
+ <ellipse cx="110" cy="120" rx="62" ry="18" fill="var(--tint2)" opacity=".5"/>
+ <path d="M48 152 a62 18 0 0 0 124 0 M48 184 a62 18 0 0 0 124 0" fill="none" stroke="var(--bg)" stroke-width="3" opacity=".6"/>
+ <text x="84" y="176" font-size="22" fill="var(--bg)" font-weight="800">Room</text></g>
+<g style="transform-box:fill-box;transform-origin:center;animation:floaty 4s ease-in-out infinite">
+ <path d="M262 132 a34 34 0 0 1 64 -14 a26 26 0 0 1 30 40 h-104 a22 22 0 0 1 10 -26z" fill="var(--brand)"/>
+ <text x="262" y="150" font-size="15" fill="var(--bg)" font-weight="800">Firestore</text></g>
+<path id="up" d="M176 140 C220 100, 240 110, 262 126" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="6 8"/>
+<path id="down" d="M270 180 C240 220, 210 220, 176 196" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="6 8"/>
+<circle r="8" fill="var(--brand)"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#up"/></animateMotion></circle>
+<circle r="8" fill="var(--brand2)"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#down"/></animateMotion></circle>
+<g transform="translate(220 250)"><circle r="28" fill="var(--card)" stroke="var(--gold)" stroke-width="5"/>
+ <g style="transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite"><path d="M0 0 v-18" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"/></g>
+ <path d="M0 0 h12" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g>
+<text x="256" y="256" font-size="13" fill="var(--soft)">WorkManager</text>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 4s infinite"><text x="300" y="232" font-size="22" fill="var(--brand2)">✓✓</text></g>
+</svg></div><div class="tx"><span class="role">#74 · Room + Firestore · ViewModel tests &amp; QA</span><h3>Muhammed Kamel</h3><p style="margin:6px 0 0;color:var(--soft)">The offline-first data layer; ViewModel Mockito tests, Intents test and final QA.</p></div></a><a class="person" href="5-alaa-ahmed.html"><div class="pic"><svg viewBox="0 0 400 320" aria-hidden="true">
+<circle cx="200" cy="160" r="140" fill="var(--tint)" opacity=".55"/>
+<rect x="120" y="20" width="160" height="280" rx="26" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+<rect x="176" y="32" width="48" height="8" rx="4" fill="var(--line)"/>
+<g style="transform-box:fill-box;transform-origin:center;animation:spin 12s linear infinite"><circle cx="200" cy="100" r="34" fill="none" stroke="var(--gold)" stroke-width="6" stroke-dasharray="6 9"/></g>
+<circle cx="200" cy="100" r="20" fill="var(--gold)"/>
+<g style="animation:glowA 4s ease-in-out infinite"><circle cx="208" cy="94" r="18" fill="var(--card)"/></g>
+<rect x="146" y="152" width="108" height="34" rx="17" fill="var(--line)"/>
+<g style="animation:slideIn 4s infinite"><circle cx="234" cy="169" r="13" fill="var(--brand)"/></g>
+<text x="150" y="222" font-size="26" fill="var(--ink)" font-weight="800">A</text>
+<g style="transform-box:fill-box;transform-origin:center;animation:sway 2.6s ease-in-out infinite"><text x="186" y="222" font-size="24" fill="var(--brand)">⇄</text></g>
+<text x="224" y="224" font-size="28" fill="var(--ink)" font-weight="800">ع</text>
+<rect x="146" y="240" width="34" height="34" rx="9" fill="#b4492f"/><rect x="184" y="240" width="34" height="34" rx="9" fill="#00696b"/><rect x="222" y="240" width="34" height="34" rx="9" fill="#7a5900"/>
+<g style="transform-box:fill-box;transform-origin:center;animation:floaty 3s ease-in-out infinite"><rect x="292" y="70" width="90" height="64" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+ <rect x="300" y="78" width="30" height="48" rx="4" fill="var(--tint)"/><rect x="334" y="78" width="40" height="48" rx="4" fill="var(--tint2)"/></g>
+<text x="300" y="152" font-size="12" fill="var(--soft)">tablet: 2 panes</text>
+<g style="transform-box:fill-box;transform-origin:center;animation:pop 4s 1s infinite"><text x="40" y="120" font-size="34">🌙</text></g>
+</svg></div><div class="tx"><span class="role">#75 · Settings, i18n &amp; Theme · Tablet &amp; Flutter UI</span><h3>Alaa Ahmed</h3><p style="margin:6px 0 0;color:var(--soft)">Settings with DataStore, Arabic RTL, light and dark themes; Flutter theme and Arabic, tablet two-pane layout.</p></div></a><a class="person" href="6-rana-ahmed.html"><div class="pic"><svg viewBox="0 0 400 320" aria-hidden="true">
+<circle cx="200" cy="160" r="140" fill="var(--tint2)" opacity=".6"/>
+<rect x="120" y="20" width="160" height="280" rx="26" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+<rect x="176" y="32" width="48" height="8" rx="4" fill="var(--line)"/>
+<rect x="140" y="64" width="120" height="44" rx="12" fill="var(--brand)"/>
+<text x="160" y="92" font-size="15" fill="var(--bg)" font-weight="700">Invite ⇪</text>
+<rect x="140" y="118" width="120" height="44" rx="12" fill="var(--card)" stroke="var(--brand)" stroke-width="3"/>
+<text x="152" y="146" font-size="15" fill="var(--brand)" font-weight="700">Feedback ✉</text>
+<g style="--dx:150px;--dy:-60px;animation:fly 3s infinite"><text x="230" y="100" font-size="22">✈</text></g>
+<g style="--dx:160px;--dy:40px;animation:fly 3s 1s infinite"><text x="230" y="150" font-size="22">✉</text></g>
+<circle cx="352" cy="58" r="22" fill="#25d366" opacity=".85"/><circle cx="360" cy="190" r="22" fill="#ea4335" opacity=".85"/>
+<rect x="140" y="180" width="120" height="104" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<text x="150" y="202" font-size="12" fill="var(--soft)" font-weight="700">QA CHECKLIST</text>
+<path d="M152 222 l6 6 12 -12" fill="none" stroke="var(--brand2)" stroke-width="4" style="--len:30;stroke-dasharray:30;animation:fill 3s infinite"/>
+<path d="M152 248 l6 6 12 -12" fill="none" stroke="var(--brand2)" stroke-width="4" style="--len:30;stroke-dasharray:30;animation:fill 3s .5s infinite"/>
+<path d="M152 274 l6 6 12 -12" fill="none" stroke="var(--brand2)" stroke-width="4" style="--len:30;stroke-dasharray:30;animation:fill 3s 1s infinite"/>
+<rect x="178" y="216" width="70" height="7" rx="3" fill="var(--line)"/><rect x="178" y="242" width="60" height="7" rx="3" fill="var(--line)"/><rect x="178" y="268" width="66" height="7" rx="3" fill="var(--line)"/>
+<g style="transform-box:fill-box;transform-origin:center;animation:floaty 3.4s ease-in-out infinite"><rect x="28" y="190" width="72" height="88" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+ <rect x="38" y="204" width="52" height="6" fill="var(--line)"/><rect x="38" y="218" width="40" height="6" fill="var(--line)"/><rect x="38" y="232" width="48" height="6" fill="var(--line)"/><text x="40" y="266" font-size="14" fill="var(--brand)" font-weight="800">README</text></g>
+</svg></div><div class="tx"><span class="role">#76 · Intents, Docs &amp; QA · Test libraries</span><h3>Rana Ahmed ElAhmedy</h3><p style="margin:6px 0 0;color:var(--soft)">Invite and feedback Intents, README and docs, QA checklist; the test libraries, worker retry rule and Mockito tests.</p></div></a></div></section><section id="arch" class="reveal"><h2><span class="n">A</span>Architecture</h2><p class="sub">MVVM with a repository. Screens read state from ViewModels; ViewModels call repositories; Room is the single source of truth and Firestore only syncs it.</p><div class="diagram"><svg viewBox="0 0 1000 530" role="img" aria-label="Architecture layers"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--brand2)"/></marker></defs><g class="lay"><rect class="band" x="4" y="6" width="992" height="92" rx="16"/><text class="lt" x="22" y="28">Screens · Jetpack Compose</text></g><g class="box"><rect x="20" y="40" width="129" height="44" rx="10"/><text x="84" y="67" text-anchor="middle" style="font-size:11px">LoginScreen / RegisterScreen</text></g><g class="box"><rect x="159" y="40" width="129" height="44" rx="10"/><text x="223" y="67" text-anchor="middle" style="font-size:13px">ChatListScreen</text></g><g class="box"><rect x="297" y="40" width="129" height="44" rx="10"/><text x="361" y="67" text-anchor="middle" style="font-size:13px">ChatScreen</text></g><g class="box"><rect x="436" y="40" width="129" height="44" rx="10"/><text x="500" y="67" text-anchor="middle" style="font-size:13px">SettingsScreen</text></g><g class="box"><rect x="574" y="40" width="129" height="44" rx="10"/><text x="639" y="67" text-anchor="middle" style="font-size:13px">ProfileScreen</text></g><g class="box"><rect x="713" y="40" width="129" height="44" rx="10"/><text x="777" y="67" text-anchor="middle" style="font-size:13px">AssistantSheet</text></g><g class="box"><rect x="851" y="40" width="129" height="44" rx="10"/><text x="916" y="67" text-anchor="middle" style="font-size:13px">AdaptiveChatList</text></g><path d="M964,92 v24" stroke="var(--brand2)" stroke-width="3" marker-end="url(#ah)" fill="none"/><g class="lay"><rect class="band" x="4" y="110" width="992" height="92" rx="16"/><text class="lt" x="22" y="132">ViewModels · StateFlow&lt;UiState&gt;</text></g><g class="box"><rect x="20" y="144" width="152" height="44" rx="10"/><text x="96" y="171" text-anchor="middle" style="font-size:13px">LoginViewModel</text></g><g class="box"><rect x="182" y="144" width="152" height="44" rx="10"/><text x="258" y="171" text-anchor="middle" style="font-size:13px">ChatListViewModel</text></g><g class="box"><rect x="343" y="144" width="152" height="44" rx="10"/><text x="419" y="171" text-anchor="middle" style="font-size:13px">ChatViewModel</text></g><g class="box"><rect x="505" y="144" width="152" height="44" rx="10"/><text x="581" y="171" text-anchor="middle" style="font-size:13px">SettingsViewModel</text></g><g class="box"><rect x="667" y="144" width="152" height="44" rx="10"/><text x="742" y="171" text-anchor="middle" style="font-size:13px">ProfileViewModel</text></g><g class="box"><rect x="828" y="144" width="152" height="44" rx="10"/><text x="904" y="171" text-anchor="middle" style="font-size:13px">AssistantViewModel</text></g><path d="M964,196 v24" stroke="var(--brand2)" stroke-width="3" marker-end="url(#ah)" fill="none"/><g class="lay"><rect class="band" x="4" y="214" width="992" height="92" rx="16"/><text class="lt" x="22" y="236">Pure Kotlin rules (unit-tested)</text></g><g class="box"><rect x="20" y="248" width="129" height="44" rx="10"/><text x="84" y="275" text-anchor="middle" style="font-size:13px">AuthValidator</text></g><g class="box"><rect x="159" y="248" width="129" height="44" rx="10"/><text x="223" y="275" text-anchor="middle" style="font-size:13px">ConversationFilter</text></g><g class="box"><rect x="297" y="248" width="129" height="44" rx="10"/><text x="361" y="275" text-anchor="middle" style="font-size:13px">ChatRules</text></g><g class="box"><rect x="436" y="248" width="129" height="44" rx="10"/><text x="500" y="275" text-anchor="middle" style="font-size:13px">MessageStatusRules</text></g><g class="box"><rect x="574" y="248" width="129" height="44" rx="10"/><text x="639" y="275" text-anchor="middle" style="font-size:13px">PresenceRules</text></g><g class="box"><rect x="713" y="248" width="129" height="44" rx="10"/><text x="777" y="275" text-anchor="middle" style="font-size:13px">InviteText</text></g><g class="box"><rect x="851" y="248" width="129" height="44" rx="10"/><text x="916" y="275" text-anchor="middle" style="font-size:13px">isTwoPane (600dp)</text></g><path d="M964,300 v24" stroke="var(--brand2)" stroke-width="3" marker-end="url(#ah)" fill="none"/><g class="lay"><rect class="band" x="4" y="318" width="992" height="92" rx="16"/><text class="lt" x="22" y="340">Repositories / agent</text></g><g class="box"><rect x="20" y="352" width="152" height="44" rx="10"/><text x="96" y="379" text-anchor="middle" style="font-size:13px">AuthRepository</text></g><g class="box"><rect x="182" y="352" width="152" height="44" rx="10"/><text x="258" y="379" text-anchor="middle" style="font-size:11px">ChatRepository → RoomChatRepository</text></g><g class="box"><rect x="343" y="352" width="152" height="44" rx="10"/><text x="419" y="379" text-anchor="middle" style="font-size:13px">SettingsRepository</text></g><g class="box"><rect x="505" y="352" width="152" height="44" rx="10"/><text x="581" y="379" text-anchor="middle" style="font-size:13px">ChatAgent + LlmClient</text></g><g class="box"><rect x="667" y="352" width="152" height="44" rx="10"/><text x="742" y="379" text-anchor="middle" style="font-size:13px">LiveStatus</text></g><g class="box"><rect x="828" y="352" width="152" height="44" rx="10"/><text x="904" y="379" text-anchor="middle" style="font-size:13px">IntentHelper</text></g><path d="M964,404 v24" stroke="var(--brand2)" stroke-width="3" marker-end="url(#ah)" fill="none"/><g class="lay"><rect class="band" x="4" y="422" width="992" height="92" rx="16"/><text class="lt" x="22" y="444">Platform &amp; cloud</text></g><g class="box"><rect x="20" y="456" width="129" height="44" rx="10"/><text x="84" y="483" text-anchor="middle" style="font-size:13px">Firebase Auth</text></g><g class="box"><rect x="159" y="456" width="129" height="44" rx="10"/><text x="223" y="483" text-anchor="middle" style="font-size:13px">Room (SQLite)</text></g><g class="box"><rect x="297" y="456" width="129" height="44" rx="10"/><text x="361" y="483" text-anchor="middle" style="font-size:13px">Firestore</text></g><g class="box"><rect x="436" y="456" width="129" height="44" rx="10"/><text x="500" y="483" text-anchor="middle" style="font-size:13px">WorkManager</text></g><g class="box"><rect x="574" y="456" width="129" height="44" rx="10"/><text x="639" y="483" text-anchor="middle" style="font-size:13px">DataStore</text></g><g class="box"><rect x="713" y="456" width="129" height="44" rx="10"/><text x="777" y="483" text-anchor="middle" style="font-size:11px">Gemini (Firebase AI)</text></g><g class="box"><rect x="851" y="456" width="129" height="44" rx="10"/><text x="916" y="483" text-anchor="middle" style="font-size:13px">Android Intents</text></g></svg></div></section><section id="flow" class="reveal"><h2><span class="n">B</span>A message's journey</h2><p class="sub">From the keyboard to the other phone, through everyone's part.</p><div class="diagram"><svg viewBox="0 0 1000 278" role="img" aria-label="Flow: Composer → Room: QUEUED → WorkManager → Firestore → Other phone → ✓✓ receipts → Chat list → Your language"><path class="edge" d="M140,62 L380,62 L620,62 L860,62 L860,216 L620,216 L380,216 L140,216"/><path class="flowline" d="M140,62 L380,62 L620,62 L860,62 L860,216 L620,216 L380,216 L140,216"/><style>@keyframes litidx0{0%,0.00%{stroke:var(--line);fill:var(--card)}0.50%,11.25%{stroke:var(--brand);fill:var(--tint)}15.25%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="40" y="20" width="200" height="84" rx="16" style="animation:litidx0 11.2s linear infinite"/><text x="56" y="52">✍  Composer</text><text class="s2" x="56" y="76">ChatScreen · Hosnie</text></g><style>@keyframes litidx1{0%,12.49%{stroke:var(--line);fill:var(--card)}13.00%,23.75%{stroke:var(--brand);fill:var(--tint)}27.75%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="280" y="20" width="200" height="84" rx="16" style="animation:litidx1 11.2s linear infinite"/><text x="296" y="52">🗄  Room: QUEUED</text><text class="s2" x="296" y="76">RoomChatRepository · Kamel</text></g><style>@keyframes litidx2{0%,24.99%{stroke:var(--line);fill:var(--card)}25.50%,36.25%{stroke:var(--brand);fill:var(--tint)}40.25%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="520" y="20" width="200" height="84" rx="16" style="animation:litidx2 11.2s linear infinite"/><text x="536" y="52">⏳  WorkManager</text><text class="s2" x="536" y="76">SendMessageWorker · Rana/Kamel</text></g><style>@keyframes litidx3{0%,37.49%{stroke:var(--line);fill:var(--card)}38.00%,48.75%{stroke:var(--brand);fill:var(--tint)}52.75%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="760" y="20" width="200" height="84" rx="16" style="animation:litidx3 11.2s linear infinite"/><text x="776" y="52">☁  Firestore</text><text class="s2" x="776" y="76">MessageSender batch</text></g><style>@keyframes litidx4{0%,49.99%{stroke:var(--line);fill:var(--card)}50.50%,61.25%{stroke:var(--brand);fill:var(--tint)}65.25%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="760" y="174" width="200" height="84" rx="16" style="animation:litidx4 11.2s linear infinite"/><text x="776" y="206">📱  Other phone</text><text class="s2" x="776" y="230">FirestoreSync → Room</text></g><style>@keyframes litidx5{0%,62.49%{stroke:var(--line);fill:var(--card)}63.00%,73.75%{stroke:var(--brand);fill:var(--tint)}77.75%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="520" y="174" width="200" height="84" rx="16" style="animation:litidx5 11.2s linear infinite"/><text x="536" y="206">✓  ✓✓ receipts</text><text class="s2" x="536" y="230">MessageStatusRules</text></g><style>@keyframes litidx6{0%,74.99%{stroke:var(--line);fill:var(--card)}75.50%,86.25%{stroke:var(--brand);fill:var(--tint)}90.25%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="280" y="174" width="200" height="84" rx="16" style="animation:litidx6 11.2s linear infinite"/><text x="296" y="206">📋  Chat list</text><text class="s2" x="296" y="230">ChatListScreen · Youssef</text></g><style>@keyframes litidx7{0%,87.49%{stroke:var(--line);fill:var(--card)}88.00%,98.75%{stroke:var(--brand);fill:var(--tint)}100.00%,100%{stroke:var(--line);fill:var(--card)}}</style><g class="node"><rect x="40" y="174" width="200" height="84" rx="16" style="animation:litidx7 11.2s linear infinite"/><text x="56" y="206">ع  Your language</text><text class="s2" x="56" y="230">LocaleWrapper · Alaa</text></g><circle class="pulse" r="9"><animateMotion dur="11.2s" repeatCount="indefinite" path="M140,62 L380,62 L620,62 L860,62 L860,216 L620,216 L380,216 L140,216" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle></svg></div></section></main><footer><div class="wrap">La Familia · Team 43 · source: <a href="https://github.com/Abdoz3210/MC_Project">github.com/Abdoz3210/MC_Project</a></div></footer><script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved=localStorage.getItem('lf-theme'); if(saved) root.setAttribute('data-theme',saved);
+  function label(){var d=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(btn)btn.textContent=d==='dark'?'☀ Light':'☾ Dark';}
+  if(btn){btn.addEventListener('click',function(){var d=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var n=d==='dark'?'light':'dark';root.setAttribute('data-theme',n);localStorage.setItem('lf-theme',n);label();});label();}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}})},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+})();
+</script></body></html>
