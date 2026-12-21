@@ -6,6 +6,7 @@ import com.lafamilia.app.AppGraph
 import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.SyncStatus
 import com.lafamilia.app.domain.Conversation
+import com.lafamilia.app.domain.GroupRules
 import com.lafamilia.app.domain.LiveStatus
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.domain.User
@@ -106,6 +107,42 @@ class ChatListViewModel(
                 throw e
             } catch (e: Exception) {
                 updateNewChat { it.copy(failed = true) }
+            }
+        }
+    }
+
+    // ---- new group (same dialog, "New group" mode) -----------------------------------
+
+    fun setGroupMode(enabled: Boolean) {
+        updateNewChat { it.copy(groupMode = enabled, picked = emptyList(), groupName = "", failed = false) }
+    }
+
+    fun onGroupNameChange(value: String) {
+        updateNewChat { it.copy(groupName = value) }
+    }
+
+    /** Tapping a person in group mode adds them, tapping again removes them. */
+    fun togglePicked(user: User) {
+        updateNewChat { it.copy(picked = GroupRules.toggle(it.picked, user)) }
+    }
+
+    fun canCreateGroup(dialog: NewChatState): Boolean =
+        GroupRules.canCreate(dialog.groupName, dialog.picked, repository.currentUserId)
+
+    fun createGroup() {
+        val dialog = _uiState.value.newChat ?: return
+        if (dialog.creating || !GroupRules.canCreate(dialog.groupName, dialog.picked, repository.currentUserId)) return
+        val name = GroupRules.cleanName(dialog.groupName) ?: return
+        val people = GroupRules.others(dialog.picked, repository.currentUserId)
+        updateNewChat { it.copy(creating = true, failed = false) }
+        viewModelScope.launch {
+            try {
+                val conversationId = repository.createGroup(name, people)
+                _uiState.update { it.copy(newChat = null, openChatId = conversationId) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                updateNewChat { it.copy(creating = false, failed = true) }
             }
         }
     }

@@ -8,7 +8,12 @@ data class NewChatState(
     val query: String = "",
     val results: List<User> = emptyList(),
     val isSearching: Boolean = false,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    /** "New group" mode: a name and several people instead of one. */
+    val groupMode: Boolean = false,
+    val groupName: String = "",
+    val picked: List<User> = emptyList(),
+    val creating: Boolean = false
 )
 
 data class ChatListUiState(
