@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -206,7 +207,7 @@ private fun LockedComposer() {
             text = stringResource(R.string.group_locked_composer),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().padding(16.dp)
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)
         )
     }
 }
@@ -220,7 +221,8 @@ private fun Composer(
     onCancelEdit: () -> Unit
 ) {
     Surface(tonalElevation = 3.dp) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        // Clear of the gesture bar; while the keyboard is up the screen's imePadding already covers it.
+        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
             if (isEditing) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),

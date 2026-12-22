@@ -77,8 +77,9 @@ internal fun MessageBubble(
         GroupNotice(event)
         return
     }
-    val container = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    val content = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    // Mine: soft terracotta. Theirs: the warm card colour, like the chat cards on the home screen.
+    val container = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val content = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     val failed = message.status == MessageStatus.FAILED
 
     Row(
@@ -88,7 +89,13 @@ internal fun MessageBubble(
         Surface(
             color = container,
             contentColor = content,
-            shape = RoundedCornerShape(16.dp),
+            // A small corner on the sender's side, like a speech bubble's tail (start/end, so Arabic mirrors).
+            shape = RoundedCornerShape(
+                topStart = 18.dp,
+                topEnd = 18.dp,
+                bottomStart = if (mine) 18.dp else 4.dp,
+                bottomEnd = if (mine) 4.dp else 18.dp
+            ),
             modifier = Modifier
                 .widthIn(max = 300.dp)
                 .combinedClickable(
