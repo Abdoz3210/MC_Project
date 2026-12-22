@@ -1,5 +1,13 @@
 package com.lafamilia.app.ui.profile
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
+import com.lafamilia.app.ui.auth.AuthButton
+import com.lafamilia.app.ui.common.baytFieldColorsOnCard
+import com.lafamilia.app.ui.common.BaytCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,11 +76,20 @@ fun ProfileScreen(
         ) {
             Avatar(name = state.name)
 
-            Text(
-                text = state.email,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = state.name.ifBlank { stringResource(R.string.profile_title) },
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1
+                )
+                Text(
+                    text = state.email,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            BaytCard {
 
             OutlinedTextField(
                 value = state.name,
@@ -85,27 +100,28 @@ fun ProfileScreen(
                 isError = state.nameEmpty,
                 supportingText = if (state.nameEmpty) {
                     { Text(stringResource(R.string.auth_err_name)) }
-                } else null
+                } else null,
+                shape = RoundedCornerShape(16.dp),
+                colors = baytFieldColorsOnCard()
             )
+            Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = state.status,
                 onValueChange = viewModel::onStatusChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.profile_status)) },
-                maxLines = 3
+                maxLines = 3,
+                shape = RoundedCornerShape(16.dp),
+                colors = baytFieldColorsOnCard()
             )
-
-            Button(
-                onClick = viewModel::save,
-                enabled = !state.isSaving && !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (state.isSaving) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                } else {
-                    Text(stringResource(R.string.profile_save))
-                }
             }
+
+            AuthButton(
+                text = stringResource(R.string.profile_save),
+                loading = state.isSaving,
+                enabled = !state.isLoading,
+                onClick = viewModel::save
+            )
 
             if (state.saved) {
                 Text(
@@ -127,7 +143,9 @@ fun ProfileScreen(
                     viewModel.signOut()
                     onSignedOut()
                 },
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {
                 Text(stringResource(R.string.profile_sign_out), color = MaterialTheme.colorScheme.error)
             }
@@ -139,9 +157,12 @@ fun ProfileScreen(
 @Composable
 private fun Avatar(name: String) {
     val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
+    // A terracotta ring with a little gap around the initial, like a framed photo on the wall.
     Box(
         modifier = Modifier
-            .size(96.dp)
+            .size(120.dp)
+            .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+            .padding(7.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center
