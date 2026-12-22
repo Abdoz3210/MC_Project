@@ -94,7 +94,16 @@ internal fun VoiceContent(message: Message, load: suspend (Message) -> String?, 
     LaunchedEffect(playing) {
         while (playing) {
             val player = VoicePlayer.current
-            if (player == null || VoicePlayer.owner != message.id) break
+            if (player == null || VoicePlayer.owner != message.id) {
+                playing = false
+                progress = 0f
+                break
+            }
+            // Some phones never call the "finished" listener, so also stop once it is no longer playing.
+            if (!runCatching { player.isPlaying }.getOrDefault(false)) {
+                VoicePlayer.stop()
+                break
+            }
             progress = runCatching { player.currentPosition.toFloat() / player.duration.coerceAtLeast(1) }.getOrDefault(0f)
             delay(80)
         }

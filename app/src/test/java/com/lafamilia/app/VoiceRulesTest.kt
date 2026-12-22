@@ -28,6 +28,12 @@ class VoiceRulesTest {
     }
 
     @Test
+    fun aQuietRoomKeepsShortBars() {
+        val bars = VoiceRules.waveform(listOf(300, 500, 400, 600), bars = 4)
+        assertTrue(bars.all { it <= 10 })
+    }
+
+    @Test
     fun fewerSamplesThanBarsDoesNotCrash() {
         assertEquals(40, VoiceRules.waveform(listOf(10, 500)).size)
     }

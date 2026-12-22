@@ -48,13 +48,19 @@ module.exports = async (req, res) => {
 
   const muted = new Set(Array.isArray(c.mutedBy) ? c.mutedBy : []);
   const recipients = members.filter((id) => id !== uid && !muted.has(id));
-  if (recipients.length === 0) return res.status(200).json({ sent: 0 });
+  if (recipients.length === 0) {
+    console.log('notify: nobody to tell (all muted or alone)');
+    return res.status(200).json({ sent: 0 });
+  }
 
   const users = await db.getAll(...recipients.map((id) => db.collection('users').doc(id)));
   const owners = [];
   const tokens = [];
   users.forEach((u) => (u.get('fcmTokens') || []).forEach((t) => { tokens.push(t); owners.push(u.ref); }));
-  if (tokens.length === 0) return res.status(200).json({ sent: 0 });
+  if (tokens.length === 0) {
+    console.log(`notify: ${recipients.length} member(s), none with a phone registered`);
+    return res.status(200).json({ sent: 0 });
+  }
 
   const names = c.memberNames || {};
   const data = {
@@ -80,5 +86,7 @@ module.exports = async (req, res) => {
     }
   });
   await Promise.all(gone);
+  // Counts only: no names, ids or message text in the logs.
+  console.log(`notify: ${m.kind || 'TEXT'} to ${tokens.length} phone(s), ${result.successCount} delivered, ${gone.length} old removed`);
   return res.status(200).json({ sent: result.successCount });
 };
