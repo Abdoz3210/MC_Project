@@ -50,7 +50,7 @@ object AppGraph {
         private set
 
     /** The in-app assistant (Phase 2, agentic support). Uses the same repository as the screens. */
-    val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient()) }
+    val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient(), groups = groupRepository) }
 
     fun init(context: Context) {
         val app = context.applicationContext

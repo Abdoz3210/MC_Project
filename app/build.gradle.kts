@@ -40,6 +40,8 @@ android {
         compose = true
     }
     testOptions {
+        // android.util.Log (and other framework calls) do nothing in JVM tests instead of throwing.
+        unitTests.isReturnDefaultValues = true
         unitTests.all { test ->
             // Mockito needs its agent loaded at start-up on Java 21+ (it can no longer attach itself).
             test.jvmArgs("-javaagent:${mockitoAgent.asPath}")
@@ -84,6 +86,9 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.ai)
+    // App Check: Play Integrity in release; the debug provider only in debug builds (emulator).
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

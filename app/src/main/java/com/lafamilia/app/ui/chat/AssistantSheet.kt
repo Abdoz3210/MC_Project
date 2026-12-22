@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import com.lafamilia.app.agent.ChatAgent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,13 +94,14 @@ fun AssistantSheet(
                 Text(answer, style = MaterialTheme.typography.bodyLarge)
             }
 
-            // Which tools the agent used: shows that it acted, not just chatted.
+            // Which tools the agent used, as one plain line: shows that it acted, not just chatted.
             if (state.steps.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.steps.distinct().forEach { step ->
-                        AssistChip(onClick = {}, label = { Text(step.replace('_', ' ')) })
-                    }
-                }
+                val names = state.steps.distinct().map { stringResource(stepLabel(it)) }
+                Text(
+                    text = stringResource(R.string.assistant_steps, names.joinToString(" · ")),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             // Draft waiting for confirmation
@@ -122,4 +123,13 @@ fun AssistantSheet(
             }
         }
     }
+}
+
+/** A readable name for each tool the assistant can use. */
+private fun stepLabel(tool: String): Int = when (tool) {
+    ChatAgent.LIST_CONVERSATIONS -> R.string.assistant_step_list
+    ChatAgent.READ_MESSAGES -> R.string.assistant_step_read
+    ChatAgent.SEARCH_USERS -> R.string.assistant_step_search
+    ChatAgent.SEND_MESSAGE -> R.string.assistant_step_draft
+    else -> R.string.assistant_step_start_chat
 }

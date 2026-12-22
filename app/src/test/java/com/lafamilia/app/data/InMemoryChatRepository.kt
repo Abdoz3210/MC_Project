@@ -62,6 +62,11 @@ class InMemoryChatRepository(
         return id
     }
 
+    /** Puts a message straight into a chat, for tests that need a given sender, name or notice. */
+    fun addMessage(message: Message) {
+        messages.update { it + (message.conversationId to it[message.conversationId].orEmpty() + message) }
+    }
+
     override suspend fun sendMessage(conversationId: String, body: String) {
         val message = Message(
             id = UUID.randomUUID().toString(),

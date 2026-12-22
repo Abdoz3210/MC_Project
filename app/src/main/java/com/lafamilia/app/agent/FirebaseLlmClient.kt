@@ -22,7 +22,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * in the APK. Enable it once in the Firebase console: Build → AI Logic → Get started →
  * Gemini Developer API (free tier).
  */
-class FirebaseLlmClient(private val modelName: String = "gemini-2.5-flash") : LlmClient {
+class FirebaseLlmClient(private val modelName: String = "gemini-3.5-flash-lite") : LlmClient {
 
     override fun newSession(systemPrompt: String, tools: List<AgentTool>): LlmSession {
         val declarations = tools.map { tool ->
@@ -46,7 +46,8 @@ class FirebaseLlmClient(private val modelName: String = "gemini-2.5-flash") : Ll
         override suspend fun send(userText: String): LlmTurn = chat.sendMessage(userText).toTurn()
 
         override suspend fun sendToolResults(results: List<ToolResult>): LlmTurn {
-            val reply = content("function") {
+            // Tool results go back as a "user" turn; newer models reject the old "function" role.
+            val reply = content("user") {
                 results.forEach { part(FunctionResponsePart(it.name, JsonObject(mapOf("result" to JsonPrimitive(it.output))))) }
             }
             return chat.sendMessage(reply).toTurn()

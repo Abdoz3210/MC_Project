@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.chat
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -41,6 +42,8 @@ class AssistantViewModel(
             } catch (e: CancellationException) {
                 throw e                      // the sheet was closed: stop quietly
             } catch (e: Exception) {
+                // The screen shows a short message; the real reason goes to Logcat for debugging.
+                Log.w(TAG, "Assistant request failed", e)
                 _uiState.update { it.copy(isLoading = false, error = true) }
             }
         }
@@ -59,6 +62,8 @@ class AssistantViewModel(
     }
 
     companion object {
+        private const val TAG = "Assistant"
+
         fun factory(conversationId: String): ViewModelProvider.Factory = viewModelFactory {
             initializer { AssistantViewModel(conversationId, AppGraph.chatAgent) }
         }

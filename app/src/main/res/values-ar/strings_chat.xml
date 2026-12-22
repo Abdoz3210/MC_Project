@@ -32,6 +32,12 @@
     <string name="assistant_send">إرسال</string>
     <string name="assistant_discard">تجاهل</string>
     <string name="assistant_sent">تم الإرسال</string>
+    <string name="assistant_steps">الخطوات: %1$s</string>
+    <string name="assistant_step_list">اطّلع على محادثاتك</string>
+    <string name="assistant_step_read">قرأ المحادثة</string>
+    <string name="assistant_step_search">بحث عن أشخاص</string>
+    <string name="assistant_step_draft">كتب مسودة</string>
+    <string name="assistant_step_start_chat">اقترح محادثة جديدة</string>
 
     <!-- Undo delete (Phase 2) -->
     <string name="chat_deleted">تم حذف الرسالة</string>
