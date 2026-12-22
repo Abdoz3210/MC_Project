@@ -1,6 +1,9 @@
 package com.lafamilia.app.ui.auth
 
 import com.lafamilia.app.ui.theme.NotePaper
+import com.lafamilia.app.ui.common.BaytLogo
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.unit.Dp
 import com.lafamilia.app.ui.theme.NoteInk
 import com.lafamilia.app.ui.theme.ArefRuqaa
 import androidx.compose.ui.unit.sp
@@ -103,6 +106,44 @@ fun AuthButton(text: String, loading: Boolean, onClick: () -> Unit, modifier: Mo
             )
         } else {
             Text(text, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+/**
+ * Top of the login and register screens: a terracotta block (like the front door) with the logo,
+ * a title and a short line. An optional welcome note hangs over its lower edge.
+ */
+@Composable
+fun AuthHero(title: String, subtitle: String, modifier: Modifier = Modifier, logoSize: Dp = 88.dp, note: String? = null) {
+    Box(modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = if (note != null) 26.dp else 0.dp)
+                .background(
+                    MaterialTheme.colorScheme.primary,
+                    RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp)
+                )
+                .statusBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = if (note != null) 48.dp else 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            BaytLogo(size = logoSize, ring = MaterialTheme.colorScheme.onPrimary)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+            )
+        }
+        if (note != null) {
+            WelcomeNote(note, Modifier.align(Alignment.BottomCenter))
         }
     }
 }
