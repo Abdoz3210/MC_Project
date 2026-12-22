@@ -120,7 +120,8 @@ ThemeData _build(Brightness brightness) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
+        // Tall but not forced full width (a full-width minimum breaks buttons inside a Row).
+        minimumSize: const Size(64, 56),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         textStyle: const TextStyle(fontFamily: FamilyFonts.body, fontSize: 16, fontWeight: FontWeight.w500),
       ),
