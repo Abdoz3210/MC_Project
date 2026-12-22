@@ -23,6 +23,7 @@
     <!-- Ink: the bar at the bottom that opens the assistant for all chats. -->
     <string name="ask_bar">Ask La Familia…</string>
     <string name="ask_bar_hint">Summaries, drafts, search</string>
+    <string name="assistant_hint_all">Ask about your chats</string>
     <string name="assistant_missed">What did I miss?</string>
     <string name="assistant_prompt_missed">Look at my chats with unread messages and tell me in a few lines what I missed.</string>
 </resources>

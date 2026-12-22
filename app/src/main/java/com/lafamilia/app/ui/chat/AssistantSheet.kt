@@ -83,7 +83,7 @@ fun AssistantSheet(
                     value = state.input,
                     onValueChange = viewModel::onInputChange,
                     modifier = Modifier.weight(1f).testTag("assistant_input"),
-                    placeholder = { Text(stringResource(R.string.assistant_hint)) },
+                    placeholder = { Text(stringResource(if (conversationId == null) R.string.assistant_hint_all else R.string.assistant_hint)) },
                     maxLines = 3,
                     shape = RoundedCornerShape(24.dp),
                     colors = pillFieldColors()

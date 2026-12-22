@@ -32,6 +32,7 @@
 
     <string name="ask_bar">اسأل لا فاميليا…</string>
     <string name="ask_bar_hint">ملخصات، ردود، بحث</string>
+    <string name="assistant_hint_all">اسأل عن محادثاتك</string>
     <string name="assistant_missed">ماذا فاتني؟</string>
     <string name="assistant_prompt_missed">انظر في محادثاتي التي فيها رسائل غير مقروءة وأخبرني في سطور قليلة بما فاتني.</string>
 </resources>
