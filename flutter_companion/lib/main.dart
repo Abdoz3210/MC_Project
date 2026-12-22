@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/app_icon.dart';
 import 'data/board_source.dart';
 import 'data/chat_source.dart';
 import 'data/share_inbox.dart';
@@ -27,6 +28,14 @@ Future<void> main() async {
   // Same Firebase project as the Android app (firebase_options.dart comes from `flutterfire configure`).
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final style = await StyleSettings.load();
+  // The home-screen icon follows the saved style, now and whenever it changes.
+  AppIcon.set(style.style);
+  var shown = style.style;
+  style.addListener(() {
+    if (style.style == shown) return;
+    shown = style.style;
+    AppIcon.set(shown);
+  });
   runApp(LaFamiliaApp(shares: PlatformShareInbox(), style: style));
 }
 

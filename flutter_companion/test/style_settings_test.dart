@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:la_familia_flutter/data/style_settings.dart';
 import 'package:la_familia_flutter/l10n/app_localizations.dart';
 import 'package:la_familia_flutter/theme.dart';
+import 'package:la_familia_flutter/widgets/board_logo.dart';
 import 'package:la_familia_flutter/widgets/style_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,5 +60,27 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('style'), 'ink');
     expect(prefs.getString('theme_mode'), 'dark');
+  });
+
+  test('a picked style is still there when the app is opened again', () async {
+    SharedPreferences.setMockInitialValues({});
+    final first = await StyleSettings.load();
+    first.setStyle(AppStyle.circle);
+    first.setMode(ThemeMode.light);
+
+    final reopened = await StyleSettings.load(); // same phone storage, new app start
+    expect(reopened.style, AppStyle.circle);
+    expect(reopened.mode, ThemeMode.light);
+  });
+
+  testWidgets('the logo takes the colours of each style', (tester) async {
+    final colours = <Color>{};
+    for (final style in AppStyle.values) {
+      await tester.pumpWidget(MaterialApp(theme: buildTheme(style, Brightness.light), home: const BoardLogo()));
+      await tester.pumpAndSettle(); // MaterialApp animates from one theme to the next
+      final badge = tester.widget<Container>(find.byType(Container).first);
+      colours.add((badge.decoration! as BoxDecoration).color!);
+    }
+    expect(colours.length, AppStyle.values.length);
   });
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La Familia Board (Circle): a fridge door with two notes and a ticked list. Kept inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.1"
+        android:scaleY="1.1"
+        android:translateX="1.2"
+        android:translateY="1.2">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M27,22 H41 A5,5 0 0,1 46,27 V41 A5,5 0 0,1 41,46 H27 A5,5 0 0,1 22,41 V27 A5,5 0 0,1 27,22 Z" />
+        <path
+            android:fillColor="#FFC83D"
+            android:pathData="M55,22 H69 A5,5 0 0,1 74,27 V41 A5,5 0 0,1 69,46 H55 A5,5 0 0,1 50,41 V27 A5,5 0 0,1 55,22 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.85"
+            android:pathData="M27,50 H69 A5,5 0 0,1 74,55 V69 A5,5 0 0,1 69,74 H27 A5,5 0 0,1 22,69 V55 A5,5 0 0,1 27,50 Z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#2F80ED"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M30,62 l5,5 9,-9" />
+    </group>
+</vector>

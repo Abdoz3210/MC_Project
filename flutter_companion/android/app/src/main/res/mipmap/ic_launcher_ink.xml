@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Before Android 8 there are no adaptive icons: the same two layers, drawn on top of each other. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_ink_background" />
+    <item android:drawable="@drawable/ic_launcher_ink_foreground" />
+</layer-list>
