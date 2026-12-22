@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.ImageBitmap
 import com.lafamilia.app.domain.ActivitySummary
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.ActivityLine
@@ -236,10 +237,17 @@ private fun noticeText(event: GroupEvent): String {
  * In a group the second line lists the members instead.
  */
 @Composable
-internal fun ChatTitle(title: String, presence: Presence?, activity: ActivitySummary?, members: String? = null, isGroup: Boolean = false) {
+internal fun ChatTitle(
+    title: String,
+    presence: Presence?,
+    activity: ActivitySummary?,
+    members: String? = null,
+    isGroup: Boolean = false,
+    photo: ImageBitmap? = null
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
     // Same avatar as in the chat list. The presence dot is shown next to the status text instead.
-    Avatar(title, Modifier.size(40.dp), isGroup = isGroup)
+    Avatar(title, Modifier.size(40.dp), isGroup = isGroup, photo = photo)
     Spacer(Modifier.width(12.dp))
     Column {
         Text(

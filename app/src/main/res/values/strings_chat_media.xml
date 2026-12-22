@@ -16,4 +16,11 @@
         <item quantity="one">%1$s and %2$d other are recording…</item>
         <item quantity="other">%1$s and %2$d others are recording…</item>
     </plurals>
+    <string name="profile_photo">Profile photo</string>
+    <string name="profile_change_photo">Change photo</string>
+    <string name="photo_take">Take a photo</string>
+    <string name="photo_choose">Choose from gallery</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="profile_photo_hint">Everyone in your chats sees this photo.</string>
+    <string name="profile_photo_failed">The photo could not be used. Try another one.</string>
 </resources>

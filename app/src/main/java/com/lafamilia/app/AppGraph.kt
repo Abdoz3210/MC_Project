@@ -14,7 +14,10 @@ import com.lafamilia.app.data.remote.FirestoreBoardFeed
 import com.lafamilia.app.data.remote.FirestoreLiveStatus
 import com.lafamilia.app.data.remote.FirestoreSync
 import com.lafamilia.app.data.remote.MessageSender
+import com.lafamilia.app.data.remote.FirestoreAvatars
+import com.lafamilia.app.domain.Avatars
 import com.lafamilia.app.domain.BoardFeed
+import com.lafamilia.app.domain.NoAvatars
 import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.GroupRepository
 import com.lafamilia.app.domain.LiveStatus
@@ -52,6 +55,10 @@ object AppGraph {
     var groupRepository: GroupRepository = NoGroups
         private set
 
+    /** Profile photos. Nobody has one until init() sets the real store. */
+    var avatars: Avatars = NoAvatars
+        private set
+
     /** Family board items for the notes on top of the chat list. Empty until init() sets the real one. */
     var boardFeed: BoardFeed = NoBoard
         private set
@@ -73,6 +80,7 @@ object AppGraph {
         liveStatus = FirestoreLiveStatus(firestore, { authRepository.userId }, scope)
         boardFeed = FirestoreBoardFeed(firestore) { authRepository.userId }
         groupRepository = RoomGroupRepository(database, firestore, authRepository)
+        avatars = FirestoreAvatars(firestore, database, java.io.File(app.filesDir, "avatars"), { authRepository.userId }, scope)
         chatRepository = RoomChatRepository(
             database = database,
             firestore = firestore,

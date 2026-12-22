@@ -24,4 +24,11 @@
         <item quantity="many">%1$s و%2$d آخرًا يسجّلون…</item>
         <item quantity="other">%1$s و%2$d آخر يسجّلون…</item>
     </plurals>
+    <string name="profile_photo">صورة الملف الشخصي</string>
+    <string name="profile_change_photo">تغيير الصورة</string>
+    <string name="photo_take">التقاط صورة</string>
+    <string name="photo_choose">اختيار من المعرض</string>
+    <string name="photo_remove">إزالة الصورة</string>
+    <string name="profile_photo_hint">يرى كل من في محادثاتك هذه الصورة.</string>
+    <string name="profile_photo_failed">تعذّر استخدام الصورة. جرّب صورة أخرى.</string>
 </resources>

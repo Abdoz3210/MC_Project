@@ -66,6 +66,11 @@ import androidx.compose.ui.unit.dp
 import com.lafamilia.app.R
 import com.lafamilia.app.domain.Conversation
 import com.lafamilia.app.domain.User
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import com.lafamilia.app.ui.common.rememberChatPhoto
+import com.lafamilia.app.ui.common.rememberUserPhoto
 import com.lafamilia.app.domain.ActivitySummary
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.ActivityLine
@@ -81,7 +86,13 @@ import androidx.compose.ui.geometry.Offset
  * A group gets two people instead of a letter, and no dot.
  */
 @Composable
-internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Presence? = null, isGroup: Boolean = false) {
+internal fun Avatar(
+    name: String,
+    modifier: Modifier = Modifier,
+    presence: Presence? = null,
+    isGroup: Boolean = false,
+    photo: ImageBitmap? = null
+) {
     val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
     if (isGroup) {
         GroupAvatar(modifier)
@@ -95,11 +106,15 @@ internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Prese
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = initial,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
+            if (photo != null) {
+                Image(photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(
+                    text = initial,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
         if (presence != null) {
             PresenceDot(presence, Modifier.align(Alignment.BottomEnd))
@@ -193,7 +208,12 @@ internal fun ConversationRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Avatar(conversation.title, presence = presence, isGroup = conversation.isGroup)
+            Avatar(
+                conversation.title,
+                presence = presence,
+                isGroup = conversation.isGroup,
+                photo = rememberChatPhoto(conversation.id, conversation.isGroup)
+            )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -458,7 +478,7 @@ internal fun NewChatDialog(
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Avatar(user.name)
+                            Avatar(user.name, photo = rememberUserPhoto(user.id))
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(user.name, style = MaterialTheme.typography.titleMedium)

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lafamilia.app.AppGraph
 import com.lafamilia.app.data.auth.AuthRepository
+import com.lafamilia.app.domain.Avatars
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(
-    private val authRepository: AuthRepository = AppGraph.authRepository
+    private val authRepository: AuthRepository = AppGraph.authRepository,
+    private val avatars: Avatars = AppGraph.avatars
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -24,6 +26,37 @@ class ProfileViewModel(
                 it.copy(name = profile.name, email = profile.email, status = profile.status, isLoading = false)
             }
         }
+        viewModelScope.launch {
+            val me = authRepository.userId
+            if (me.isNotEmpty()) avatars.observe(me).collect { bytes ->
+                // While a new photo is being saved, keep showing it rather than the old one.
+                if (!_uiState.value.photoBusy) _uiState.update { it.copy(photo = bytes) }
+            }
+        }
+    }
+
+    /**
+     * A picture was taken or picked. [shrink] turns it into a small JPEG off the main thread;
+     * null means it could not be read.
+     */
+    fun usePhoto(shrink: suspend () -> ByteArray?) {
+        if (_uiState.value.photoBusy) return
+        _uiState.update { it.copy(photoBusy = true, photoFailed = false) }
+        viewModelScope.launch {
+            val jpeg = runCatching { shrink() }.getOrNull()
+            if (jpeg == null) {
+                _uiState.update { it.copy(photoBusy = false, photoFailed = true) }
+                return@launch
+            }
+            runCatching { avatars.setMine(jpeg) }
+                .onSuccess { _uiState.update { it.copy(photo = jpeg, photoBusy = false) } }
+                .onFailure { _uiState.update { it.copy(photoBusy = false, photoFailed = true) } }
+        }
+    }
+
+    fun removePhoto() {
+        _uiState.update { it.copy(photo = null, photoFailed = false) }
+        viewModelScope.launch { runCatching { avatars.removeMine() } }
     }
 
     fun onNameChange(value: String) {

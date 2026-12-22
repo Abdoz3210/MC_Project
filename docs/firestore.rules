@@ -10,6 +10,16 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Profile photos (a small JPEG kept in Firestore, not Storage). Anyone signed in can see
+    // them; only the owner can change or remove their own, and it must stay small.
+    match /avatars/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.data is bytes
+        && request.resource.data.data.size() <= 64 * 1024;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     // A conversation is visible only to its members.
     match /conversations/{conversationId} {
       allow read: if request.auth != null && request.auth.uid in resource.data.members;
