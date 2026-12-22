@@ -9,6 +9,8 @@ import android.app.Application
 class LaFamiliaApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Before anything talks to Firebase: the assistant's Gemini calls need an App Check token.
+        AppCheckSetup.install()
         AppGraph.init(this)
     }
 }
