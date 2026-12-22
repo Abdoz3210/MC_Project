@@ -15,6 +15,7 @@ import com.lafamilia.app.data.remote.FirestoreLiveStatus
 import com.lafamilia.app.data.remote.FirestoreSync
 import com.lafamilia.app.data.remote.MessageSender
 import com.lafamilia.app.data.remote.FirestoreAvatars
+import com.lafamilia.app.data.remote.MediaFiles
 import com.lafamilia.app.domain.Avatars
 import com.lafamilia.app.domain.BoardFeed
 import com.lafamilia.app.domain.NoAvatars
@@ -77,7 +78,8 @@ object AppGraph {
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
             .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
             .build()
-        messageSender = MessageSender(database, firestore, NotifyClient::messageSent)
+        val mediaFiles = MediaFiles(firestore, database, java.io.File(app.filesDir, "media"))
+        messageSender = MessageSender(database, firestore, mediaFiles, NotifyClient::messageSent)
         val sync = FirestoreSync(database, firestore, scope, syncStatus)
         syncStatus.onRetry { sync.restart() }
         liveStatus = FirestoreLiveStatus(firestore, { authRepository.userId }, scope)
@@ -95,7 +97,8 @@ object AppGraph {
             sync = sync,
             workManager = WorkManager.getInstance(app),
             prefs = app.getSharedPreferences("lafamilia_sync", Context.MODE_PRIVATE),
-            scope = scope
+            scope = scope,
+            mediaFiles = mediaFiles
         )
     }
 }

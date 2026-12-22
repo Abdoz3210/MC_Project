@@ -21,7 +21,9 @@ data class Conversation(
     val isMuted: Boolean = false,
     val isArchived: Boolean = false,
     /** A group has its own name and more than two members; a direct chat is titled with the other person. */
-    val isGroup: Boolean = false
+    val isGroup: Boolean = false,
+    /** What the last message was: a photo or voice note shows a word instead of its (empty) text. */
+    val lastMessageKind: MessageKind = MessageKind.TEXT
 )
 
 data class Message(

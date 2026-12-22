@@ -18,7 +18,8 @@ fun ConversationEntity.toDomain() = Conversation(
     isPinned = pinned,
     isMuted = muted,
     isArchived = archived,
-    isGroup = isGroup
+    isGroup = isGroup,
+    lastMessageKind = MessageKind.entries.firstOrNull { it.name == lastMessageKind } ?: MessageKind.TEXT
 )
 
 fun MessageEntity.toDomain() = Message(

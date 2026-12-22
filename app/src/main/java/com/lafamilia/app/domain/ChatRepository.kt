@@ -36,6 +36,15 @@ interface ChatRepository {
     /** Update: changes the text of one of your own messages. */
     suspend fun editMessage(message: Message, newBody: String)
 
+    /**
+     * Sends a photo or voice note. [bytes] are already small enough (a shrunk JPEG, or a short
+     * AAC recording); [caption] is optional text shown under a photo.
+     */
+    suspend fun sendMedia(conversationId: String, kind: MessageKind, bytes: ByteArray, media: MediaInfo, caption: String = "")
+
+    /** The photo or voice note of [message] as a file on this phone, downloading it if needed. */
+    suspend fun loadMedia(message: Message): String?
+
     /** Delete: removes one of your own messages. */
     suspend fun deleteMessage(message: Message)
 

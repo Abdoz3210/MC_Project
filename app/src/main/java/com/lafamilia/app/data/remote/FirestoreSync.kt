@@ -120,7 +120,8 @@ class FirestoreSync(
                 createdBy = document.getString(CREATED_BY).orEmpty(),
                 createdAt = document.getLong(CREATED_AT) ?: 0L,
                 onlyAdminsEdit = document.getBoolean(ONLY_ADMINS_EDIT) == true,
-                onlyAdminsSend = document.getBoolean(ONLY_ADMINS_SEND) == true
+                onlyAdminsSend = document.getBoolean(ONLY_ADMINS_SEND) == true,
+                lastMessageKind = document.getString(MessageSender.LAST_MESSAGE_KIND) ?: "TEXT"
             )
         )
     }
@@ -183,6 +184,7 @@ class FirestoreSync(
                 }
                 event != null -> Unit
                 existing == null -> {
+                    val media = document.get(MessageSender.MEDIA) as? Map<*, *>
                     messages.upsert(
                         MessageEntity(
                             id = document.id,
@@ -191,7 +193,14 @@ class FirestoreSync(
                             body = document.getString("body").orEmpty(),
                             status = if (mine) statusOf(document).name else MessageStatus.SENT.name,
                             createdAt = document.getLong("createdAt") ?: 0L,
-                            editedAt = document.getLong(MessageSender.EDITED_AT)
+                            editedAt = document.getLong(MessageSender.EDITED_AT),
+                            kind = document.getString(MessageSender.KIND) ?: "TEXT",
+                            mediaId = media?.get("id") as? String,
+                            mediaDurationMs = (media?.get("durationMs") as? Number)?.toLong() ?: 0L,
+                            mediaWidth = (media?.get("width") as? Number)?.toInt() ?: 0,
+                            mediaHeight = (media?.get("height") as? Number)?.toInt() ?: 0,
+                            waveform = (media?.get("waveform") as? List<*>).orEmpty()
+                                .mapNotNull { (it as? Number)?.toInt() }.joinToString(",")
                         )
                     )
                     if (!mine) {

@@ -62,6 +62,7 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE messages ADD COLUMN mediaHeight INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE messages ADD COLUMN waveform TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE messages ADD COLUMN localPath TEXT")
+                db.execSQL("ALTER TABLE conversations ADD COLUMN lastMessageKind TEXT NOT NULL DEFAULT 'TEXT'")
             }
         }
     }

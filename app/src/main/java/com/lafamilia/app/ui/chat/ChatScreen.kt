@@ -1,6 +1,22 @@
 package com.lafamilia.app.ui.chat
 
 import com.lafamilia.app.domain.ActivityRules
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.core.content.ContextCompat
+import com.lafamilia.app.domain.VoiceRules
+import com.lafamilia.app.ui.common.MediaIcons
+import com.lafamilia.app.ui.common.PhotoChoice
+import com.lafamilia.app.ui.common.PhotoSourceSheet
+import com.lafamilia.app.ui.common.rememberPhotoPicker
+import com.lafamilia.app.util.ImageShrink
+import com.lafamilia.app.util.VoiceRecorder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import com.lafamilia.app.push.Notifier
 import com.lafamilia.app.push.OpenChat
 import androidx.compose.ui.platform.LocalContext
@@ -99,6 +115,66 @@ fun ChatScreen(
 
     // Leaving the chat clears our "typing..." on the other phone.
     DisposableEffect(viewModel) { onDispose { viewModel.onScreenClosed() } }
+    // ---- photos and voice notes
+    var choosingPhoto by remember { mutableStateOf(false) }
+    var viewing by remember { mutableStateOf<String?>(null) }
+    val photoPicker = rememberPhotoPicker { uri ->
+        viewModel.sendPhoto {
+            withContext(Dispatchers.Default) {
+                ImageShrink.load(context, uri, ImageShrink.PHOTO_SIDE)?.let { Triple(ImageShrink.jpeg(it, ImageShrink.PHOTO_MAX_BYTES), it.width, it.height) }
+            }
+        }
+    }
+    val recorder = remember { VoiceRecorder(context.applicationContext) }
+    var recordingMs by remember { mutableStateOf<Long?>(null) }
+    val micDenied = stringResource(R.string.voice_need_mic)
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) Toast.makeText(context, micDenied, Toast.LENGTH_LONG).show()
+    }
+    LaunchedEffect(recordingMs != null) {
+        while (recordingMs != null) {
+            recorder.sample()
+            recordingMs = recorder.elapsedMs
+            if (recorder.elapsedMs >= VoiceRules.MAX_MS) {
+                // Long enough: send what we have.
+                val done = recorder.stop()
+                recordingMs = null
+                viewModel.recordingEnded(done?.file?.readBytes(), done?.durationMs ?: 0, done?.waveform.orEmpty())
+                done?.file?.delete()
+            }
+            delay(100)
+        }
+    }
+    DisposableEffect(recorder) { onDispose { recorder.cancel() } }
+    val onRecordStart = {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            askMic.launch(Manifest.permission.RECORD_AUDIO)
+        } else if (recordingMs == null && recorder.start()) {
+            recordingMs = 0L
+            viewModel.recordingStarted()
+        }
+    }
+    val onRecordEnd = { cancelled: Boolean ->
+        if (recordingMs != null) {
+            recordingMs = null
+            if (cancelled) {
+                recorder.cancel()
+                viewModel.recordingEnded(null, 0, emptyList())
+            } else {
+                val done = recorder.stop()
+                viewModel.recordingEnded(done?.file?.readBytes(), done?.durationMs ?: 0, done?.waveform.orEmpty())
+                done?.file?.delete()
+            }
+        }
+    }
+    val mediaFailed = stringResource(R.string.photo_failed)
+    LaunchedEffect(state.mediaFailed) {
+        if (state.mediaFailed) {
+            Toast.makeText(context, mediaFailed, Toast.LENGTH_SHORT).show()
+            viewModel.mediaErrorShown()
+        }
+    }
+
     // While this chat is open its messages need no notification, and old ones can go.
     val appContext = LocalContext.current.applicationContext
     DisposableEffect(conversationId) {
@@ -158,7 +234,12 @@ fun ChatScreen(
                     isEditing = state.editing != null,
                     onDraftChange = viewModel::onDraftChange,
                     onSend = viewModel::submit,
-                    onCancelEdit = viewModel::cancelEdit
+                    onCancelEdit = viewModel::cancelEdit,
+                    onAttach = { choosingPhoto = true },
+                    onCamera = photoPicker::takePhoto,
+                    recordingMs = recordingMs,
+                    onRecordStart = onRecordStart,
+                    onRecordEnd = onRecordEnd
                 )
             }
         }
@@ -183,7 +264,9 @@ fun ChatScreen(
                         message = message,
                         mine = mine,
                         onLongClick = { viewModel.select(message) },
-                        onRetry = { if (ChatRules.canRetry(message, state.currentUserId)) viewModel.retry(message) }
+                        onRetry = { if (ChatRules.canRetry(message, state.currentUserId)) viewModel.retry(message) },
+                        loadMedia = viewModel::loadMedia,
+                        onOpenPhoto = { viewing = it }
                     )
                 }
             }
@@ -207,6 +290,18 @@ fun ChatScreen(
     if (state.pendingDelete != null) {
         DeleteMessageDialog(onConfirm = viewModel::confirmDelete, onDismiss = viewModel::cancelDelete)
     }
+    if (choosingPhoto) {
+        PhotoSourceSheet(
+            title = stringResource(R.string.photo_send),
+            choices = listOf(
+                PhotoChoice(MediaIcons.Camera, stringResource(R.string.photo_take), photoPicker::takePhoto),
+                PhotoChoice(MediaIcons.Gallery, stringResource(R.string.photo_choose), photoPicker::chooseFromGallery)
+            ),
+            hint = stringResource(R.string.photo_send_hint),
+            onDismiss = { choosingPhoto = false }
+        )
+    }
+    viewing?.let { PhotoViewer(it) { viewing = null } }
     if (showAssistant) {
         AssistantSheet(conversationId = conversationId, onDismiss = { showAssistant = false })
     }
@@ -231,7 +326,12 @@ private fun Composer(
     isEditing: Boolean,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
-    onCancelEdit: () -> Unit
+    onCancelEdit: () -> Unit,
+    onAttach: () -> Unit = {},
+    onCamera: () -> Unit = {},
+    recordingMs: Long? = null,
+    onRecordStart: () -> Unit = {},
+    onRecordEnd: (cancelled: Boolean) -> Unit = {}
 ) {
     Surface(tonalElevation = 3.dp) {
         // Clear of the gesture bar; while the keyboard is up the screen's imePadding already covers it.
@@ -256,18 +356,40 @@ private fun Composer(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = onDraftChange,
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text(stringResource(R.string.chat_hint)) },
-                    maxLines = 4,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = pillFieldColors()
-                )
+                if (recordingMs != null) {
+                    RecordingBar(recordingMs, Modifier.weight(1f))
+                } else {
+                    if (!isEditing) {
+                        FilledTonalIconButton(onClick = onAttach, modifier = Modifier.size(44.dp)) {
+                            Icon(MediaIcons.Attach, contentDescription = stringResource(R.string.photo_send))
+                        }
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = onDraftChange,
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text(stringResource(R.string.chat_hint)) },
+                        maxLines = 4,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = pillFieldColors(),
+                        trailingIcon = if (isEditing) null else {
+                            {
+                                IconButton(onClick = onCamera) {
+                                    Icon(MediaIcons.Camera, contentDescription = stringResource(R.string.photo_take))
+                                }
+                            }
+                        }
+                    )
+                }
                 Spacer(Modifier.width(8.dp))
-                SendButton(onClick = onSend, enabled = draft.isNotBlank(), label = stringResource(R.string.chat_send))
+                // Nothing typed: the mic (hold to record). Something typed or editing: send.
+                if (draft.isBlank() && !isEditing) {
+                    RecordButton(recording = recordingMs != null, onStart = onRecordStart, onEnd = onRecordEnd)
+                } else {
+                    SendButton(onClick = onSend, enabled = draft.isNotBlank(), label = stringResource(R.string.chat_send))
+                }
             }
         }
     }

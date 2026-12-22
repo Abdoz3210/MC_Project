@@ -12,7 +12,9 @@ import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.GroupPermissions
 import com.lafamilia.app.domain.GroupRepository
 import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.MediaInfo
 import com.lafamilia.app.domain.Message
+import com.lafamilia.app.domain.MessageKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -90,6 +92,42 @@ class ChatViewModel(
             else repository.editMessage(target, body)
         }
     }
+
+    // ---- photos and voice notes --------------------------------------------------------
+
+    /**
+     * A photo was taken or picked. [shrink] makes the small JPEG off the main thread and gives
+     * its bytes with width and height. Whatever is typed goes with it as the caption.
+     */
+    fun sendPhoto(shrink: suspend () -> Triple<ByteArray, Int, Int>?) {
+        if (!_uiState.value.canSend) return
+        val caption = ChatRules.cleanBody(_uiState.value.draft).orEmpty()
+        viewModelScope.launch {
+            val (bytes, width, height) = runCatching { shrink() }.getOrNull() ?: run {
+                _uiState.update { it.copy(mediaFailed = true) }
+                return@launch
+            }
+            _uiState.update { it.copy(draft = "", mediaFailed = false) }
+            liveStatus.stopTyping(conversationId)
+            repository.sendMedia(conversationId, MessageKind.PHOTO, bytes, MediaInfo("", width = width, height = height), caption)
+        }
+    }
+
+    fun mediaErrorShown() = _uiState.update { it.copy(mediaFailed = false) }
+
+    /** The mic is held: the others see "recording…". */
+    fun recordingStarted() = liveStatus.setRecording(conversationId, true)
+
+    /** Let go: [bytes] is the finished note (null when cancelled or too short). */
+    fun recordingEnded(bytes: ByteArray?, durationMs: Long, waveform: List<Int>) {
+        liveStatus.setRecording(conversationId, false)
+        if (bytes == null || !_uiState.value.canSend) return
+        viewModelScope.launch {
+            repository.sendMedia(conversationId, MessageKind.VOICE, bytes, MediaInfo("", durationMs = durationMs, waveform = waveform))
+        }
+    }
+
+    suspend fun loadMedia(message: Message): String? = repository.loadMedia(message)
 
     // ---- long-press menu ------------------------------------------------------------
 

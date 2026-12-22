@@ -22,7 +22,9 @@ data class ConversationEntity(
     @ColumnInfo(defaultValue = "") val createdBy: String = "",
     @ColumnInfo(defaultValue = "0") val createdAt: Long = 0L,
     @ColumnInfo(defaultValue = "0") val onlyAdminsEdit: Boolean = false,
-    @ColumnInfo(defaultValue = "0") val onlyAdminsSend: Boolean = false
+    @ColumnInfo(defaultValue = "0") val onlyAdminsSend: Boolean = false,
+    /** Version 5: TEXT, PHOTO or VOICE, so the list can say "Photo" in the reader's language. */
+    @ColumnInfo(defaultValue = "TEXT") val lastMessageKind: String = "TEXT"
 )
 
 /** One row per message. [status] stores a MessageStatus name, e.g. "QUEUED". */

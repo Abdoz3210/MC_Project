@@ -48,6 +48,22 @@ service cloud.firestore {
         ))
       );
 
+      // Photos and voice notes of this chat (Firestore instead of Storage, so no paid plan).
+      // Members can load them; only the sender adds one, under 900 KB; the sender may delete it.
+      match /media/{mediaId} {
+        function member() {
+          return request.auth != null
+            && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.members;
+        }
+        allow read: if member();
+        allow create: if member()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.kind in ['PHOTO', 'VOICE']
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() <= 900 * 1024;
+        allow delete: if member() && resource.data.senderId == request.auth.uid;
+      }
+
       match /messages/{messageId} {
         function isMember() {
           return request.auth != null

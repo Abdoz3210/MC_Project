@@ -30,4 +30,16 @@
     <string name="notify_mark_read">Mark as read</string>
     <string name="notify_photo">Photo</string>
     <string name="notify_voice">Voice message · %1$s</string>
+    <string name="photo_send">Send a photo</string>
+    <string name="photo_send_hint">Photos are made smaller before sending, so they arrive fast.</string>
+    <string name="photo_open">Open photo</string>
+    <string name="photo_failed">That photo could not be read.</string>
+    <string name="chat_preview_voice">Voice message</string>
+    <string name="voice_play">Play voice message</string>
+    <string name="voice_pause">Pause</string>
+    <string name="voice_note_a11y">Voice message, %1$s</string>
+    <string name="voice_hold_to_record">Hold to record a voice message</string>
+    <string name="voice_release_to_send">Recording. Let go to send</string>
+    <string name="voice_slide_to_cancel">‹ Slide to cancel</string>
+    <string name="voice_need_mic">La Familia needs the microphone to record voice messages.</string>
 </resources>

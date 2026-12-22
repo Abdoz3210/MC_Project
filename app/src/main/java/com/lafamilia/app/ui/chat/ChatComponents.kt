@@ -41,6 +41,7 @@ import com.lafamilia.app.domain.GroupEvent
 import com.lafamilia.app.domain.GroupEventCodec
 import com.lafamilia.app.domain.GroupEventType
 import com.lafamilia.app.domain.Message
+import com.lafamilia.app.domain.MessageKind
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.util.TimeFormat
 
@@ -75,7 +76,9 @@ internal fun MessageBubble(
     message: Message,
     mine: Boolean,
     onLongClick: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    loadMedia: suspend (Message) -> String? = { it.media?.localPath },
+    onOpenPhoto: (String) -> Unit = {}
 ) {
     message.event?.let { event ->
         GroupNotice(event)
@@ -118,7 +121,18 @@ internal fun MessageBubble(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Text(text = message.body, style = MaterialTheme.typography.bodyLarge)
+                when (message.kind) {
+                    MessageKind.PHOTO -> PhotoContent(message, loadMedia, onOpenPhoto)
+                    MessageKind.VOICE -> VoiceContent(message, loadMedia, mine)
+                    MessageKind.TEXT -> Unit
+                }
+                if (message.body.isNotBlank() || message.kind == MessageKind.TEXT) {
+                    Text(
+                        text = message.body,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = if (message.kind == MessageKind.PHOTO) Modifier.padding(top = 6.dp).widthIn(max = 240.dp) else Modifier
+                    )
+                }
                 Row(
                     modifier = Modifier.align(Alignment.End),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

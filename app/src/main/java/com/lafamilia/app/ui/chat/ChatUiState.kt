@@ -23,7 +23,9 @@ data class ChatUiState(
     val selected: Message? = null,
     val pendingDelete: Message? = null,
     /** Deleted but not yet removed: hidden while the Undo snackbar is showing. */
-    val recentlyDeleted: Message? = null
+    val recentlyDeleted: Message? = null,
+    /** A photo could not be read; a short message says so. */
+    val mediaFailed: Boolean = false
 ) {
     /** What the list shows: everything except a message waiting to be deleted. */
     val visibleMessages: List<Message>

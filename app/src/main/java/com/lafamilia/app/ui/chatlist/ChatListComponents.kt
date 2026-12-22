@@ -72,6 +72,7 @@ import androidx.compose.ui.layout.ContentScale
 import com.lafamilia.app.ui.common.rememberChatPhoto
 import com.lafamilia.app.ui.common.rememberUserPhoto
 import com.lafamilia.app.domain.ActivitySummary
+import com.lafamilia.app.domain.MessageKind
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.ActivityLine
 import com.lafamilia.app.ui.common.PresenceDot
@@ -184,7 +185,13 @@ internal fun ConversationRow(
     activity: ActivitySummary? = null
 ) {
     val placeholder = stringResource(R.string.chatlist_no_messages)
-    val preview = conversation.lastMessageText.ifBlank { placeholder }
+    val photo = stringResource(R.string.notify_photo)
+    val voice = stringResource(R.string.chat_preview_voice)
+    val preview = when (conversation.lastMessageKind) {
+        MessageKind.PHOTO -> if (conversation.lastMessageText.isBlank()) photo else "$photo · ${conversation.lastMessageText}"
+        MessageKind.VOICE -> voice
+        MessageKind.TEXT -> conversation.lastMessageText.ifBlank { placeholder }
+    }
     val hasUnread = conversation.unreadCount > 0
 
     // Bayt and Circle show each chat as a soft card; Nile and Ink as flat rows with a hairline between them.
