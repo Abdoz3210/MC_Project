@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/chat_models.dart';
@@ -66,8 +67,7 @@ class MessagesScreen extends StatelessWidget {
               }
               final mine = m.senderId == userId;
               final sender = conversation.isGroup && !mine ? conversation.memberNames[m.senderId] : null;
-              final time = MaterialLocalizations.of(context)
-                  .formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(m.createdAt)));
+              final time = _messageTime(context, m.createdAt);
               const round = Radius.circular(18);
               const tail = Radius.circular(4);
               return Align(
@@ -121,4 +121,14 @@ class MessagesScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Time of day for today's messages, the day and month for older ones (as La Familia shows them).
+String _messageTime(BuildContext context, int createdAt) {
+  final sent = DateTime.fromMillisecondsSinceEpoch(createdAt);
+  final now = DateTime.now();
+  if (sent.year == now.year && sent.month == now.month && sent.day == now.day) {
+    return MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(sent));
+  }
+  return DateFormat('d MMM', Localizations.localeOf(context).toLanguageTag()).format(sent);
 }
