@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import com.lafamilia.app.ui.common.BaytOutlinedButton
 import com.lafamilia.app.data.settings.AppLanguage
 import com.lafamilia.app.data.settings.ThemeMode
 import com.lafamilia.app.ui.board.FamilyBoardSection
@@ -127,11 +127,7 @@ fun SettingsScreen(
             BaytCard { InviteSection() }
 
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = { confirmReset = true },
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) {
+            BaytOutlinedButton(onClick = { confirmReset = true }) {
                 Text(stringResource(R.string.settings_reset))
             }
         }

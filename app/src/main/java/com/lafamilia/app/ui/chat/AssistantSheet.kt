@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import com.lafamilia.app.ui.common.BaytOutlinedButton
 import com.lafamilia.app.agent.ChatAgent
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,10 +63,10 @@ fun AssistantSheet(
 
             // Quick actions
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { viewModel.ask(summarise) }, enabled = !state.isLoading) {
+                BaytOutlinedButton(onClick = { viewModel.ask(summarise) }, enabled = !state.isLoading, fullWidth = false) {
                     Text(stringResource(R.string.assistant_summarise))
                 }
-                OutlinedButton(onClick = { viewModel.ask(draftReply) }, enabled = !state.isLoading) {
+                BaytOutlinedButton(onClick = { viewModel.ask(draftReply) }, enabled = !state.isLoading, fullWidth = false) {
                     Text(stringResource(R.string.assistant_draft_reply))
                 }
             }
@@ -120,7 +120,7 @@ fun AssistantSheet(
                         Text(pending.description)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = viewModel::confirm) { Text(stringResource(R.string.assistant_send)) }
-                            OutlinedButton(onClick = viewModel::discard) { Text(stringResource(R.string.assistant_discard)) }
+                            BaytOutlinedButton(onClick = viewModel::discard, fullWidth = false) { Text(stringResource(R.string.assistant_discard)) }
                         }
                     }
                 }
