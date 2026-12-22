@@ -1,6 +1,10 @@
 package com.lafamilia.app.ui.auth
 
 import com.lafamilia.app.ui.theme.NotePaper
+import android.app.Activity
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.lafamilia.app.ui.common.BaytLogo
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.Dp
@@ -116,6 +120,7 @@ fun AuthButton(text: String, loading: Boolean, onClick: () -> Unit, modifier: Mo
  */
 @Composable
 fun AuthHero(title: String, subtitle: String, modifier: Modifier = Modifier, logoSize: Dp = 88.dp, note: String? = null) {
+    LightStatusBarIcons()
     Box(modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -145,6 +150,20 @@ fun AuthHero(title: String, subtitle: String, modifier: Modifier = Modifier, log
         if (note != null) {
             WelcomeNote(note, Modifier.align(Alignment.BottomCenter))
         }
+    }
+}
+
+/** White clock and icons in the status bar while the terracotta header sits behind it. */
+@Composable
+private fun LightStatusBarIcons() {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window ?: return@DisposableEffect onDispose {}
+        val controller = WindowCompat.getInsetsController(window, view)
+        val before = controller.isAppearanceLightStatusBars
+        controller.isAppearanceLightStatusBars = false
+        onDispose { controller.isAppearanceLightStatusBars = before }
     }
 }
 
