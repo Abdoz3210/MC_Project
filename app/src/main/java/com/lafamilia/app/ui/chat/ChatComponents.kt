@@ -127,7 +127,8 @@ internal fun MessageBubble(
                         val read = message.status == MessageStatus.READ
                         Text(
                             text = statusTicks(message.status),
-                            style = MaterialTheme.typography.labelSmall,
+                            // Body font for the ticks: in a monospaced label font (Ink) "✓" looks like "√".
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = MaterialTheme.typography.bodyMedium.fontFamily),
                             // "✓✓" would be read as "check mark check mark"; the status text says it in words.
                             modifier = Modifier.clearAndSetSemantics { },
                             color = when {

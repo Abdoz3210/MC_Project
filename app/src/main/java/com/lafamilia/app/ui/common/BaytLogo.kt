@@ -16,7 +16,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lafamilia.app.R
-import com.lafamilia.app.ui.theme.BaytTerracotta
+import com.lafamilia.app.ui.theme.LocalStyle
 
 /** The app logo (the launcher icon's house with a speech-bubble door) as a rounded badge. */
 @Composable
@@ -27,7 +27,7 @@ fun BaytLogo(size: Dp, modifier: Modifier = Modifier, ring: Color? = null) {
             .size(size)
             .shadow(6.dp, shape)
             .clip(shape)
-            .background(BaytTerracotta)
+            .background(LocalStyle.current.logo)
             .then(if (ring != null) Modifier.border(3.dp, ring, shape) else Modifier)
     ) {
         // Decorative: the app name is always written next to it.

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import com.lafamilia.app.ui.theme.LocalStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,7 +144,7 @@ fun ProfileScreen(
                     viewModel.signOut()
                     onSignedOut()
                 },
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(LocalStyle.current.corner),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {

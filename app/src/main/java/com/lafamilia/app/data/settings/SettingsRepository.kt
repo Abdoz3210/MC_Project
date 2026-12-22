@@ -30,6 +30,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         .map { prefs ->
             AppSettings(
                 theme = ThemeMode.fromName(prefs[THEME]),
+                style = AppStyle.fromName(prefs[STYLE]),
                 language = AppLanguage.fromName(prefs[LANGUAGE]),
                 notificationsEnabled = prefs[NOTIFICATIONS] ?: true
             )
@@ -37,6 +38,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setTheme(mode: ThemeMode) {
         dataStore.edit { it[THEME] = mode.name }
+    }
+
+    suspend fun setStyle(style: AppStyle) {
+        dataStore.edit { it[STYLE] = style.name }
     }
 
     suspend fun setLanguage(language: AppLanguage) {
@@ -54,6 +59,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         private val THEME = stringPreferencesKey("theme")
+        private val STYLE = stringPreferencesKey("style")
         private val LANGUAGE = stringPreferencesKey("language")
         private val NOTIFICATIONS = booleanPreferencesKey("notifications")
 

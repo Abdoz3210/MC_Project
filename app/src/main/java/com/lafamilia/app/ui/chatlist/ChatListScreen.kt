@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import com.lafamilia.app.ui.theme.LocalStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,7 +111,7 @@ fun ChatListScreen(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.chatlist_search_hint)) },
                 singleLine = true,
                 // Bayt: a soft rounded field like the chat cards, outlined only while typing.
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(LocalStyle.current.corner),
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,

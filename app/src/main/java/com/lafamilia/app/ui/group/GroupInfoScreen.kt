@@ -67,6 +67,7 @@ import com.lafamilia.app.domain.GroupMember
 import com.lafamilia.app.ui.chatlist.Avatar
 import java.text.DateFormat
 import java.util.Date
+import com.lafamilia.app.ui.theme.LocalStyle
 
 /**
  * Group info: name, description and who created it; the members with their roles;
@@ -233,7 +234,7 @@ private fun CardSection(content: @Composable ColumnScope.() -> Unit) {
         modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(LocalStyle.current.corner))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(vertical = 4.dp),
         content = content

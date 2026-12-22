@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lafamilia.app.R
 import com.lafamilia.app.domain.FridgeNote
-import com.lafamilia.app.ui.theme.ArefRuqaa
+import com.lafamilia.app.ui.theme.LocalStyle
 import com.lafamilia.app.ui.theme.NoteInk
 import com.lafamilia.app.ui.theme.NotePaper
 import com.lafamilia.app.util.IntentHelper
@@ -122,8 +122,8 @@ private fun PaperNote(title: String, body: String, paperIndex: Int, tilt: Float,
                 .background(MaterialTheme.colorScheme.primary, CircleShape)
         )
         Column(modifier = Modifier.padding(top = 10.dp)) {
-            Text(title, fontFamily = ArefRuqaa, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 22.sp, color = NoteInk, maxLines = 1)
-            Text(body, fontFamily = ArefRuqaa, fontSize = 16.sp, lineHeight = 22.sp, color = NoteInk, maxLines = 3)
+            Text(title, fontFamily = LocalStyle.current.noteFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 22.sp, color = NoteInk, maxLines = 1)
+            Text(body, fontFamily = LocalStyle.current.noteFont, fontSize = 16.sp, lineHeight = 22.sp, color = NoteInk, maxLines = 3)
         }
     }
 }

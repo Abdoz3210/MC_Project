@@ -33,7 +33,7 @@ fun AppRoot() {
     }
 
     LocaleWrapper(language = settings.language) {
-        LaFamiliaTheme(darkTheme = darkTheme) {
+        LaFamiliaTheme(darkTheme = darkTheme, style = settings.style) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 AppNavHost()
             }

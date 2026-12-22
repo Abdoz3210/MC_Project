@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.lafamilia.app.data.settings.AppLanguage
 import com.lafamilia.app.data.settings.AppSettings
+import com.lafamilia.app.data.settings.AppStyle
 import com.lafamilia.app.data.settings.SettingsRepository
 import com.lafamilia.app.data.settings.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,6 +23,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun setTheme(mode: ThemeMode) {
         viewModelScope.launch { repository.setTheme(mode) }
+    }
+
+    fun setStyle(style: AppStyle) {
+        viewModelScope.launch { repository.setStyle(style) }
     }
 
     fun setLanguage(language: AppLanguage) {

@@ -69,6 +69,7 @@ import com.lafamilia.app.domain.User
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.util.TimeFormat
+import com.lafamilia.app.ui.theme.LocalStyle
 
 /**
  * Round badge with the first letter of a name, and the presence dot in the corner (issue #60).
@@ -170,7 +171,7 @@ internal fun ConversationRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(LocalStyle.current.corner))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .combinedClickable(
                     onClick = onClick,
@@ -346,7 +347,7 @@ internal fun NewChatDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.group_name)) },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(LocalStyle.current.corner),
                     colors = sheetFieldColors()
                 )
                 Text(
@@ -376,7 +377,7 @@ internal fun NewChatDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(LocalStyle.current.corner))
                         .background(MaterialTheme.colorScheme.primaryContainer)
                         .clickable { onGroupMode(true) }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -407,7 +408,7 @@ internal fun NewChatDialog(
                 singleLine = true,
                 placeholder = { Text(stringResource(R.string.chatlist_find_user_hint)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(LocalStyle.current.corner),
                 colors = sheetFieldColors()
             )
 
@@ -433,7 +434,7 @@ internal fun NewChatDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(LocalStyle.current.corner))
                                 .background(
                                     if (picked) MaterialTheme.colorScheme.secondaryContainer
                                     else MaterialTheme.colorScheme.surfaceContainerLow
