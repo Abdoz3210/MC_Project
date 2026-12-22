@@ -9,6 +9,7 @@ import '../data/chat_models.dart';
 import '../data/chat_source.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import '../widgets/style_sheet.dart';
 import 'add_item_sheet.dart';
 
 /// The family board: notes, a shared shopping list and events, live for everyone in the chat.
@@ -74,6 +75,14 @@ class BoardScreenState extends State<BoardScreen> {
         child: Scaffold(
           appBar: AppBar(
             title: Text(t.board),
+            actions: [
+              if (StyleScope.maybeOf(context) case final settings?)
+                IconButton(
+                  icon: const Icon(Icons.palette_outlined),
+                  tooltip: t.changeStyle,
+                  onPressed: () => showStyleSheet(context, settings),
+                ),
+            ],
             bottom: TabBar(
               tabs: [
                 Tab(icon: const Icon(Icons.sticky_note_2_outlined), text: t.notes),
@@ -144,9 +153,8 @@ class BoardScreenState extends State<BoardScreen> {
   /// Notes look like paper pinned to the fridge door, two per row, slightly tilted.
   Widget _notes(BuildContext context, List<BoardItem> items) {
     final t = AppLocalizations.of(context)!;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return ColoredBox(
-      color: dark ? FamilyColors.corkDark : FamilyColors.corkLight,
+      color: StyleExtras.of(context).cork,
       child: items.isEmpty
           ? _EmptyNote(icon: Icons.sticky_note_2_outlined, text: t.emptyNotes)
           : LayoutBuilder(
@@ -240,10 +248,17 @@ class _DayBadge extends StatelessWidget {
       width: 44,
       height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: FamilyColors.saffron, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Text(
         '${day.day}',
-        style: const TextStyle(fontFamily: FamilyFonts.heading, fontSize: 20, color: FamilyColors.noteInk),
+        style: TextStyle(
+          fontFamily: StyleExtras.of(context).headingFont,
+          fontSize: 20,
+          color: Theme.of(context).colorScheme.onTertiaryContainer,
+        ),
       ),
     );
   }
@@ -291,8 +306,8 @@ class _FridgeNote extends StatelessWidget {
                     children: [
                       Text(
                         text,
-                        style: const TextStyle(
-                          fontFamily: FamilyFonts.note,
+                        style: TextStyle(
+                          fontFamily: StyleExtras.of(context).noteFont,
                           fontSize: 19,
                           height: 1.35,
                           color: FamilyColors.noteInk,
@@ -363,8 +378,8 @@ class _EmptyNote extends StatelessWidget {
                     Text(
                       text,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: FamilyFonts.note,
+                      style: TextStyle(
+                        fontFamily: StyleExtras.of(context).noteFont,
                         fontSize: 20,
                         height: 1.35,
                         color: FamilyColors.noteInk,

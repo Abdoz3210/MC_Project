@@ -116,4 +116,43 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get changeStyle => 'Change style';
+
+  @override
+  String get style => 'Style';
+
+  @override
+  String get styleBayt => 'Bayt';
+
+  @override
+  String get styleBaytLine => 'The warm family kitchen';
+
+  @override
+  String get styleNile => 'Nile';
+
+  @override
+  String get styleNileLine => 'Calm river blues, made for evenings';
+
+  @override
+  String get styleCircle => 'Circle';
+
+  @override
+  String get styleCircleLine => 'Bright and playful, for every age';
+
+  @override
+  String get styleInk => 'Ink';
+
+  @override
+  String get styleInkLine => 'Quiet black and white with one green';
+
+  @override
+  String get modeSystem => 'Follow phone';
+
+  @override
+  String get modeLight => 'Light';
+
+  @override
+  String get modeDark => 'Dark';
 }

@@ -118,4 +118,43 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get changeStyle => 'تغيير النمط';
+
+  @override
+  String get style => 'النمط';
+
+  @override
+  String get styleBayt => 'بيت';
+
+  @override
+  String get styleBaytLine => 'مطبخ العائلة الدافئ';
+
+  @override
+  String get styleNile => 'النيل';
+
+  @override
+  String get styleNileLine => 'أزرق هادئ كالنهر، مناسب للمساء';
+
+  @override
+  String get styleCircle => 'دائرة';
+
+  @override
+  String get styleCircleLine => 'ألوان مشرقة ومرحة لكل الأعمار';
+
+  @override
+  String get styleInk => 'حبر';
+
+  @override
+  String get styleInkLine => 'أبيض وأسود هادئ مع لون أخضر واحد';
+
+  @override
+  String get modeSystem => 'حسب الهاتف';
+
+  @override
+  String get modeLight => 'فاتح';
+
+  @override
+  String get modeDark => 'داكن';
 }

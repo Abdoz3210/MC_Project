@@ -45,5 +45,18 @@
         "type": "int"
       }
     }
-  }
+  },
+  "changeStyle": "Change style",
+  "style": "Style",
+  "styleBayt": "Bayt",
+  "styleBaytLine": "The warm family kitchen",
+  "styleNile": "Nile",
+  "styleNileLine": "Calm river blues, made for evenings",
+  "styleCircle": "Circle",
+  "styleCircleLine": "Bright and playful, for every age",
+  "styleInk": "Ink",
+  "styleInkLine": "Quiet black and white with one green",
+  "modeSystem": "Follow phone",
+  "modeLight": "Light",
+  "modeDark": "Dark"
 }

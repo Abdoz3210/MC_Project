@@ -9,15 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import 'widget_test.dart' show FakeChatSource;
 
 Widget app(Widget home, {required Locale locale, ThemeData? theme}) => MaterialApp(
-      locale: locale,
-      theme: theme ?? lightTheme,
-      localizationsDelegates: [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates, // Material, Cupertino and widgets texts (from material_ui)
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    );
+  locale: locale,
+  theme: theme ?? lightTheme,
+  localizationsDelegates: [
+    AppLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates, // Material, Cupertino and widgets texts (from material_ui)
+  ],
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: home,
+);
 
 void main() {
   testWidgets('Arabic: texts are translated and the layout is right-to-left', (tester) async {
@@ -37,17 +37,19 @@ void main() {
     final source = FakeChatSource(const [
       ConversationSummary(id: 'c1', title: 'Mona', lastMessageText: 'hi', lastMessageAt: 1),
     ]);
-    await tester.pumpWidget(app(
-      ConversationsScreen(userId: 'me', source: source, onSignOut: () {}),
-      locale: const Locale('ar'),
-    ));
+    await tester.pumpWidget(
+      app(
+        ConversationsScreen(userId: 'me', source: source, onSignOut: () {}),
+        locale: const Locale('ar'),
+      ),
+    );
     await tester.pump();
     expect(find.text('المحادثات'), findsOneWidget);
   });
 
   test('theme uses the La Familia primary colours', () {
-    expect(lightTheme.colorScheme.primary, FamilyColors.primaryLight);
-    expect(darkTheme.colorScheme.primary, FamilyColors.primaryDark);
+    expect(lightTheme.colorScheme.primary, styles[AppStyle.bayt]!.light.primary);
+    expect(darkTheme.colorScheme.primary, styles[AppStyle.bayt]!.dark.primary);
     expect(darkTheme.colorScheme.brightness, Brightness.dark);
   });
 }
