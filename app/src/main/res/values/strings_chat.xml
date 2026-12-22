@@ -32,6 +32,12 @@
     <string name="assistant_send">Send</string>
     <string name="assistant_discard">Discard</string>
     <string name="assistant_sent">Sent</string>
+    <string name="assistant_steps">Steps: %1$s</string>
+    <string name="assistant_step_list">Looked at your chats</string>
+    <string name="assistant_step_read">Read the chat</string>
+    <string name="assistant_step_search">Searched for people</string>
+    <string name="assistant_step_draft">Wrote a draft</string>
+    <string name="assistant_step_start_chat">Suggested a new chat</string>
 
     <!-- Undo delete (Phase 2) -->
     <string name="chat_deleted">Message deleted</string>
