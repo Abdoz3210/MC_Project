@@ -89,7 +89,11 @@ fun ChatListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = viewModel::openNewChat) {
+            FloatingActionButton(
+                onClick = viewModel::openNewChat,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.chatlist_new_chat))
             }
         }
