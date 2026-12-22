@@ -9,9 +9,18 @@ import com.lafamilia.app.agent.PendingAction
 import com.lafamilia.app.agent.ToolCall
 import com.lafamilia.app.agent.ToolResult
 import com.lafamilia.app.data.InMemoryChatRepository
+import com.lafamilia.app.data.InMemoryGroupRepository
+import com.lafamilia.app.domain.GroupEvent
+import com.lafamilia.app.domain.GroupEventType
+import com.lafamilia.app.domain.GroupInfo
+import com.lafamilia.app.domain.GroupMember
+import com.lafamilia.app.domain.Message
+import com.lafamilia.app.domain.MessageStatus
+import com.lafamilia.app.domain.User
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -121,5 +130,93 @@ class ChatAgentTest {
     fun writeToolsAreMarkedForConfirmation() {
         val needConfirm = ChatAgent.TOOLS.filter { it.needsConfirmation }.map { it.name }.toSet()
         assertEquals(setOf("send_message", "start_chat"), needConfirm)
+    }
+
+    // ---- group chats ---------------------------------------------------------------------
+
+    private fun groupWithMessages(): String = runBlocking {
+        val id = repo.createGroup("Family", listOf(User("u-mona", "Mona"), User("u-karim", "Karim")))
+        repo.addMessage(Message("g1", id, "u-mona", "", MessageStatus.SENT, 1, event = GroupEvent(GroupEventType.ADDED, "Abdo", "Karim")))
+        repo.addMessage(Message("g2", id, "u-mona", "Dinner at 8?", MessageStatus.SENT, 2, senderName = "Mona"))
+        repo.addMessage(Message("g3", id, "u-karim", "I'll bring dessert", MessageStatus.SENT, 3, senderName = "Karim"))
+        repo.addMessage(Message("g4", id, InMemoryChatRepository.ME, "Great", MessageStatus.SENT, 4))
+        id
+    }
+
+    private fun lockedGroup(id: String, iAmAdmin: Boolean) = InMemoryGroupRepository(
+        GroupInfo(
+            id, "Family", "", "u-mona", 0L,
+            listOf(GroupMember(InMemoryChatRepository.ME, "Abdo", iAmAdmin), GroupMember("u-mona", "Mona", true)),
+            onlyAdminsEdit = false, onlyAdminsSend = true
+        )
+    )
+
+    @Test
+    fun groupMessages_showWhoSaidWhat_andMarkNotices() = runBlocking {
+        val id = groupWithMessages()
+        val llm = ScriptedLlm(
+            listOf(LlmTurn.ToolCalls(listOf(ToolCall("read_messages", mapOf("conversation_id" to id)))), LlmTurn.Answer("ok"))
+        )
+        ChatAgent(repo, llm).ask("summarise")
+        assertEquals(
+            listOf("[group notice] Abdo added Karim", "Mona: Dinner at 8?", "Karim: I'll bring dessert", "me: Great"),
+            llm.toolResults.single().output.lines()
+        )
+    }
+
+    @Test
+    fun directChat_stillSaysThem() = runBlocking {
+        val llm = ScriptedLlm(
+            listOf(LlmTurn.ToolCalls(listOf(ToolCall("read_messages", mapOf("conversation_id" to "demo-dad")))), LlmTurn.Answer("ok"))
+        )
+        ChatAgent(repo, llm).ask("summarise")
+        assertEquals("them: Call me when you can", llm.toolResults.single().output)
+    }
+
+    @Test
+    fun conversationList_saysWhichChatsAreGroups() = runBlocking {
+        groupWithMessages()
+        val llm = ScriptedLlm(listOf(LlmTurn.ToolCalls(listOf(ToolCall("list_conversations", emptyMap()))), LlmTurn.Answer("ok")))
+        ChatAgent(repo, llm).ask("list")
+        val lines = llm.toolResults.single().output.lines()
+        assertTrue(lines.single { "Family" in it }.contains("| group |"))
+        assertTrue(lines.single { "id=demo-dad" in it }.contains("| direct |"))
+    }
+
+    @Test
+    fun lockedGroup_noDraftForMembers() = runBlocking {
+        val id = groupWithMessages()
+        val llm = ScriptedLlm(
+            listOf(
+                LlmTurn.ToolCalls(listOf(ToolCall("send_message", mapOf("conversation_id" to id, "text" to "hi")))),
+                LlmTurn.Answer("Only admins can write there.")
+            )
+        )
+        val result = ChatAgent(repo, llm, groups = lockedGroup(id, iAmAdmin = false)).ask("say hi")
+        assertNull(result.pending)
+        assertTrue(llm.toolResults.single().output.startsWith("Error: only admins"))
+    }
+
+    @Test
+    fun lockedGroup_adminsStillGetADraft() = runBlocking {
+        val id = groupWithMessages()
+        val llm = ScriptedLlm(
+            listOf(
+                LlmTurn.ToolCalls(listOf(ToolCall("send_message", mapOf("conversation_id" to id, "text" to "hi")))),
+                LlmTurn.Answer("Draft ready")
+            )
+        )
+        val result = ChatAgent(repo, llm, groups = lockedGroup(id, iAmAdmin = true)).ask("say hi")
+        assertTrue(result.pending is PendingAction.SendMessage)
+    }
+
+    @Test
+    fun groupLockedAfterTheDraft_confirmSendsNothing() = runBlocking {
+        val id = groupWithMessages()
+        val groups = lockedGroup(id, iAmAdmin = false)
+        val before = repo.observeMessages(id).first().size
+        ChatAgent(repo, ScriptedLlm(emptyList()), groups = groups).confirm(PendingAction.SendMessage(id, "Family", "hi"))
+        assertEquals(before, repo.observeMessages(id).first().size)
+        assertFalse(repo.observeMessages(id).first().any { it.body == "hi" })
     }
 }
