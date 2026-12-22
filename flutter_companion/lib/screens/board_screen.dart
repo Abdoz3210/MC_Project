@@ -25,6 +25,7 @@ class BoardScreen extends StatefulWidget {
 
 /// Public so the home screen can open "Add to board" when text is shared into the app.
 class BoardScreenState extends State<BoardScreen> {
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final Stream<List<BoardItem>> _items = widget.board.items(widget.userId);
   StreamSubscription<List<ConversationSummary>>? _chatSub;
   List<ConversationSummary> _chats = const [];
@@ -45,7 +46,7 @@ class BoardScreenState extends State<BoardScreen> {
   /// Opens the add sheet, optionally filled with shared text, and saves the result.
   Future<void> openAdd({String text = '', String? conversationId}) async {
     final t = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = _messenger.currentState ?? ScaffoldMessenger.of(context);
     if (_chats.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(t.needChat)));
       return;
@@ -65,38 +66,42 @@ class BoardScreenState extends State<BoardScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(t.board),
-          bottom: TabBar(
-            tabs: [
-              Tab(icon: const Icon(Icons.sticky_note_2_outlined), text: t.notes),
-              Tab(icon: const Icon(Icons.shopping_cart_outlined), text: t.shopping),
-              Tab(icon: const Icon(Icons.event_outlined), text: t.events),
-            ],
-          ),
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          icon: const Icon(Icons.add),
-          label: Text(t.addItem),
-          onPressed: openAdd,
-        ),
-        body: StreamBuilder<List<BoardItem>>(
-          stream: _items,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return Center(child: Text(t.boardLoadFailed));
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-            final all = snapshot.data!;
-            return TabBarView(
-              children: [
-                _notes(context, BoardRules.section(all, BoardKind.note)),
-                _shopping(context, BoardRules.section(all, BoardKind.shopping)),
-                _list(context, BoardRules.section(all, BoardKind.event), t.emptyEvents),
+    // Its own messenger, so a message shows inside this page and lifts the add button.
+    return ScaffoldMessenger(
+      key: _messenger,
+      child: DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(t.board),
+            bottom: TabBar(
+              tabs: [
+                Tab(icon: const Icon(Icons.sticky_note_2_outlined), text: t.notes),
+                Tab(icon: const Icon(Icons.shopping_cart_outlined), text: t.shopping),
+                Tab(icon: const Icon(Icons.event_outlined), text: t.events),
               ],
-            );
-          },
+            ),
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            icon: const Icon(Icons.add),
+            label: Text(t.addItem),
+            onPressed: openAdd,
+          ),
+          body: StreamBuilder<List<BoardItem>>(
+            stream: _items,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) return Center(child: Text(t.boardLoadFailed));
+              if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+              final all = snapshot.data!;
+              return TabBarView(
+                children: [
+                  _notes(context, BoardRules.section(all, BoardKind.note)),
+                  _shopping(context, BoardRules.section(all, BoardKind.shopping)),
+                  _list(context, BoardRules.section(all, BoardKind.event), t.emptyEvents),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
