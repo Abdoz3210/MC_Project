@@ -85,7 +85,7 @@ class InMemoryChatRepository(
     }
 
     override suspend fun editMessage(message: Message, newBody: String) {
-        replaceMessage(message.id) { it.copy(body = newBody) }
+        replaceMessage(message.id) { it.copy(body = newBody, editedAt = System.currentTimeMillis()) }
     }
 
     override suspend fun deleteMessage(message: Message) {

@@ -59,6 +59,7 @@ class MessageSender(
         /** Receipts written by the receiver's phone (issue #45). */
         const val DELIVERED_AT = "deliveredAt"
         const val READ_AT = "readAt"
+        const val EDITED_AT = "editedAt"
         private const val TIMEOUT_MS = 15_000L
     }
 }

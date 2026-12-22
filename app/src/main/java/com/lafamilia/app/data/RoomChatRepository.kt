@@ -185,11 +185,12 @@ class RoomChatRepository(
     }
 
     override suspend fun editMessage(message: Message, newBody: String) {
-        messageDao.setBody(message.id, newBody)
+        val editedAt = System.currentTimeMillis()
+        messageDao.setEdited(message.id, newBody, editedAt)
         // Best effort: Firestore applies it as soon as the phone is online.
         firestore.collection(MessageSender.CONVERSATIONS).document(message.conversationId)
             .collection(MessageSender.MESSAGES).document(message.id)
-            .update("body", newBody)
+            .update(mapOf("body" to newBody, MessageSender.EDITED_AT to editedAt))
     }
 
     override suspend fun deleteMessage(message: Message) {

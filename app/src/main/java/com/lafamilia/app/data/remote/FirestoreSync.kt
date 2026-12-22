@@ -190,7 +190,8 @@ class FirestoreSync(
                             senderId = sender,
                             body = document.getString("body").orEmpty(),
                             status = if (mine) statusOf(document).name else MessageStatus.SENT.name,
-                            createdAt = document.getLong("createdAt") ?: 0L
+                            createdAt = document.getLong("createdAt") ?: 0L,
+                            editedAt = document.getLong(MessageSender.EDITED_AT)
                         )
                     )
                     if (!mine) {
@@ -200,15 +201,24 @@ class FirestoreSync(
                 }
                 mine -> {
                     // Our own message: the receiver's receipts move it to DELIVERED / READ.
-                    if (change.type == DocumentChange.Type.MODIFIED) messages.setBody(existing.id, document.getString("body").orEmpty())
+                    if (change.type == DocumentChange.Type.MODIFIED) applyEdit(existing, document)
                     val next = MessageStatusRules.advance(parseStatus(existing.status), statusOf(document))
                     if (next.name != existing.status) messages.setStatus(existing.id, next.name)
                 }
                 change.type == DocumentChange.Type.MODIFIED -> {
                     // Their message was edited.
-                    messages.setBody(existing.id, document.getString("body").orEmpty())
+                    applyEdit(existing, document)
                 }
             }
+        }
+    }
+
+    /** Copies a changed text and its "edited" time; receipts alone change nothing here. */
+    private suspend fun applyEdit(existing: MessageEntity, document: DocumentSnapshot) {
+        val body = document.getString("body").orEmpty()
+        val editedAt = document.getLong(MessageSender.EDITED_AT)
+        if (body != existing.body || editedAt != existing.editedAt) {
+            database.messageDao().setEdited(existing.id, body, editedAt ?: existing.editedAt)
         }
     }
 

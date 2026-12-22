@@ -65,7 +65,7 @@ object AppGraph {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
             .build()
         messageSender = MessageSender(database, firestore)
         val sync = FirestoreSync(database, firestore, scope, syncStatus)

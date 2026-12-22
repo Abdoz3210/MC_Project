@@ -93,6 +93,10 @@ interface MessageDao {
     @Query("UPDATE messages SET body = :body WHERE id = :id")
     suspend fun setBody(id: String, body: String)
 
+    /** New text plus the time it was changed, so the bubble can say "edited". */
+    @Query("UPDATE messages SET body = :body, editedAt = :editedAt WHERE id = :id")
+    suspend fun setEdited(id: String, body: String, editedAt: Long?)
+
     @Query("DELETE FROM messages WHERE id = :id")
     suspend fun delete(id: String)
 

@@ -118,8 +118,10 @@ internal fun MessageBubble(
                 Text(text = message.body, style = MaterialTheme.typography.bodyLarge)
                 Row(
                     modifier = Modifier.align(Alignment.End),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (message.editedAt != null) EditedLabel(color = content)
                     Text(
                         text = TimeFormat.chatTime(message.createdAt),
                         style = MaterialTheme.typography.labelSmall
