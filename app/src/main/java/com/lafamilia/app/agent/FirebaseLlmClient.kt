@@ -46,7 +46,8 @@ class FirebaseLlmClient(private val modelName: String = "gemini-3.5-flash-lite")
         override suspend fun send(userText: String): LlmTurn = chat.sendMessage(userText).toTurn()
 
         override suspend fun sendToolResults(results: List<ToolResult>): LlmTurn {
-            val reply = content("function") {
+            // Tool results go back as a "user" turn; newer models reject the old "function" role.
+            val reply = content("user") {
                 results.forEach { part(FunctionResponsePart(it.name, JsonObject(mapOf("result" to JsonPrimitive(it.output))))) }
             }
             return chat.sendMessage(reply).toTurn()
