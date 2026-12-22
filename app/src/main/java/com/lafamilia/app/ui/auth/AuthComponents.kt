@@ -4,7 +4,7 @@ import com.lafamilia.app.ui.theme.NotePaper
 import android.app.Activity
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
+import com.lafamilia.app.ui.theme.SystemBarIcons
 import com.lafamilia.app.ui.common.BaytLogo
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.Dp
@@ -160,19 +160,14 @@ private fun LightStatusBarIcons() {
     if (view.isInEditMode) return
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window ?: return@DisposableEffect onDispose {}
-        val controller = WindowCompat.getInsetsController(window, view)
-        // Login and register both use this; moving between them overlaps, so count the screens showing it.
-        if (HeroBar.count++ == 0) HeroBar.before = controller.isAppearanceLightStatusBars
-        controller.isAppearanceLightStatusBars = false
+        // Login and register both use this; moving between them overlaps, so the screens showing it are counted.
+        SystemBarIcons.lightIconScreens++
+        SystemBarIcons.apply(window)
         onDispose {
-            if (--HeroBar.count == 0) controller.isAppearanceLightStatusBars = HeroBar.before
+            SystemBarIcons.lightIconScreens--
+            SystemBarIcons.apply(window)
         }
     }
-}
-
-private object HeroBar {
-    var count = 0
-    var before = false
 }
 
 /** A paper note pinned to the fridge, with a magnet: the small welcome on the login screen. */
