@@ -22,7 +22,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * in the APK. Enable it once in the Firebase console: Build → AI Logic → Get started →
  * Gemini Developer API (free tier).
  */
-class FirebaseLlmClient(private val modelName: String = "gemini-2.5-flash") : LlmClient {
+class FirebaseLlmClient(private val modelName: String = "gemini-3.5-flash-lite") : LlmClient {
 
     override fun newSession(systemPrompt: String, tools: List<AgentTool>): LlmSession {
         val declarations = tools.map { tool ->
