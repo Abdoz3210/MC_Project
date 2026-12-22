@@ -1,6 +1,7 @@
 package com.lafamilia.app.ui.chatlist
 
 import com.lafamilia.app.domain.Conversation
+import com.lafamilia.app.domain.FridgeNote
 import com.lafamilia.app.domain.User
 
 /** State of the "start a new chat" dialog. null in [ChatListUiState] means the dialog is closed. */
@@ -31,7 +32,9 @@ data class ChatListUiState(
     /** Reading the saved chats failed (issue #59): the list shows an error with Retry. */
     val loadFailed: Boolean = false,
     /** Firestore could not refresh the chats; the saved ones still show, with a Retry bar on top. */
-    val syncFailed: Boolean = false
+    val syncFailed: Boolean = false,
+    /** Family board items shown as notes "on the fridge" above the chats. */
+    val fridge: List<FridgeNote> = emptyList()
 ) {
     val visibleConversations: List<Conversation>
         get() = ConversationFilter.arrange(conversations, query, archived = showArchived)
@@ -39,3 +42,7 @@ data class ChatListUiState(
     val archivedCount: Int
         get() = conversations.count { it.isArchived }
 }
+
+/** The fridge shows on the main list only, not while searching or in Archived. */
+val ChatListUiState.showFridge: Boolean
+    get() = fridge.isNotEmpty() && !showArchived && query.isBlank() && !isLoading && !loadFailed

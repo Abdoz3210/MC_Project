@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fridge_title">على الثلاجة اليوم</string>
+    <string name="fridge_to_buy">للشراء</string>
+    <string name="fridge_today">اليوم</string>
+    <string name="fridge_note">ملاحظة</string>
+    <plurals name="fridge_more">
+        <item quantity="zero">+%d أخرى</item>
+        <item quantity="one">+%d آخر</item>
+        <item quantity="two">+%d آخران</item>
+        <item quantity="few">+%d أخرى</item>
+        <item quantity="many">+%d أخرى</item>
+        <item quantity="other">+%d أخرى</item>
+    </plurals>
+</resources>

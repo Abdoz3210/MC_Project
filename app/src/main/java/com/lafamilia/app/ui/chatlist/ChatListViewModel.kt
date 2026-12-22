@@ -7,6 +7,8 @@ import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.SyncStatus
 import com.lafamilia.app.domain.Conversation
 import com.lafamilia.app.domain.GroupRules
+import com.lafamilia.app.domain.BoardFeed
+import com.lafamilia.app.domain.FridgeNotes
 import com.lafamilia.app.domain.LiveStatus
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.domain.User
@@ -24,7 +26,9 @@ import kotlinx.coroutines.launch
 class ChatListViewModel(
     private val repository: ChatRepository = AppGraph.chatRepository,
     private val syncStatus: SyncStatus = AppGraph.syncStatus,
-    private val liveStatus: LiveStatus = AppGraph.liveStatus
+    private val liveStatus: LiveStatus = AppGraph.liveStatus,
+    private val board: BoardFeed = AppGraph.boardFeed,
+    private val clock: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatListUiState())
@@ -37,6 +41,11 @@ class ChatListViewModel(
         loadConversations()
         viewModelScope.launch {
             syncStatus.failed.collect { failed -> _uiState.update { it.copy(syncFailed = failed) } }
+        }
+        viewModelScope.launch {
+            board.observe()
+                .catch { emit(emptyList()) }
+                .collect { entries -> _uiState.update { it.copy(fridge = FridgeNotes.pick(entries, clock())) } }
         }
     }
 

@@ -112,6 +112,9 @@ fun ChatListScreen(
                 visible.isEmpty() && (state.showArchived || state.archivedCount == 0) ->
                     EmptyState(hasQuery = state.query.isNotBlank())
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    if (state.showFridge) {
+                        item(key = "fridge") { FridgeStrip(state.fridge) }
+                    }
                     if (!state.showArchived && state.archivedCount > 0) {
                         item(key = "archived-entry") {
                             ArchivedEntry(count = state.archivedCount, onClick = { viewModel.showArchived(true) })
@@ -135,7 +138,6 @@ fun ChatListScreen(
                                 onDismiss = viewModel::closeMenu
                             )
                         )
-                        HorizontalDivider()
                     }
                 }
             }

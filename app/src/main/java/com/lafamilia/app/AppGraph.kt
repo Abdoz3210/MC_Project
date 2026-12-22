@@ -10,12 +10,15 @@ import com.lafamilia.app.data.RoomChatRepository
 import com.lafamilia.app.data.RoomGroupRepository
 import com.lafamilia.app.data.auth.AuthRepository
 import com.lafamilia.app.data.local.AppDatabase
+import com.lafamilia.app.data.remote.FirestoreBoardFeed
 import com.lafamilia.app.data.remote.FirestoreLiveStatus
 import com.lafamilia.app.data.remote.FirestoreSync
 import com.lafamilia.app.data.remote.MessageSender
+import com.lafamilia.app.domain.BoardFeed
 import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.GroupRepository
 import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.NoBoard
 import com.lafamilia.app.domain.NoGroups
 import com.lafamilia.app.domain.NoLiveStatus
 import com.lafamilia.app.domain.SyncStatus
@@ -49,6 +52,10 @@ object AppGraph {
     var groupRepository: GroupRepository = NoGroups
         private set
 
+    /** Family board items for the notes on top of the chat list. Empty until init() sets the real one. */
+    var boardFeed: BoardFeed = NoBoard
+        private set
+
     /** The in-app assistant (Phase 2, agentic support). Uses the same repository as the screens. */
     val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient(), groups = groupRepository) }
 
@@ -64,6 +71,7 @@ object AppGraph {
         val sync = FirestoreSync(database, firestore, scope, syncStatus)
         syncStatus.onRetry { sync.restart() }
         liveStatus = FirestoreLiveStatus(firestore, { authRepository.userId }, scope)
+        boardFeed = FirestoreBoardFeed(firestore) { authRepository.userId }
         groupRepository = RoomGroupRepository(database, firestore, authRepository)
         chatRepository = RoomChatRepository(
             database = database,
