@@ -1,6 +1,11 @@
 package com.lafamilia.app.agent
 
 import com.lafamilia.app.domain.ChatRepository
+import com.lafamilia.app.domain.GroupEventCodec
+import com.lafamilia.app.domain.GroupPermissions
+import com.lafamilia.app.domain.GroupRepository
+import com.lafamilia.app.domain.Message
+import com.lafamilia.app.domain.NoGroups
 import kotlinx.coroutines.flow.first
 
 /** An action the agent wants to take that changes data. Nothing happens until [ChatAgent.confirm]. */
@@ -35,7 +40,9 @@ data class AgentResult(
 class ChatAgent(
     private val repository: ChatRepository,
     private val llm: LlmClient,
-    private val maxSteps: Int = 6
+    private val maxSteps: Int = 6,
+    /** Used to know who may write in a group ("only admins can send messages"). */
+    private val groups: GroupRepository = NoGroups
 ) {
 
     /** Runs one user request. [openConversationId] is the chat on screen, if any. */
@@ -67,7 +74,11 @@ class ChatAgent(
     /** Runs an action the user confirmed. */
     suspend fun confirm(action: PendingAction) {
         when (action) {
-            is PendingAction.SendMessage -> repository.sendMessage(action.conversationId, action.text)
+            is PendingAction.SendMessage -> {
+                // The group may have been locked while the draft was on screen.
+                if (!canSend(action.conversationId)) return
+                repository.sendMessage(action.conversationId, action.text)
+            }
             is PendingAction.StartChat -> {
                 val user = repository.searchUsers(action.userName).firstOrNull { it.id == action.userId } ?: return
                 repository.startDirectChat(user)
@@ -82,7 +93,10 @@ class ChatAgent(
             LIST_CONVERSATIONS -> {
                 val list = repository.observeConversations().first().filterNot { it.isArchived }
                 if (list.isEmpty()) "No conversations." to null
-                else list.joinToString("\n") { "id=${it.id} | ${it.title} | unread=${it.unreadCount} | last: ${it.lastMessageText}" } to null
+                else list.joinToString("\n") {
+                    val kind = if (it.isGroup) "group" else "direct"
+                    "id=${it.id} | ${it.title} | $kind | unread=${it.unreadCount} | last: ${it.lastMessageText}"
+                } to null
             }
 
             READ_MESSAGES -> {
@@ -91,7 +105,7 @@ class ChatAgent(
                 val me = repository.currentUserId
                 val messages = repository.observeMessages(id).first().takeLast(limit)
                 if (messages.isEmpty()) "No messages in conversation $id." to null
-                else messages.joinToString("\n") { (if (it.senderId == me) "me" else "them") + ": " + it.body } to null
+                else messages.joinToString("\n") { line(it, me) } to null
             }
 
             SEARCH_USERS -> {
@@ -104,6 +118,10 @@ class ChatAgent(
                 val id = args["conversation_id"].orEmpty()
                 val text = args["text"].orEmpty().trim()
                 if (id.isEmpty() || text.isEmpty()) return "Error: conversation_id and text are required." to null
+                if (!canSend(id)) {
+                    return "Error: only admins can send messages in this group and the user is not an admin. " +
+                        "Do not draft a message; tell the user." to null
+                }
                 val title = repository.observeConversationTitle(id).first().ifEmpty { id }
                 "Waiting for the user to confirm sending the message." to PendingAction.SendMessage(id, title, text)
             }
@@ -119,11 +137,29 @@ class ChatAgent(
         }
     }
 
+    /**
+     * One message as the model sees it. In a group the sender's name is used, so a summary can
+     * say who said what; notices ("Abdo added Mona") are marked so they are not read as chat.
+     */
+    private fun line(message: Message, me: String): String {
+        message.event?.let { return "[group notice] " + GroupEventCodec.englishText(it) }
+        val who = when {
+            message.senderId == me -> "me"
+            message.senderName.isNotBlank() -> message.senderName
+            else -> "them"
+        }
+        return "$who: ${message.body}"
+    }
+
+    private suspend fun canSend(conversationId: String): Boolean =
+        GroupPermissions.canSend(groups.observeGroup(conversationId).first(), repository.currentUserId)
+
     private fun systemPrompt(openConversationId: String?) = buildString {
         append("You are the assistant inside La Familia, a chat app. Help the user with their own chats. ")
         append("Use the tools to look things up; never invent conversations, people or messages. ")
         append("To summarise a chat, read its messages first. ")
         append("To draft a reply, read the chat, then call send_message with your draft: the user will see it and decide whether to send it. ")
+        append("In group chats each message shows the sender's name; lines marked [group notice] are changes to the group, not messages. ")
         append("Keep answers short. Reply in the language the user writes in (English or Arabic).")
         if (openConversationId != null) append(" The chat open on screen has conversation_id=$openConversationId.")
     }
