@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: a speech bubble with a small house roof, in one colour as Android needs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3L3,10.5V18a2,2 0,0 0,2 2h3v2.5l3.5,-2.5H19a2,2 0,0 0,2 -2v-7.5zM9,12h6v2H9z" />
+</vector>

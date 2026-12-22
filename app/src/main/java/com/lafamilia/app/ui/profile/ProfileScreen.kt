@@ -194,10 +194,7 @@ fun ProfileScreen(
             }
 
             OutlinedButton(
-                onClick = {
-                    viewModel.signOut()
-                    onSignedOut()
-                },
+                onClick = { viewModel.signOut(onSignedOut) },
                 shape = RoundedCornerShape(LocalStyle.current.corner),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth().height(52.dp)

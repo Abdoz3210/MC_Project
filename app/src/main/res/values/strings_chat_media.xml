@@ -23,4 +23,11 @@
     <string name="photo_remove">Remove photo</string>
     <string name="profile_photo_hint">Everyone in your chats sees this photo.</string>
     <string name="profile_photo_failed">The photo could not be used. Try another one.</string>
+    <string name="notify_channel">Messages</string>
+    <string name="notify_channel_hint">New messages from your family and friends</string>
+    <string name="notify_reply">Reply</string>
+    <string name="notify_reply_hint">Write a reply</string>
+    <string name="notify_mark_read">Mark as read</string>
+    <string name="notify_photo">Photo</string>
+    <string name="notify_voice">Voice message · %1$s</string>
 </resources>

@@ -1,6 +1,9 @@
 package com.lafamilia.app.ui.chat
 
 import com.lafamilia.app.domain.ActivityRules
+import com.lafamilia.app.push.Notifier
+import com.lafamilia.app.push.OpenChat
+import androidx.compose.ui.platform.LocalContext
 import com.lafamilia.app.ui.common.rememberChatPhoto
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -96,6 +99,13 @@ fun ChatScreen(
 
     // Leaving the chat clears our "typing..." on the other phone.
     DisposableEffect(viewModel) { onDispose { viewModel.onScreenClosed() } }
+    // While this chat is open its messages need no notification, and old ones can go.
+    val appContext = LocalContext.current.applicationContext
+    DisposableEffect(conversationId) {
+        OpenChat.visible = conversationId
+        Notifier.cancel(appContext, conversationId)
+        onDispose { if (OpenChat.visible == conversationId) OpenChat.visible = null }
+    }
 
     Scaffold(
         modifier = Modifier.imePadding(),

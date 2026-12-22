@@ -31,4 +31,11 @@
     <string name="photo_remove">إزالة الصورة</string>
     <string name="profile_photo_hint">يرى كل من في محادثاتك هذه الصورة.</string>
     <string name="profile_photo_failed">تعذّر استخدام الصورة. جرّب صورة أخرى.</string>
+    <string name="notify_channel">الرسائل</string>
+    <string name="notify_channel_hint">الرسائل الجديدة من عائلتك وأصدقائك</string>
+    <string name="notify_reply">رد</string>
+    <string name="notify_reply_hint">اكتب ردًا</string>
+    <string name="notify_mark_read">تعليم كمقروءة</string>
+    <string name="notify_photo">صورة</string>
+    <string name="notify_voice">رسالة صوتية · %1$s</string>
 </resources>

@@ -17,7 +17,8 @@ enum class SendResult { DONE, RETRY }
  */
 class MessageSender(
     private val database: AppDatabase,
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val notify: suspend (conversationId: String, messageId: String) -> Unit = { _, _ -> }
 ) {
 
     suspend fun send(messageId: String): SendResult {
@@ -42,6 +43,8 @@ class MessageSender(
             )
             withTimeout(TIMEOUT_MS) { batch.commit().await() }
             messageDao.markSentIfPending(messageId)
+            // Ask the server to push it to the others (group notices are not pushed).
+            if (message.event == null) notify(message.conversationId, message.id)
             SendResult.DONE
         } catch (e: Exception) {
             messageDao.setStatus(messageId, MessageStatus.QUEUED.name)

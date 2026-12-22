@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.lafamilia.app.AppGraph
 import com.lafamilia.app.data.auth.AuthRepository
 import com.lafamilia.app.domain.Avatars
+import com.lafamilia.app.push.PushTokens
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -83,5 +85,12 @@ class ProfileViewModel(
         }
     }
 
-    fun signOut() = authRepository.signOut()
+    /** Stops pushes to this phone for this account first (that needs the sign-in), then signs out. */
+    fun signOut(onDone: () -> Unit) {
+        viewModelScope.launch {
+            withTimeoutOrNull(3_000) { PushTokens.unregister(authRepository.userId) }
+            authRepository.signOut()
+            onDone()
+        }
+    }
 }

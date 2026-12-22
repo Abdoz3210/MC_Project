@@ -1,0 +1,6 @@
+{
+  "name": "lafamilia-notify",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "dependencies": { "firebase-admin": "^13.0.0" }
+}

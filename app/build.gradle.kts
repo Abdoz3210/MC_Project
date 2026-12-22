@@ -22,6 +22,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // The small server that sends push notifications (notify-server/, on Vercel).
+        // Set lafamilia.notifyUrl in gradle.properties; empty means "no push, only in-app".
+        val notifyUrl = (project.findProperty("lafamilia.notifyUrl") as String?).orEmpty()
+        buildConfigField("String", "NOTIFY_URL", "\"$notifyUrl\"")
     }
 
     buildTypes {
@@ -38,6 +43,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         // android.util.Log (and other framework calls) do nothing in JVM tests instead of throwing.
@@ -86,6 +92,7 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.ai)
+    implementation(libs.firebase.messaging)
     // App Check: Play Integrity in release; the debug provider only in debug builds (emulator).
     implementation(libs.firebase.appcheck.playintegrity)
     debugImplementation(libs.firebase.appcheck.debug)

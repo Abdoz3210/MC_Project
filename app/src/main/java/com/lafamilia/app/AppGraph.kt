@@ -28,6 +28,9 @@ import com.lafamilia.app.domain.SyncStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import com.lafamilia.app.push.NotifyClient
+import com.lafamilia.app.push.PushTokens
 
 /**
  * Builds and holds the shared objects. Screens ask it for a repository and never
@@ -74,12 +77,16 @@ object AppGraph {
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
             .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
             .build()
-        messageSender = MessageSender(database, firestore)
+        messageSender = MessageSender(database, firestore, NotifyClient::messageSent)
         val sync = FirestoreSync(database, firestore, scope, syncStatus)
         syncStatus.onRetry { sync.restart() }
         liveStatus = FirestoreLiveStatus(firestore, { authRepository.userId }, scope)
         boardFeed = FirestoreBoardFeed(firestore) { authRepository.userId }
         groupRepository = RoomGroupRepository(database, firestore, authRepository)
+        // This phone's push address follows whoever is signed in.
+        com.google.firebase.auth.FirebaseAuth.getInstance().addAuthStateListener { auth ->
+            auth.currentUser?.uid?.let { uid -> scope.launch { PushTokens.register(uid) } }
+        }
         avatars = FirestoreAvatars(firestore, database, java.io.File(app.filesDir, "avatars"), { authRepository.userId }, scope)
         chatRepository = RoomChatRepository(
             database = database,
