@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeSystem.
   ///
   /// In en, this message translates to:
-  /// **'Follow phone'**
+  /// **'Phone'**
   String get modeSystem;
 
   /// No description provided for @modeLight.

@@ -150,7 +150,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get styleInkLine => 'أبيض وأسود هادئ مع لون أخضر واحد';
 
   @override
-  String get modeSystem => 'حسب الهاتف';
+  String get modeSystem => 'الهاتف';
 
   @override
   String get modeLight => 'فاتح';

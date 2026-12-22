@@ -148,7 +148,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get styleInkLine => 'Quiet black and white with one green';
 
   @override
-  String get modeSystem => 'Follow phone';
+  String get modeSystem => 'Phone';
 
   @override
   String get modeLight => 'Light';
