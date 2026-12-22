@@ -1,6 +1,7 @@
 package com.lafamilia.app.ui.chat
 
 import com.lafamilia.app.ui.chatlist.Avatar
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -127,8 +128,8 @@ internal fun MessageBubble(
                         val read = message.status == MessageStatus.READ
                         Text(
                             text = statusTicks(message.status),
-                            // Body font for the ticks: in a monospaced label font (Ink) "✓" looks like "√".
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = MaterialTheme.typography.bodyMedium.fontFamily),
+                            // The phone's own font for the ticks: some style fonts (IBM Plex in Ink) draw "✓" like "√".
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default),
                             // "✓✓" would be read as "check mark check mark"; the status text says it in words.
                             modifier = Modifier.clearAndSetSemantics { },
                             color = when {
