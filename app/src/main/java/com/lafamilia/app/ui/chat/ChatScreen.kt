@@ -1,5 +1,12 @@
 package com.lafamilia.app.ui.chat
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.remember
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
@@ -104,7 +111,8 @@ fun ChatScreen(
                             title = state.title.ifBlank { stringResource(R.string.app_name) },
                             presence = state.otherPresence,
                             typing = state.otherTyping,
-                            members = if (state.isGroup) (state.memberNames + you).joinToString(", ") else null
+                            members = if (state.isGroup) (state.memberNames + you).joinToString(", ") else null,
+                            isGroup = state.isGroup
                         )
                     }
                 },
@@ -122,7 +130,9 @@ fun ChatScreen(
                     IconButton(onClick = { showAssistant = true }) {
                         Icon(Icons.Filled.Face, contentDescription = stringResource(R.string.assistant_open))
                     }
-                }
+                },
+                // Bayt: the header sits on the warm card colour, like the chat cards.
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             )
         },
         bottomBar = {
@@ -191,7 +201,7 @@ fun ChatScreen(
 /** Shown instead of the text field when only admins can write in this group. */
 @Composable
 private fun LockedComposer() {
-    Surface(tonalElevation = 3.dp) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Text(
             text = stringResource(R.string.group_locked_composer),
             style = MaterialTheme.typography.bodyMedium,
@@ -237,12 +247,30 @@ private fun Composer(
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(stringResource(R.string.chat_hint)) },
                     maxLines = 4,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default)
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = pillFieldColors()
                 )
-                IconButton(onClick = onSend, enabled = draft.isNotBlank()) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.chat_send))
-                }
+                Spacer(Modifier.width(8.dp))
+                SendButton(onClick = onSend, enabled = draft.isNotBlank(), label = stringResource(R.string.chat_send))
             }
         }
+    }
+}
+
+/** Bayt message field: a pill on the sand background, outlined only while typing. */
+@Composable
+internal fun pillFieldColors() = OutlinedTextFieldDefaults.colors(
+    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+    focusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    focusedBorderColor = MaterialTheme.colorScheme.primary
+)
+
+/** Round terracotta send button. Greyed out while there is nothing to send. */
+@Composable
+internal fun SendButton(onClick: () -> Unit, enabled: Boolean, label: String) {
+    FilledIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(52.dp)) {
+        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = label)
     }
 }

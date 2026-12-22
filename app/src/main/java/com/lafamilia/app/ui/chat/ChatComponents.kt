@@ -1,5 +1,8 @@
 package com.lafamilia.app.ui.chat
 
+import com.lafamilia.app.ui.chatlist.Avatar
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -220,9 +223,19 @@ private fun noticeText(event: GroupEvent): String {
  * In a group the second line lists the members instead.
  */
 @Composable
-internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, members: String? = null) {
+internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, members: String? = null, isGroup: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+    // Same avatar as in the chat list. The presence dot is shown next to the status text instead.
+    Avatar(title, Modifier.size(40.dp), isGroup = isGroup)
+    Spacer(Modifier.width(12.dp))
     Column {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         val subtitle = when {
             typing -> stringResource(R.string.presence_typing)
             presence != null -> stringResource(presenceLabel(presence))
@@ -245,5 +258,6 @@ internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, memb
                 )
             }
         }
+    }
     }
 }
