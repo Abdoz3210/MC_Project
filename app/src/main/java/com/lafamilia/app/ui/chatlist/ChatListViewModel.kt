@@ -10,6 +10,7 @@ import com.lafamilia.app.domain.GroupRules
 import com.lafamilia.app.domain.BoardFeed
 import com.lafamilia.app.domain.FridgeNotes
 import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.MemberActivity
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.domain.User
 import kotlinx.coroutines.CancellationException
@@ -70,6 +71,9 @@ class ChatListViewModel(
 
     /** The other member's presence dot for one row of the list (issue #60). */
     fun presenceOf(conversationId: String): Flow<Presence?> = liveStatus.observeOtherPresence(conversationId)
+
+    /** "Sara is typing…" in place of the last message, while it lasts. */
+    fun activityOf(conversationId: String): Flow<List<MemberActivity>> = liveStatus.observeActivity(conversationId)
 
     fun onQueryChange(value: String) {
         _uiState.update { it.copy(query = value) }

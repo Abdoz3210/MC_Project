@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.chat
 
+import com.lafamilia.app.domain.MemberActivity
 import com.lafamilia.app.domain.Message
 import com.lafamilia.app.domain.Presence
 
@@ -10,7 +11,8 @@ data class ChatUiState(
     val currentUserId: String = "",
     /** The other person's dot and "typing..." in the top bar (issue #60). */
     val otherPresence: Presence? = null,
-    val otherTyping: Boolean = false,
+    /** Who else is typing or recording right now; in a group it names them. */
+    val activity: List<MemberActivity> = emptyList(),
     /** Groups: the other members' names for the top bar, and whether you may write (admins-only mode). */
     val isGroup: Boolean = false,
     val memberNames: List<String> = emptyList(),

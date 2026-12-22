@@ -30,7 +30,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.lafamilia.app.domain.ActivitySummary
 import com.lafamilia.app.domain.Presence
+import com.lafamilia.app.ui.common.ActivityLine
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.ui.common.presenceLabel
 import com.lafamilia.app.R
@@ -234,7 +236,7 @@ private fun noticeText(event: GroupEvent): String {
  * In a group the second line lists the members instead.
  */
 @Composable
-internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, members: String? = null, isGroup: Boolean = false) {
+internal fun ChatTitle(title: String, presence: Presence?, activity: ActivitySummary?, members: String? = null, isGroup: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
     // Same avatar as in the chat list. The presence dot is shown next to the status text instead.
     Avatar(title, Modifier.size(40.dp), isGroup = isGroup)
@@ -247,22 +249,25 @@ internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, memb
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        if (activity != null) {
+            ActivityLine(activity, isGroup, MaterialTheme.typography.labelMedium)
+            return@Column
+        }
         val subtitle = when {
-            typing -> stringResource(R.string.presence_typing)
             presence != null -> stringResource(presenceLabel(presence))
             !members.isNullOrBlank() -> members
             else -> null
         }
         if (subtitle != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!typing && presence != null) {
+                if (presence != null) {
                     PresenceDot(presence)
                     Spacer(Modifier.width(6.dp))
                 }
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (typing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }

@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.chat
 
+import com.lafamilia.app.domain.ActivityRules
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
@@ -111,7 +112,7 @@ fun ChatScreen(
                         ChatTitle(
                             title = state.title.ifBlank { stringResource(R.string.app_name) },
                             presence = state.otherPresence,
-                            typing = state.otherTyping,
+                            activity = ActivityRules.summary(state.activity),
                             members = if (state.isGroup) (state.memberNames + you).joinToString(", ") else null,
                             isGroup = state.isGroup
                         )

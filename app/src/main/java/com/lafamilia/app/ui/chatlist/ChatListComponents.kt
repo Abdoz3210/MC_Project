@@ -66,7 +66,9 @@ import androidx.compose.ui.unit.dp
 import com.lafamilia.app.R
 import com.lafamilia.app.domain.Conversation
 import com.lafamilia.app.domain.User
+import com.lafamilia.app.domain.ActivitySummary
 import com.lafamilia.app.domain.Presence
+import com.lafamilia.app.ui.common.ActivityLine
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.util.TimeFormat
 import com.lafamilia.app.ui.theme.LocalStyle
@@ -163,7 +165,8 @@ internal fun ConversationRow(
     onLongClick: () -> Unit,
     menuOpen: Boolean = false,
     menu: ConversationMenuActions? = null,
-    presence: Presence? = null
+    presence: Presence? = null,
+    activity: ActivitySummary? = null
 ) {
     val placeholder = stringResource(R.string.chatlist_no_messages)
     val preview = conversation.lastMessageText.ifBlank { placeholder }
@@ -220,13 +223,17 @@ internal fun ConversationRow(
                         )
                     }
                 }
-                Text(
-                    text = preview,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (activity != null) {
+                    ActivityLine(activity, conversation.isGroup, MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text(
+                        text = preview,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {

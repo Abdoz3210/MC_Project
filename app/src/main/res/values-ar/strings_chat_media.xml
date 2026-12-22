@@ -2,4 +2,26 @@
 <resources>
     <string name="chat_edited">معدّلة</string>
     <string name="a11y_edited">تم تعديلها</string>
+    <string name="activity_typing">يكتب…</string>
+    <string name="activity_recording">يسجّل…</string>
+    <string name="activity_typing_one">%1$s يكتب…</string>
+    <string name="activity_typing_two">%1$s و%2$s يكتبان…</string>
+    <plurals name="activity_typing_many">
+        <item quantity="zero">%1$s يكتب…</item>
+        <item quantity="one">%1$s وشخص آخر يكتبون…</item>
+        <item quantity="two">%1$s وشخصان آخران يكتبون…</item>
+        <item quantity="few">%1$s و%2$d آخرين يكتبون…</item>
+        <item quantity="many">%1$s و%2$d آخرًا يكتبون…</item>
+        <item quantity="other">%1$s و%2$d آخر يكتبون…</item>
+    </plurals>
+    <string name="activity_recording_one">%1$s يسجّل…</string>
+    <string name="activity_recording_two">%1$s و%2$s يسجّلان…</string>
+    <plurals name="activity_recording_many">
+        <item quantity="zero">%1$s يسجّل…</item>
+        <item quantity="one">%1$s وشخص آخر يسجّلون…</item>
+        <item quantity="two">%1$s وشخصان آخران يسجّلون…</item>
+        <item quantity="few">%1$s و%2$d آخرين يسجّلون…</item>
+        <item quantity="many">%1$s و%2$d آخرًا يسجّلون…</item>
+        <item quantity="other">%1$s و%2$d آخر يسجّلون…</item>
+    </plurals>
 </resources>

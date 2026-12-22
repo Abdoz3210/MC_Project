@@ -1,7 +1,9 @@
 package com.lafamilia.app
 
 import com.lafamilia.app.data.InMemoryChatRepository
+import com.lafamilia.app.domain.ActivityKind
 import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.MemberActivity
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.chat.ChatViewModel
 import kotlinx.coroutines.Dispatchers
@@ -26,11 +28,12 @@ class ChatTypingTest {
     private class FakeLiveStatus : LiveStatus {
         val events = mutableListOf<String>()
         val presence = MutableStateFlow<Presence?>(null)
-        val typing = MutableStateFlow(false)
+        val activity = MutableStateFlow<List<MemberActivity>>(emptyList())
         override fun observeOtherPresence(conversationId: String): Flow<Presence?> = presence
-        override fun observeOtherTyping(conversationId: String): Flow<Boolean> = typing
+        override fun observeActivity(conversationId: String): Flow<List<MemberActivity>> = activity
         override fun onTyping(conversationId: String) { events += "typing $conversationId" }
         override fun stopTyping(conversationId: String) { events += "stop $conversationId" }
+        override fun setRecording(conversationId: String, recording: Boolean) { events += "recording=$recording $conversationId" }
         override fun setInForeground(foreground: Boolean) = Unit
     }
 
@@ -64,12 +67,12 @@ class ChatTypingTest {
     fun otherPersonsState_reachesTheScreen() {
         val viewModel = chat()
         live.presence.value = Presence.ONLINE
-        live.typing.value = true
+        live.activity.value = listOf(MemberActivity("mom", "Mom", ActivityKind.TYPING))
         assertEquals(Presence.ONLINE, viewModel.uiState.value.otherPresence)
-        assertTrue(viewModel.uiState.value.otherTyping)
+        assertTrue(viewModel.uiState.value.activity.isNotEmpty())
 
-        live.typing.value = false
-        assertFalse(viewModel.uiState.value.otherTyping)
+        live.activity.value = emptyList()
+        assertFalse(viewModel.uiState.value.activity.isNotEmpty())
     }
 
     @Test

@@ -2,4 +2,18 @@
 <resources>
     <string name="chat_edited">edited</string>
     <string name="a11y_edited">Edited</string>
+    <string name="activity_typing">typing…</string>
+    <string name="activity_recording">recording…</string>
+    <string name="activity_typing_one">%1$s is typing…</string>
+    <string name="activity_typing_two">%1$s and %2$s are typing…</string>
+    <plurals name="activity_typing_many">
+        <item quantity="one">%1$s and %2$d other are typing…</item>
+        <item quantity="other">%1$s and %2$d others are typing…</item>
+    </plurals>
+    <string name="activity_recording_one">%1$s is recording…</string>
+    <string name="activity_recording_two">%1$s and %2$s are recording…</string>
+    <plurals name="activity_recording_many">
+        <item quantity="one">%1$s and %2$d other are recording…</item>
+        <item quantity="other">%1$s and %2$d others are recording…</item>
+    </plurals>
 </resources>

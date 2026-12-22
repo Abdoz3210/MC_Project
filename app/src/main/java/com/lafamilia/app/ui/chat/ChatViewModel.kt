@@ -60,8 +60,8 @@ class ChatViewModel(
             }
         }
         viewModelScope.launch {
-            liveStatus.observeOtherTyping(conversationId).collect { typing ->
-                _uiState.update { it.copy(otherTyping = typing) }
+            liveStatus.observeActivity(conversationId).collect { activity ->
+                _uiState.update { it.copy(activity = activity) }
             }
         }
     }
@@ -73,6 +73,7 @@ class ChatViewModel(
 
     /** The chat screen closed: do not leave "typing..." behind for the other person. */
     fun onScreenClosed() {
+        liveStatus.setRecording(conversationId, false)
         liveStatus.stopTyping(conversationId)
     }
 
