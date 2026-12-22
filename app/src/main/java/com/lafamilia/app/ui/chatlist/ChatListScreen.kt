@@ -1,5 +1,9 @@
 package com.lafamilia.app.ui.chatlist
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.lafamilia.app.util.isOnlineFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
@@ -100,7 +104,15 @@ fun ChatListScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 placeholder = { Text(stringResource(R.string.chatlist_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.chatlist_search_hint)) },
-                singleLine = true
+                singleLine = true,
+                // Bayt: a soft rounded field like the chat cards, outlined only while typing.
+                shape = RoundedCornerShape(20.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary
+                )
             )
 
             val visible = state.visibleConversations
