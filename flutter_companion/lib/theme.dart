@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Bayt": a warm family kitchen. The same colours as the Android app
@@ -86,6 +87,15 @@ ThemeData _build(Brightness brightness) {
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
       surfaceTintColor: Colors.transparent,
+      // Clear system bars: the page colour shows behind the clock and the gesture bar.
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: brightness,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+        systemNavigationBarContrastEnforced: false,
+      ),
       titleTextStyle: heading(text.titleLarge)?.copyWith(fontSize: 26, color: scheme.onSurface),
     ),
     cardTheme: CardThemeData(
