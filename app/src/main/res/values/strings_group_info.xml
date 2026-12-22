@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_info_title">Group info</string>
+    <plurals name="group_members_count">
+        <item quantity="one">%d member</item>
+        <item quantity="other">%d members</item>
+    </plurals>
+    <string name="group_created_by">Created by %1$s, %2$s</string>
+    <string name="group_add_description">Add a group description</string>
+    <string name="group_edit_name">Edit group name</string>
+    <string name="group_edit_description">Edit description</string>
+    <string name="group_save">Save</string>
+    <string name="group_cancel">Cancel</string>
+    <string name="group_you">You</string>
+    <string name="group_admin">Admin</string>
+    <string name="group_add_members">Add members</string>
+    <string name="group_add">Add</string>
+    <string name="group_search_people">Search people</string>
+    <string name="group_make_admin">Make group admin</string>
+    <string name="group_dismiss_admin">Dismiss as admin</string>
+    <string name="group_remove_member">Remove from group</string>
+    <string name="group_remove_title">Remove %1$s?</string>
+    <string name="group_remove_body">They will stop getting new messages from this group.</string>
+    <string name="group_remove">Remove</string>
+    <string name="group_settings">Group settings</string>
+    <string name="group_only_admins_edit">Only admins can edit group info</string>
+    <string name="group_only_admins_send">Only admins can send messages</string>
+    <string name="group_mute">Mute notifications</string>
+    <string name="group_leave">Leave group</string>
+    <string name="group_leave_title">Leave %1$s?</string>
+    <string name="group_leave_body">You will stop getting messages from this group.</string>
+    <string name="group_leave_next_admin">You are the last admin, so %1$s will become admin.</string>
+    <string name="group_leave_confirm">Leave</string>
+    <string name="group_locked_composer">Only admins can send messages</string>
+    <string name="group_open_info">Group info</string>
+    <string name="group_member_options">Member options</string>
+    <string name="group_action_failed">That did not work. Check your connection and try again.</string>
+
+    <!-- Notice lines in a group chat -->
+    <string name="event_created">%1$s created the group \"%2$s\"</string>
+    <string name="event_added">%1$s added %2$s</string>
+    <string name="event_removed">%1$s removed %2$s</string>
+    <string name="event_left">%1$s left</string>
+    <string name="event_renamed">%1$s changed the group name to \"%2$s\"</string>
+    <string name="event_described">%1$s changed the group description</string>
+    <string name="event_made_admin">%1$s made %2$s an admin</string>
+    <string name="event_dismissed_admin">%1$s removed %2$s as admin</string>
+    <string name="event_lock_edit_on">%1$s allowed only admins to edit group info</string>
+    <string name="event_lock_edit_off">%1$s allowed all members to edit group info</string>
+    <string name="event_lock_send_on">%1$s allowed only admins to send messages</string>
+    <string name="event_lock_send_off">%1$s allowed all members to send messages</string>
+</resources>

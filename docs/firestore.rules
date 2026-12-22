@@ -14,17 +14,46 @@ service cloud.firestore {
     match /conversations/{conversationId} {
       allow read: if request.auth != null && request.auth.uid in resource.data.members;
       allow create: if request.auth != null && request.auth.uid in request.resource.data.members;
-      // Members may update (including leaving, which removes their own uid from the list).
-      allow update: if request.auth != null
-        && (request.auth.uid in resource.data.members || request.auth.uid in request.resource.data.members);
+      // Groups: the admins list (older groups have none, so the creator counts as admin).
+      function isGroup() { return resource.data.get('isGroup', false) == true; }
+      function isAdmin() {
+        return request.auth.uid in resource.data.get('admins', [resource.data.get('createdBy', '')]);
+      }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+      // Direct chats: members may update (including leaving, which removes their own uid).
+      // Groups: admins may change anything. Other members may chat, pin, mute and archive;
+      // edit the name and description unless only admins may; and remove only themselves.
+      allow update: if request.auth != null && (
+        (!isGroup()
+          && (request.auth.uid in resource.data.members || request.auth.uid in request.resource.data.members))
+        || (isGroup() && request.auth.uid in resource.data.members && (
+          isAdmin()
+          || (
+            !changed().hasAny(['admins', 'onlyAdminsEdit', 'onlyAdminsSend', 'createdBy', 'createdAt', 'isGroup', 'memberNames'])
+            && (!changed().hasAny(['name', 'description']) || !resource.data.get('onlyAdminsEdit', false))
+            && (!changed().hasAny(['members'])
+              || request.resource.data.members.toSet() == resource.data.members.toSet().difference([request.auth.uid].toSet()))
+          )
+        ))
+      );
 
       match /messages/{messageId} {
         function isMember() {
           return request.auth != null
             && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.members;
         }
+        function conversation() {
+          return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+        }
+        // "Only admins can send messages": others may still post notices such as "left".
+        function maySend() {
+          return !conversation().get('onlyAdminsSend', false)
+            || request.auth.uid in conversation().get('admins', [conversation().get('createdBy', '')])
+            || 'event' in request.resource.data;
+        }
         allow read: if isMember();
-        allow create: if isMember() && request.resource.data.senderId == request.auth.uid;
+        allow create: if isMember() && request.resource.data.senderId == request.auth.uid && maySend();
         // The sender may edit their message. The other member may only add the
         // delivered / read receipts (issue #45), nothing else. In a group each member
         // adds only their own entry to deliveredTo / readBy.

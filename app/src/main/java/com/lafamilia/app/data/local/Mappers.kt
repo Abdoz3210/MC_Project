@@ -1,6 +1,7 @@
 package com.lafamilia.app.data.local
 
 import com.lafamilia.app.domain.Conversation
+import com.lafamilia.app.domain.GroupEventCodec
 import com.lafamilia.app.domain.Message
 import com.lafamilia.app.domain.MessageStatus
 
@@ -24,7 +25,8 @@ fun MessageEntity.toDomain() = Message(
     senderId = senderId,
     body = body,
     status = parseStatus(status),
-    createdAt = createdAt
+    createdAt = createdAt,
+    event = GroupEventCodec.decode(event)
 )
 
 fun Message.toEntity() = MessageEntity(
@@ -33,7 +35,8 @@ fun Message.toEntity() = MessageEntity(
     senderId = senderId,
     body = body,
     status = status.name,
-    createdAt = createdAt
+    createdAt = createdAt,
+    event = event?.let(GroupEventCodec::encode)
 )
 
 /** Unknown text (for example from a future app version) falls back to SENT instead of crashing. */

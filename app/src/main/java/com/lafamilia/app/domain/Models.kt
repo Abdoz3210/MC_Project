@@ -32,5 +32,7 @@ data class Message(
     val status: MessageStatus,
     val createdAt: Long,
     /** Filled in group chats only, so each bubble can show who wrote it. */
-    val senderName: String = ""
+    val senderName: String = "",
+    /** Set for group notices ("Abdo added Karim"); null for a normal message. */
+    val event: GroupEvent? = null
 )

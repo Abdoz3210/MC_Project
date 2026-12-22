@@ -30,6 +30,9 @@ import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.ui.common.presenceLabel
 import com.lafamilia.app.R
+import com.lafamilia.app.domain.GroupEvent
+import com.lafamilia.app.domain.GroupEventCodec
+import com.lafamilia.app.domain.GroupEventType
 import com.lafamilia.app.domain.Message
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.util.TimeFormat
@@ -67,6 +70,10 @@ internal fun MessageBubble(
     onLongClick: () -> Unit,
     onRetry: () -> Unit
 ) {
+    message.event?.let { event ->
+        GroupNotice(event)
+        return
+    }
     val container = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
     val content = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     val failed = message.status == MessageStatus.FAILED
@@ -176,14 +183,50 @@ internal fun DeleteMessageDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
-/** Top bar title: the name, and under it "typing..." or the presence (issue #60). */
+/** A centered line such as "Abdo added Karim", in the reader's language. */
 @Composable
-internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean) {
+internal fun GroupNotice(event: GroupEvent) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.Center) {
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
+            Text(
+                text = noticeText(event),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun noticeText(event: GroupEvent): String {
+    val on = event.value == GroupEventCodec.ON
+    return when (event.type) {
+        GroupEventType.CREATED -> stringResource(R.string.event_created, event.actor, event.value)
+        GroupEventType.ADDED -> stringResource(R.string.event_added, event.actor, event.target)
+        GroupEventType.REMOVED -> stringResource(R.string.event_removed, event.actor, event.target)
+        GroupEventType.LEFT -> stringResource(R.string.event_left, event.actor)
+        GroupEventType.RENAMED -> stringResource(R.string.event_renamed, event.actor, event.value)
+        GroupEventType.DESCRIBED -> stringResource(R.string.event_described, event.actor)
+        GroupEventType.MADE_ADMIN -> stringResource(R.string.event_made_admin, event.actor, event.target)
+        GroupEventType.DISMISSED_ADMIN -> stringResource(R.string.event_dismissed_admin, event.actor, event.target)
+        GroupEventType.LOCKED_EDIT -> stringResource(if (on) R.string.event_lock_edit_on else R.string.event_lock_edit_off, event.actor)
+        GroupEventType.LOCKED_SEND -> stringResource(if (on) R.string.event_lock_send_on else R.string.event_lock_send_off, event.actor)
+    }
+}
+
+/**
+ * Top bar title: the name, and under it "typing..." or the presence (issue #60).
+ * In a group the second line lists the members instead.
+ */
+@Composable
+internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, members: String? = null) {
     Column {
         Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val subtitle = when {
             typing -> stringResource(R.string.presence_typing)
             presence != null -> stringResource(presenceLabel(presence))
+            !members.isNullOrBlank() -> members
             else -> null
         }
         if (subtitle != null) {
@@ -196,6 +239,8 @@ internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean) {
                     text = subtitle,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (typing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }

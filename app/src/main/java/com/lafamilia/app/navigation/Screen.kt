@@ -10,4 +10,8 @@ sealed class Screen(val route: String) {
     data object Chat : Screen("chat/{conversationId}") {
         fun createRoute(conversationId: String) = "chat/$conversationId"
     }
+
+    data object GroupInfo : Screen("group/{conversationId}") {
+        fun createRoute(conversationId: String) = "group/$conversationId"
+    }
 }

@@ -7,7 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ConversationEntity::class, MessageEntity::class, MemberEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -34,6 +34,20 @@ abstract class AppDatabase : RoomDatabase() {
                         "conversationId TEXT NOT NULL, userId TEXT NOT NULL, name TEXT NOT NULL, " +
                         "PRIMARY KEY(conversationId, userId))"
                 )
+            }
+        }
+
+        /** Version 4: group admins, description, settings and notice lines. Nothing is lost. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE conversations ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE conversations ADD COLUMN createdBy TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE conversations ADD COLUMN createdAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE conversations ADD COLUMN onlyAdminsEdit INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE conversations ADD COLUMN onlyAdminsSend INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE members ADD COLUMN isAdmin INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE members ADD COLUMN position INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE messages ADD COLUMN event TEXT")
             }
         }
     }

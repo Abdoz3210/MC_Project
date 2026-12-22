@@ -34,6 +34,21 @@ class MessagesScreen extends StatelessWidget {
             itemCount: messages.length,
             itemBuilder: (context, i) {
               final m = messages[i];
+              if (m.isNotice) {
+                return Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: colors.secondaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(m.body,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.onSecondaryContainer)),
+                  ),
+                );
+              }
               final mine = m.senderId == userId;
               final sender = conversation.isGroup && !mine ? conversation.memberNames[m.senderId] : null;
               return Align(

@@ -18,6 +18,7 @@ class FakeChatSource implements ChatSource {
 
   @override
   Stream<List<ChatMessage>> messages(String conversationId) => Stream.value(const [
+        ChatMessage(id: 'n1', senderId: 'me', body: 'Abdo added Mona', createdAt: 0, isNotice: true),
         ChatMessage(id: 'm1', senderId: 'other', body: 'Hi there', createdAt: 1),
       ]);
 }
@@ -95,6 +96,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mona'), findsOneWidget); // sender name above "Hi there"
     expect(find.text('Hi there'), findsWidgets);
+    // A notice is one centered line, with no sender name.
+    expect(find.text('Abdo added Mona'), findsOneWidget);
+    expect(find.ancestor(of: find.text('Abdo added Mona'), matching: find.byType(Center)), findsWidgets);
   });
 
   testWidgets('empty list shows a friendly message', (tester) async {

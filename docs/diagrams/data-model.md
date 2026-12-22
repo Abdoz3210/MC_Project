@@ -20,6 +20,10 @@ erDiagram
         string id PK
         boolean isGroup
         string title
+        string description
+        string createdBy
+        boolean onlyAdminsEdit
+        boolean onlyAdminsSend
         string lastMessageText
         long lastMessageAt
     }
@@ -27,6 +31,8 @@ erDiagram
         string conversationId PK, FK
         string userId PK, FK
         string name
+        boolean isAdmin
+        int position
     }
     MESSAGE {
         string id PK
@@ -35,13 +41,16 @@ erDiagram
         string body
         string status
         long createdAt
+        string event
     }
 ```
 
 ## Firestore structure
 - `users/{uid}`: public profile, plus `presence` ("online" / "away") and `lastSeen` (ms) for the presence dot
 - `conversations/{conversationId}`: direct chats use the sorted user IDs joined by `_`; groups use a random ID
-  and also store `isGroup: true`, `name` and `createdBy`.
+  and also store `isGroup: true`, `name`, `description`, `createdBy`, `createdAt`, `admins` (uid list)
+  and the settings `onlyAdminsEdit` / `onlyAdminsSend`. Groups made before admins existed have no
+  `admins` list; their creator counts as the admin.
   The map `typing` (uid -> ms of the last key press) drives "typing..."; an entry is removed when the message is sent
 - `conversations/{conversationId}/messages/{messageId}`: the ID is created on the phone (retry-safe).
   Direct chats use `deliveredAt` / `readAt`; groups use the maps `deliveredTo` and `readBy` (uid -> ms),
@@ -56,6 +65,12 @@ erDiagram
 - Groups: the members table (Room version 3) keeps who is in each chat and their names, so bubbles
   show the sender. A group message is Delivered when every other member has it and Read when every
   other member has read it. Groups have no presence dot; "typing..." shows when anyone else types.
+- Group administration (Room version 4): the creator is the first admin. Admins add and remove
+  members, make or dismiss admins, and turn on "only admins can edit group info" and "only admins
+  can send messages". If the last admin leaves, the member who joined first after them takes over.
+  Every change also writes a notice message with an `event` map (`type`, `actor`, `target`, `value`)
+  and an English `body`; La Familia shows it translated as a centered line, other apps show the body.
+  The Firestore rules check the same permissions on the server.
 - Presence and typing are never stored in Room: they only mean something while online.
   Online = "online" with a heartbeat in the last 2 minutes; away = up to 10 minutes; then offline.
   "typing..." lasts 5 seconds after the last key press (see `PresenceRules`).

@@ -37,7 +37,8 @@ fun isTwoPane(width: Dp): Boolean = width >= TWO_PANE_MIN_WIDTH
 fun AdaptiveChatList(
     onOpenChatFullScreen: (String) -> Unit,
     onOpenProfile: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenGroupInfo: (String) -> Unit = {}
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (!isTwoPane(maxWidth)) {
@@ -70,7 +71,7 @@ fun AdaptiveChatList(
                         modifier = Modifier.align(Alignment.Center).padding(24.dp)
                     )
                 } else {
-                    ChatScreen(conversationId = id, onBack = { openId = null })
+                    ChatScreen(conversationId = id, onBack = { openId = null }, onOpenGroupInfo = onOpenGroupInfo)
                 }
             }
         }

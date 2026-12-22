@@ -7,13 +7,16 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.lafamilia.app.agent.ChatAgent
 import com.lafamilia.app.agent.FirebaseLlmClient
 import com.lafamilia.app.data.RoomChatRepository
+import com.lafamilia.app.data.RoomGroupRepository
 import com.lafamilia.app.data.auth.AuthRepository
 import com.lafamilia.app.data.local.AppDatabase
 import com.lafamilia.app.data.remote.FirestoreLiveStatus
 import com.lafamilia.app.data.remote.FirestoreSync
 import com.lafamilia.app.data.remote.MessageSender
 import com.lafamilia.app.domain.ChatRepository
+import com.lafamilia.app.domain.GroupRepository
 import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.NoGroups
 import com.lafamilia.app.domain.NoLiveStatus
 import com.lafamilia.app.domain.SyncStatus
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +45,10 @@ object AppGraph {
     var liveStatus: LiveStatus = NoLiveStatus
         private set
 
+    /** Group admins, members and settings. Nothing to manage until init() sets the real one. */
+    var groupRepository: GroupRepository = NoGroups
+        private set
+
     /** The in-app assistant (Phase 2, agentic support). Uses the same repository as the screens. */
     val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient()) }
 
@@ -51,12 +58,13 @@ object AppGraph {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
             .build()
         messageSender = MessageSender(database, firestore)
         val sync = FirestoreSync(database, firestore, scope, syncStatus)
         syncStatus.onRetry { sync.restart() }
         liveStatus = FirestoreLiveStatus(firestore, { authRepository.userId }, scope)
+        groupRepository = RoomGroupRepository(database, firestore, authRepository)
         chatRepository = RoomChatRepository(
             database = database,
             firestore = firestore,

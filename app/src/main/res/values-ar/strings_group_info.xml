@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_info_title">معلومات المجموعة</string>
+    <plurals name="group_members_count">
+        <item quantity="zero">لا يوجد أعضاء</item>
+        <item quantity="one">عضو واحد</item>
+        <item quantity="two">عضوان</item>
+        <item quantity="few">%d أعضاء</item>
+        <item quantity="many">%d عضواً</item>
+        <item quantity="other">%d عضو</item>
+    </plurals>
+    <string name="group_created_by">أنشأها %1$s، %2$s</string>
+    <string name="group_add_description">أضف وصفاً للمجموعة</string>
+    <string name="group_edit_name">تعديل اسم المجموعة</string>
+    <string name="group_edit_description">تعديل الوصف</string>
+    <string name="group_save">حفظ</string>
+    <string name="group_cancel">إلغاء</string>
+    <string name="group_you">أنت</string>
+    <string name="group_admin">مشرف</string>
+    <string name="group_add_members">إضافة أعضاء</string>
+    <string name="group_add">إضافة</string>
+    <string name="group_search_people">ابحث عن أشخاص</string>
+    <string name="group_make_admin">تعيين كمشرف</string>
+    <string name="group_dismiss_admin">إلغاء الإشراف</string>
+    <string name="group_remove_member">إزالة من المجموعة</string>
+    <string name="group_remove_title">إزالة %1$s؟</string>
+    <string name="group_remove_body">لن تصله رسائل جديدة من هذه المجموعة.</string>
+    <string name="group_remove">إزالة</string>
+    <string name="group_settings">إعدادات المجموعة</string>
+    <string name="group_only_admins_edit">المشرفون فقط يعدّلون معلومات المجموعة</string>
+    <string name="group_only_admins_send">المشرفون فقط يرسلون الرسائل</string>
+    <string name="group_mute">كتم الإشعارات</string>
+    <string name="group_leave">مغادرة المجموعة</string>
+    <string name="group_leave_title">مغادرة %1$s؟</string>
+    <string name="group_leave_body">لن تصلك رسائل من هذه المجموعة بعد الآن.</string>
+    <string name="group_leave_next_admin">أنت آخر مشرف، لذلك سيصبح %1$s مشرفاً.</string>
+    <string name="group_leave_confirm">مغادرة</string>
+    <string name="group_locked_composer">المشرفون فقط يمكنهم إرسال الرسائل</string>
+    <string name="group_open_info">معلومات المجموعة</string>
+    <string name="group_member_options">خيارات العضو</string>
+    <string name="group_action_failed">لم ينجح ذلك. تحقق من الاتصال وحاول مرة أخرى.</string>
+
+    <string name="event_created">أنشأ %1$s المجموعة \"%2$s\"</string>
+    <string name="event_added">أضاف %1$s %2$s</string>
+    <string name="event_removed">أزال %1$s %2$s</string>
+    <string name="event_left">غادر %1$s</string>
+    <string name="event_renamed">غيّر %1$s اسم المجموعة إلى \"%2$s\"</string>
+    <string name="event_described">غيّر %1$s وصف المجموعة</string>
+    <string name="event_made_admin">عيّن %1$s %2$s مشرفاً</string>
+    <string name="event_dismissed_admin">ألغى %1$s إشراف %2$s</string>
+    <string name="event_lock_edit_on">سمح %1$s للمشرفين فقط بتعديل معلومات المجموعة</string>
+    <string name="event_lock_edit_off">سمح %1$s لكل الأعضاء بتعديل معلومات المجموعة</string>
+    <string name="event_lock_send_on">سمح %1$s للمشرفين فقط بإرسال الرسائل</string>
+    <string name="event_lock_send_off">سمح %1$s لكل الأعضاء بإرسال الرسائل</string>
+</resources>

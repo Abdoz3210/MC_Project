@@ -16,7 +16,13 @@ data class ConversationEntity(
     @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
     @ColumnInfo(defaultValue = "0") val muted: Boolean = false,
     @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
-    @ColumnInfo(defaultValue = "0") val isGroup: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isGroup: Boolean = false,
+    // Group details (database version 4).
+    @ColumnInfo(defaultValue = "") val description: String = "",
+    @ColumnInfo(defaultValue = "") val createdBy: String = "",
+    @ColumnInfo(defaultValue = "0") val createdAt: Long = 0L,
+    @ColumnInfo(defaultValue = "0") val onlyAdminsEdit: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val onlyAdminsSend: Boolean = false
 )
 
 /** One row per message. [status] stores a MessageStatus name, e.g. "QUEUED". */
@@ -27,7 +33,9 @@ data class MessageEntity(
     val senderId: String,
     val body: String,
     val status: String,
-    val createdAt: Long
+    val createdAt: Long,
+    /** A group notice, stored with GroupEventCodec; null for a normal message (version 4). */
+    val event: String? = null
 )
 
 /** Who is in a conversation, with the name shown on their messages in a group (database version 3). */
@@ -35,5 +43,8 @@ data class MessageEntity(
 data class MemberEntity(
     val conversationId: String,
     val userId: String,
-    val name: String
+    val name: String,
+    @ColumnInfo(defaultValue = "0") val isAdmin: Boolean = false,
+    /** Order in the server's member list, so "who joined first" is kept. */
+    @ColumnInfo(defaultValue = "0") val position: Int = 0
 )
