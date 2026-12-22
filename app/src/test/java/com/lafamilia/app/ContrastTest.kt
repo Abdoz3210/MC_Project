@@ -4,20 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.presenceColor
-import com.lafamilia.app.ui.theme.FamilyBackgroundDark
-import com.lafamilia.app.ui.theme.FamilyBackgroundLight
-import com.lafamilia.app.ui.theme.FamilyOnPrimaryContainerDark
-import com.lafamilia.app.ui.theme.FamilyOnPrimaryContainerLight
-import com.lafamilia.app.ui.theme.FamilyOnPrimaryDark
-import com.lafamilia.app.ui.theme.FamilyOnPrimaryLight
-import com.lafamilia.app.ui.theme.FamilyPrimaryContainerDark
-import com.lafamilia.app.ui.theme.FamilyPrimaryContainerLight
-import com.lafamilia.app.ui.theme.FamilyPrimaryDark
-import com.lafamilia.app.ui.theme.FamilyPrimaryLight
-import com.lafamilia.app.ui.theme.FamilySecondaryDark
-import com.lafamilia.app.ui.theme.FamilySecondaryLight
-import com.lafamilia.app.ui.theme.FamilyTertiaryDark
-import com.lafamilia.app.ui.theme.FamilyTertiaryLight
+import com.lafamilia.app.ui.theme.*
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,26 +28,39 @@ class ContrastTest {
 
     @Test
     fun lightTheme_textIsReadable() {
-        assertText("onPrimary on primary", FamilyOnPrimaryLight, FamilyPrimaryLight)
-        assertText("primary on background", FamilyPrimaryLight, FamilyBackgroundLight)
-        assertText("secondary on background", FamilySecondaryLight, FamilyBackgroundLight)
-        assertText("tertiary on background", FamilyTertiaryLight, FamilyBackgroundLight)
-        assertText("bubble text", FamilyOnPrimaryContainerLight, FamilyPrimaryContainerLight)
+        assertText("onPrimary on primary", Color.White, BaytTerracotta)
+        assertText("primary on background", BaytTerracotta, BaytSand)
+        assertText("secondary on background", BaytOlive, BaytSand)
+        assertText("tertiary on background", BaytSaffronText, BaytSand)
+        assertText("text on background", BaytCoffee, BaytSand)
+        assertText("muted text on card", BaytCoffeeMuted, BaytCard)
+        assertText("muted text on background", BaytCoffeeMuted, BaytSand)
+        assertText("bubble text", BaytOnTerracottaContainer, BaytTerracottaContainer)
+        assertText("text on saffron", BaytOnSaffron, BaytSaffron)
+        assertText("error on background", BaytError, BaytSand)
     }
 
     @Test
     fun darkTheme_textIsReadable() {
-        assertText("onPrimary on primary", FamilyOnPrimaryDark, FamilyPrimaryDark)
-        assertText("primary on background", FamilyPrimaryDark, FamilyBackgroundDark)
-        assertText("secondary on background", FamilySecondaryDark, FamilyBackgroundDark)
-        assertText("tertiary on background", FamilyTertiaryDark, FamilyBackgroundDark)
-        assertText("bubble text", FamilyOnPrimaryContainerDark, FamilyPrimaryContainerDark)
+        assertText("onPrimary on primary", BaytNight, BaytClay)
+        assertText("primary on background", BaytClay, BaytNight)
+        assertText("secondary on background", BaytSage, BaytNight)
+        assertText("tertiary on background", BaytSaffronNight, BaytNight)
+        assertText("text on card", BaytCream, BaytNightCard)
+        assertText("muted text on card", BaytCreamMuted, BaytNightCard)
+        assertText("bubble text", BaytOnClayContainer, BaytClayContainer)
+        assertText("error on background", BaytErrorNight, BaytNight)
+    }
+
+    @Test
+    fun fridgeNotes_areReadable() {
+        for (paper in NotePaper) assertText("note ink", NoteInk, paper)
     }
 
     @Test
     fun presenceDots_areVisibleInBothThemes() {
         for (presence in Presence.entries) {
-            for (background in listOf(FamilyBackgroundLight, FamilyBackgroundDark)) {
+            for (background in listOf(BaytSand, BaytNight)) {
                 val r = ratio(presenceColor(presence), background)
                 assertTrue("$presence dot: ${"%.2f".format(r)}:1 is below 3:1", r >= 3.0)
             }
