@@ -257,6 +257,8 @@ class _CircleBoardState extends State<CircleBoard> {
     ];
 
     return Column(
+      // The chips start at the edge like the cards (right side in Arabic).
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
