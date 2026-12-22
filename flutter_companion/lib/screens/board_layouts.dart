@@ -291,38 +291,42 @@ class _CircleBoardState extends State<CircleBoard> {
                     final half = (box.maxWidth - 16 * 2 - gap) / 2;
                     return SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
-                      child: Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          if (show(BoardKind.shopping) && shopping.isNotEmpty)
-                            SizedBox(width: box.maxWidth - 32, child: _shoppingCard(context, shopping)),
-                          if (show(BoardKind.event))
-                            for (final e in events)
-                              SizedBox(
-                                width: half,
-                                child: _card(
-                                  context,
-                                  e,
-                                  colors.secondaryContainer,
-                                  colors.onSecondaryContainer,
-                                  Icons.event_outlined,
-                                  title: _eventTitle(context, e),
+                      // Full width, so the cards start at the edge even when there is only one.
+                      child: SizedBox(
+                        width: box.maxWidth - 32,
+                        child: Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            if (show(BoardKind.shopping) && shopping.isNotEmpty)
+                              SizedBox(width: box.maxWidth - 32, child: _shoppingCard(context, shopping)),
+                            if (show(BoardKind.event))
+                              for (final e in events)
+                                SizedBox(
+                                  width: half,
+                                  child: _card(
+                                    context,
+                                    e,
+                                    colors.secondaryContainer,
+                                    colors.onSecondaryContainer,
+                                    Icons.event_outlined,
+                                    title: _eventTitle(context, e),
+                                  ),
                                 ),
-                              ),
-                          if (show(BoardKind.note))
-                            for (final n in notes)
-                              SizedBox(
-                                width: half,
-                                child: _card(
-                                  context,
-                                  n,
-                                  colors.primaryContainer,
-                                  colors.onPrimaryContainer,
-                                  Icons.sticky_note_2_outlined,
+                            if (show(BoardKind.note))
+                              for (final n in notes)
+                                SizedBox(
+                                  width: half,
+                                  child: _card(
+                                    context,
+                                    n,
+                                    colors.primaryContainer,
+                                    colors.onPrimaryContainer,
+                                    Icons.sticky_note_2_outlined,
+                                  ),
                                 ),
-                              ),
-                        ],
+                          ],
+                        ),
                       ),
                     );
                   },
