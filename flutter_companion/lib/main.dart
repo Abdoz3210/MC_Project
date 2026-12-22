@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/board_source.dart';
@@ -13,6 +14,14 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Draw behind the system bars so the bottom bar's colour reaches the edge of the screen.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
   // Same Firebase project as the Android app (firebase_options.dart comes from `flutterfire configure`).
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(LaFamiliaApp(shares: PlatformShareInbox()));

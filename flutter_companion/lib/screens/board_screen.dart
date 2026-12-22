@@ -104,7 +104,7 @@ class BoardScreenState extends State<BoardScreen> {
 
   Widget _shopping(BuildContext context, List<BoardItem> items) {
     final t = AppLocalizations.of(context)!;
-    if (items.isEmpty) return Center(child: Text(t.emptyShopping));
+    if (items.isEmpty) return _EmptyNote(icon: Icons.shopping_cart_outlined, text: t.emptyShopping);
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
       children: [
@@ -143,7 +143,7 @@ class BoardScreenState extends State<BoardScreen> {
     return ColoredBox(
       color: dark ? FamilyColors.corkDark : FamilyColors.corkLight,
       child: items.isEmpty
-          ? Center(child: Text(t.emptyNotes))
+          ? _EmptyNote(icon: Icons.sticky_note_2_outlined, text: t.emptyNotes)
           : LayoutBuilder(
               builder: (context, box) {
                 const gap = 14.0;
@@ -175,7 +175,7 @@ class BoardScreenState extends State<BoardScreen> {
   }
 
   Widget _list(BuildContext context, List<BoardItem> items, String empty) {
-    if (items.isEmpty) return Center(child: Text(empty));
+    if (items.isEmpty) return _EmptyNote(icon: Icons.event_outlined, text: empty);
     final dates = MaterialLocalizations.of(context);
     return ListView.builder(
       padding: const EdgeInsets.only(top: 8, bottom: 96),
@@ -319,6 +319,74 @@ class _FridgeNote extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// An empty tab: one blank paper note on the fridge saying there is nothing yet.
+class _EmptyNote extends StatelessWidget {
+  const _EmptyNote({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final magnet = Theme.of(context).colorScheme.primary;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 80),
+        child: Transform.rotate(
+          angle: -0.03,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 240,
+                padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
+                decoration: BoxDecoration(
+                  color: FamilyColors.notePapers.first,
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3))],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 36, color: FamilyColors.noteInk.withValues(alpha: 0.6)),
+                    const SizedBox(height: 10),
+                    Text(
+                      text,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: FamilyFonts.note,
+                        fontSize: 20,
+                        height: 1.35,
+                        color: FamilyColors.noteInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PositionedDirectional(
+                top: -6,
+                start: 0,
+                end: 0,
+                child: Center(
+                  child: Container(
+                    width: 16,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: magnet,
+                      shape: BoxShape.circle,
+                      boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 2, offset: Offset(0, 1))],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
