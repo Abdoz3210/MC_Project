@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ink: a pen-stroke "Lf" with one green dot. Kept inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.05"
+        android:scaleY="1.05"
+        android:translateX="3.6"
+        android:translateY="-0.6">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="7"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M30,70 V26 M30,70 h8 M50,70 V36 a8,8 0 0,1 8,-8 h6 M44,46 h18" />
+        <path
+            android:fillColor="#3FA77B"
+            android:pathData="M63,66 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z" />
+    </group>
+</vector>

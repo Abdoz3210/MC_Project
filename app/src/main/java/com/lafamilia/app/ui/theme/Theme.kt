@@ -1,5 +1,8 @@
 package com.lafamilia.app.ui.theme
 
+import androidx.annotation.DrawableRes
+import com.lafamilia.app.R
+
 import android.app.Activity
 import android.os.Build
 import android.view.Window
@@ -93,29 +96,31 @@ data class StyleExtras(
     val noteFont: FontFamily,
     /** Corner of cards, list rows and buttons. */
     val corner: Dp,
-    /** Badge colour behind the logo. */
+    /** Badge colour behind the logo (the launcher icon's background). */
     val logo: Color,
+    /** The logo drawing: the same one as this style's launcher icon. */
+    @DrawableRes val logoArt: Int,
     /** Which style is on: some screens are laid out differently per style. */
     val style: AppStyle = AppStyle.BAYT
 )
 
-val LocalStyle = staticCompositionLocalOf { StyleExtras(ArefRuqaa, 20.dp, BaytTerracotta) }
+val LocalStyle = staticCompositionLocalOf { StyleExtras(ArefRuqaa, 20.dp, BaytTerracotta, R.drawable.ic_launcher_foreground) }
 
 private class StyleSet(val light: ColorScheme, val dark: ColorScheme, val type: Typography, val extras: StyleExtras)
 
 private val styles = mapOf(
-    AppStyle.BAYT to StyleSet(LightColors, DarkColors, Typography, StyleExtras(ArefRuqaa, 20.dp, BaytTerracotta)),
+    AppStyle.BAYT to StyleSet(LightColors, DarkColors, Typography, StyleExtras(ArefRuqaa, 20.dp, BaytTerracotta, R.drawable.ic_launcher_foreground)),
     AppStyle.NILE to StyleSet(
         NileMorning, NileNight, styleTypography(Amiri, FontWeight.Bold, ReadexPro),
-        StyleExtras(Amiri, 16.dp, Color(0xFF1C7C72), AppStyle.NILE)
+        StyleExtras(Amiri, 16.dp, Color(0xFF0C1D2A), R.drawable.ic_launcher_nile_foreground, AppStyle.NILE)
     ),
     AppStyle.CIRCLE to StyleSet(
         CircleDay, CircleNight, styleTypography(Lemonada, FontWeight.SemiBold, BalooBhaijaan),
-        StyleExtras(BalooBhaijaan, 26.dp, Color(0xFFFF6B57), AppStyle.CIRCLE)
+        StyleExtras(BalooBhaijaan, 26.dp, Color(0xFFFFEBDD), R.drawable.ic_launcher_circle_foreground, AppStyle.CIRCLE)
     ),
     AppStyle.INK to StyleSet(
         InkPaper, InkNight, styleTypography(ReemKufi, FontWeight.SemiBold, PlexArabic, small = PlexMono),
-        StyleExtras(PlexArabic, 10.dp, Color(0xFF1E6B4F), AppStyle.INK)
+        StyleExtras(PlexArabic, 10.dp, Color(0xFF121212), R.drawable.ic_launcher_ink_foreground, AppStyle.INK)
     )
 )
 
