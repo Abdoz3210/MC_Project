@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.auth
 
+import com.lafamilia.app.ui.common.BaytLogo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,8 +9,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -71,6 +70,7 @@ fun RegisterContent(
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            BaytLogo(size = 72.dp)
             Text(
                 text = stringResource(R.string.auth_register_title),
                 style = MaterialTheme.typography.headlineMedium,
@@ -118,17 +118,7 @@ fun RegisterContent(
 
             AuthErrorText(state.validationError, state.serverError)
 
-            Button(
-                onClick = onRegisterClick,
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.padding(2.dp))
-                } else {
-                    Text(stringResource(R.string.auth_register_button))
-                }
-            }
+            AuthButton(stringResource(R.string.auth_register_button), loading = state.isLoading, onClick = onRegisterClick)
 
             TextButton(onClick = onBack, enabled = !state.isLoading) {
                 Text(stringResource(R.string.auth_go_login))

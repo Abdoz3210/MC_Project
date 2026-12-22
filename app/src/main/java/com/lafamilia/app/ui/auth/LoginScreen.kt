@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.auth
 
+import com.lafamilia.app.ui.common.BaytLogo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,8 +9,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -69,11 +68,13 @@ fun LoginContent(
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            BaytLogo(size = 96.dp)
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.primary
             )
+            WelcomeNote(stringResource(R.string.auth_welcome_note), Modifier.padding(bottom = 8.dp))
             Text(
                 text = stringResource(R.string.auth_login_title),
                 style = MaterialTheme.typography.headlineSmall
@@ -103,17 +104,7 @@ fun LoginContent(
 
             AuthErrorText(state.validationError, state.serverError)
 
-            Button(
-                onClick = onLoginClick,
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.padding(2.dp))
-                } else {
-                    Text(stringResource(R.string.auth_login_button))
-                }
-            }
+            AuthButton(stringResource(R.string.auth_login_button), loading = state.isLoading, onClick = onLoginClick)
 
             TextButton(onClick = onGoToRegister, enabled = !state.isLoading) {
                 Text(stringResource(R.string.auth_go_register))
