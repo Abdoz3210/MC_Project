@@ -94,7 +94,9 @@ data class StyleExtras(
     /** Corner of cards, list rows and buttons. */
     val corner: Dp,
     /** Badge colour behind the logo. */
-    val logo: Color
+    val logo: Color,
+    /** Which style is on: some screens are laid out differently per style. */
+    val style: AppStyle = AppStyle.BAYT
 )
 
 val LocalStyle = staticCompositionLocalOf { StyleExtras(ArefRuqaa, 20.dp, BaytTerracotta) }
@@ -105,15 +107,15 @@ private val styles = mapOf(
     AppStyle.BAYT to StyleSet(LightColors, DarkColors, Typography, StyleExtras(ArefRuqaa, 20.dp, BaytTerracotta)),
     AppStyle.NILE to StyleSet(
         NileMorning, NileNight, styleTypography(Amiri, FontWeight.Bold, ReadexPro),
-        StyleExtras(Amiri, 16.dp, Color(0xFF1C7C72))
+        StyleExtras(Amiri, 16.dp, Color(0xFF1C7C72), AppStyle.NILE)
     ),
     AppStyle.CIRCLE to StyleSet(
         CircleDay, CircleNight, styleTypography(Lemonada, FontWeight.SemiBold, BalooBhaijaan),
-        StyleExtras(BalooBhaijaan, 26.dp, Color(0xFFFF6B57))
+        StyleExtras(BalooBhaijaan, 26.dp, Color(0xFFFF6B57), AppStyle.CIRCLE)
     ),
     AppStyle.INK to StyleSet(
         InkPaper, InkNight, styleTypography(ReemKufi, FontWeight.SemiBold, PlexArabic, small = PlexMono),
-        StyleExtras(PlexArabic, 10.dp, Color(0xFF1E6B4F))
+        StyleExtras(PlexArabic, 10.dp, Color(0xFF1E6B4F), AppStyle.INK)
     )
 )
 

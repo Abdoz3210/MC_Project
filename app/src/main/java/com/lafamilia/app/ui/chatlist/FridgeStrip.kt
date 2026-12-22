@@ -78,7 +78,7 @@ fun FridgeStrip(notes: List<FridgeNote>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun noteText(note: FridgeNote): Pair<String, String> = when (note) {
+internal fun noteText(note: FridgeNote): Pair<String, String> = when (note) {
     is FridgeNote.ToBuy -> {
         val list = note.items.joinToString("، ".takeIf { isArabic() } ?: ", ")
         val more = if (note.more > 0) " " + pluralStringResource(R.plurals.fridge_more, note.more, note.more) else ""

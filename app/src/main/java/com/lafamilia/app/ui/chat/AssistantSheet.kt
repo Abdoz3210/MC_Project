@@ -39,16 +39,18 @@ import com.lafamilia.app.agent.ChatAgent
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssistantSheet(
-    conversationId: String,
+    /** The chat on screen, or null when it is opened from the chat list (it then works across all chats). */
+    conversationId: String?,
     onDismiss: () -> Unit,
     viewModel: AssistantViewModel = viewModel(
-        key = "assistant-$conversationId",
+        key = "assistant-${conversationId ?: "all"}",
         factory = AssistantViewModel.factory(conversationId)
     )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val summarise = stringResource(R.string.assistant_prompt_summarise)
     val draftReply = stringResource(R.string.assistant_prompt_reply)
+    val missed = stringResource(R.string.assistant_prompt_missed)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -62,7 +64,11 @@ fun AssistantSheet(
             Text(stringResource(R.string.assistant_title), style = MaterialTheme.typography.titleLarge)
 
             // Quick actions
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (conversationId == null) {
+                BaytOutlinedButton(onClick = { viewModel.ask(missed) }, enabled = !state.isLoading, fullWidth = false) {
+                    Text(stringResource(R.string.assistant_missed))
+                }
+            } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BaytOutlinedButton(onClick = { viewModel.ask(summarise) }, enabled = !state.isLoading, fullWidth = false) {
                     Text(stringResource(R.string.assistant_summarise))
                 }

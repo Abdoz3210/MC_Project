@@ -42,6 +42,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
 import com.lafamilia.app.ui.theme.LocalStyle
+import com.lafamilia.app.data.settings.AppStyle
+import com.lafamilia.app.ui.chat.AssistantSheet
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +67,12 @@ fun ChatListScreen(
             viewModel.onChatOpened()
         }
     }
+
+    // Each style has its own top of the list: Bayt the fridge notes, Nile a digest card,
+    // Circle the family's faces, Ink nothing but the chats (and an "Ask" bar at the bottom).
+    val style = LocalStyle.current.style
+    val mainList = !state.showArchived && state.query.isBlank() && !state.isLoading && !state.loadFailed
+    var askOpen by rememberSaveable { mutableStateOf(false) }
 
     // In the Archived section, the system back button returns to the main list.
     BackHandler(enabled = state.showArchived) { viewModel.showArchived(false) }
@@ -88,6 +99,9 @@ fun ChatListScreen(
                     }
                 }
             )
+        },
+        bottomBar = {
+            if (style == AppStyle.INK && !state.showArchived) AskBar(onClick = { askOpen = true })
         },
         floatingActionButton = {
             FloatingActionButton(
@@ -129,8 +143,20 @@ fun ChatListScreen(
                 visible.isEmpty() && (state.showArchived || state.archivedCount == 0) ->
                     EmptyState(hasQuery = state.query.isNotBlank())
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    if (state.showFridge) {
-                        item(key = "fridge") { FridgeStrip(state.fridge) }
+                    when (style) {
+                        AppStyle.BAYT -> if (state.showFridge) {
+                            item(key = "fridge") { FridgeStrip(state.fridge) }
+                        }
+                        AppStyle.NILE -> if (mainList) {
+                            item(key = "digest") { DigestCard(state.fridge, state.conversations) }
+                        }
+                        AppStyle.CIRCLE -> {
+                            val people = state.conversations.filter { !it.isGroup && !it.isArchived }
+                            if (mainList && people.isNotEmpty()) {
+                                item(key = "family") { FamilyStrip(people, viewModel::presenceOf, onOpenChat) }
+                            }
+                        }
+                        AppStyle.INK -> Unit
                     }
                     if (!state.showArchived && state.archivedCount > 0) {
                         item(key = "archived-entry") {
@@ -174,6 +200,8 @@ fun ChatListScreen(
             canCreateGroup = viewModel.canCreateGroup(newChat)
         )
     }
+
+    if (askOpen) AssistantSheet(conversationId = null, onDismiss = { askOpen = false })
 
     state.pendingDelete?.let { conversation ->
         RemoveChatDialog(

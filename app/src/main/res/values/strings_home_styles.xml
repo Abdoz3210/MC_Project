@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nile: the digest card at the top of the chats. -->
+    <string name="digest_evening">Evening digest</string>
+    <string name="digest_day">Today at home</string>
+    <string name="digest_caught_up">You are all caught up.</string>
+    <plurals name="digest_unread">
+        <item quantity="one">%1$d unread message in %2$s</item>
+        <item quantity="other">%1$d unread messages in %2$s</item>
+    </plurals>
+    <plurals name="digest_chats">
+        <item quantity="one">%d chat</item>
+        <item quantity="other">%d chats</item>
+    </plurals>
+    <plurals name="digest_muted">
+        <item quantity="one">%d chat muted</item>
+        <item quantity="other">%d chats muted</item>
+    </plurals>
+
+    <!-- Circle: the family faces above the chats. -->
+    <string name="family_strip">Family</string>
+
+    <!-- Ink: the bar at the bottom that opens the assistant for all chats. -->
+    <string name="ask_bar">Ask La Familia…</string>
+    <string name="ask_bar_hint">Summaries, drafts, search</string>
+    <string name="assistant_missed">What did I miss?</string>
+    <string name="assistant_prompt_missed">Look at my chats with unread messages and tell me in a few lines what I missed.</string>
+</resources>
