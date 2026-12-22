@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/chat_models.dart';
 import '../l10n/app_localizations.dart';
 import '../data/chat_source.dart';
+import '../widgets/chat_avatar.dart';
 import 'messages_screen.dart';
 
 /// The user's conversations, live from Firestore (read-only).
@@ -45,9 +46,7 @@ class ConversationsScreen extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  leading: CircleAvatar(
-                    child: c.isGroup ? const Icon(Icons.group) : Text(c.title.isEmpty ? '?' : c.title[0].toUpperCase()),
-                  ),
+                  leading: ChatAvatar(title: c.title, isGroup: c.isGroup),
                   title: Text(c.title),
                   subtitle: Text(c.lastMessageText, maxLines: 1, overflow: TextOverflow.ellipsis),
                   onTap: () => Navigator.of(context).push(
