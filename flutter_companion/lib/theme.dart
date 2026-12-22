@@ -275,8 +275,16 @@ const styles = <AppStyle, StyleSpec>{
 
 /// The parts of a style that ThemeData has no slot for. Read with `StyleExtras.of(context)`.
 class StyleExtras extends ThemeExtension<StyleExtras> {
-  const StyleExtras({required this.noteFont, required this.headingFont, required this.corner, required this.cork});
+  const StyleExtras({
+    required this.noteFont,
+    required this.headingFont,
+    required this.corner,
+    required this.cork,
+    this.style = AppStyle.bayt,
+  });
 
+  /// Which style is on: each one lays out the board in its own way.
+  final AppStyle style;
   final String noteFont, headingFont;
   final double corner;
   final Color cork;
@@ -286,12 +294,14 @@ class StyleExtras extends ThemeExtension<StyleExtras> {
       const StyleExtras(noteFont: 'ArefRuqaa', headingFont: 'Lalezar', corner: 20, cork: Color(0xFFE9DCCB));
 
   @override
-  StyleExtras copyWith({String? noteFont, String? headingFont, double? corner, Color? cork}) => StyleExtras(
-    noteFont: noteFont ?? this.noteFont,
-    headingFont: headingFont ?? this.headingFont,
-    corner: corner ?? this.corner,
-    cork: cork ?? this.cork,
-  );
+  StyleExtras copyWith({String? noteFont, String? headingFont, double? corner, Color? cork, AppStyle? style}) =>
+      StyleExtras(
+        style: style ?? this.style,
+        noteFont: noteFont ?? this.noteFont,
+        headingFont: headingFont ?? this.headingFont,
+        corner: corner ?? this.corner,
+        cork: cork ?? this.cork,
+      );
 
   @override
   StyleExtras lerp(StyleExtras? other, double t) => t < 0.5 || other == null ? this : other;
@@ -338,7 +348,9 @@ ThemeData buildTheme(AppStyle style, Brightness brightness) {
   final r = BorderRadius.circular(spec.corner);
   return base.copyWith(
     scaffoldBackgroundColor: scheme.surface,
-    extensions: [StyleExtras(noteFont: spec.note, headingFont: spec.heading, corner: spec.corner, cork: p.cork)],
+    extensions: [
+      StyleExtras(style: style, noteFont: spec.note, headingFont: spec.heading, corner: spec.corner, cork: p.cork),
+    ],
     textTheme: t.copyWith(
       displayLarge: h(t.displayLarge),
       displayMedium: h(t.displayMedium),

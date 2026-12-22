@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/style_sheet.dart';
 import 'add_item_sheet.dart';
+import 'board_layouts.dart';
 
 /// The family board: notes, a shared shopping list and events, live for everyone in the chat.
 class BoardScreen extends StatefulWidget {
@@ -67,6 +68,14 @@ class BoardScreenState extends State<BoardScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    // Bayt keeps the three tabs and the cork board; the other styles lay the board out in their own way.
+    final style = StyleExtras.of(context).style;
+    final tabs = style == AppStyle.bayt;
+    final actions = BoardActions(
+      byLine: (item) => _byLine(context, item),
+      delete: (item, {color}) => _deleteButton(context, item, color: color),
+      setDone: (item, done) => widget.board.setDone(item.id, done),
+    );
     // Its own messenger, so a message shows inside this page and lifts the add button.
     return ScaffoldMessenger(
       key: _messenger,
@@ -83,13 +92,15 @@ class BoardScreenState extends State<BoardScreen> {
                   onPressed: () => showStyleSheet(context, settings),
                 ),
             ],
-            bottom: TabBar(
-              tabs: [
-                Tab(icon: const Icon(Icons.sticky_note_2_outlined), text: t.notes),
-                Tab(icon: const Icon(Icons.shopping_cart_outlined), text: t.shopping),
-                Tab(icon: const Icon(Icons.event_outlined), text: t.events),
-              ],
-            ),
+            bottom: !tabs
+                ? null
+                : TabBar(
+                    tabs: [
+                      Tab(icon: const Icon(Icons.sticky_note_2_outlined), text: t.notes),
+                      Tab(icon: const Icon(Icons.shopping_cart_outlined), text: t.shopping),
+                      Tab(icon: const Icon(Icons.event_outlined), text: t.events),
+                    ],
+                  ),
           ),
           floatingActionButton: FloatingActionButton.extended(
             icon: const Icon(Icons.add),
@@ -102,6 +113,16 @@ class BoardScreenState extends State<BoardScreen> {
               if (snapshot.hasError) return Center(child: Text(t.boardLoadFailed));
               if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
               final all = snapshot.data!;
+              switch (style) {
+                case AppStyle.nile:
+                  return NileBoard(all: all, actions: actions);
+                case AppStyle.circle:
+                  return CircleBoard(all: all, actions: actions);
+                case AppStyle.ink:
+                  return InkBoard(all: all, actions: actions, userId: widget.userId);
+                case AppStyle.bayt:
+                  break;
+              }
               return TabBarView(
                 children: [
                   _notes(context, BoardRules.section(all, BoardKind.note)),

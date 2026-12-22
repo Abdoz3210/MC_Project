@@ -44,5 +44,12 @@
   "styleInkLine": "أبيض وأسود هادئ مع لون أخضر واحد",
   "modeSystem": "الهاتف",
   "modeLight": "فاتح",
-  "modeDark": "داكن"
+  "modeDark": "داكن",
+  "filterAll": "الكل",
+  "today": "اليوم",
+  "tomorrow": "غداً",
+  "noDate": "بدون موعد",
+  "boughtOf": "تم شراء {done} من {total}",
+  "emptyBoard": "لا يوجد شيء على اللوحة بعد. أضف ملاحظة أو شيئاً للشراء أو موعداً.",
+  "you": "أنت"
 }

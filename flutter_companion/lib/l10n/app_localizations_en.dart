@@ -155,4 +155,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeDark => 'Dark';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get noDate => 'No date';
+
+  @override
+  String boughtOf(int done, int total) {
+    return '$done of $total bought';
+  }
+
+  @override
+  String get emptyBoard =>
+      'Nothing on the board yet. Add a note, something to buy or an event.';
+
+  @override
+  String get you => 'You';
 }

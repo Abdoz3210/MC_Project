@@ -157,4 +157,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeDark => 'داكن';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get tomorrow => 'غداً';
+
+  @override
+  String get noDate => 'بدون موعد';
+
+  @override
+  String boughtOf(int done, int total) {
+    return 'تم شراء $done من $total';
+  }
+
+  @override
+  String get emptyBoard =>
+      'لا يوجد شيء على اللوحة بعد. أضف ملاحظة أو شيئاً للشراء أو موعداً.';
+
+  @override
+  String get you => 'أنت';
 }
