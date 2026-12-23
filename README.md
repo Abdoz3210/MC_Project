@@ -196,14 +196,14 @@ and in again on one) and start a chat from the **+** button.
 
 ## Team
 
-| # | Member | Area of ownership |
-|---|---|---|
-| 1 | [Abdoz3210](https://github.com/Abdoz3210) | Authentication and profile, project foundation |
-| 2 | [abdohosnie](https://github.com/abdohosnie) | Conversation list and search |
-| 3 | [Alaa-AhmedY](https://github.com/Alaa-AhmedY) | Chat thread and message composer |
-| 4 | [MKamel87](https://github.com/MKamel87) | Room database and Firestore sync |
-| 5 | [rana337](https://github.com/rana337) | Settings, localization (EN / AR), theme |
-| 6 | [youssefemad-02](https://github.com/youssefemad-02) | Intent sharing, documentation, QA |
+| # | Member | Phase 1 | Phase 2 |
+|---|---|---|---|
+| 1 | [Abdoz3210](https://github.com/Abdoz3210) | Authentication and profile, project foundation | Agent core (assistant), error states with Retry, typing and presence, accessibility |
+| 2 | [youssefemad-02](https://github.com/youssefemad-02) | Conversation list and search | Offline banner, chat list UI test, Flutter companion app |
+| 3 | [abdohosnie](https://github.com/abdohosnie) | Chat thread and message composer | Assistant panel |
+| 4 | [MKamel87](https://github.com/MKamel87) | Room database and Firestore sync | Espresso Intents test, final QA |
+| 5 | [Alaa-AhmedY](https://github.com/Alaa-AhmedY) | Settings, localization (EN / AR), theme | Tablet two-pane layout, Flutter theme and Arabic |
+| 6 | [rana337](https://github.com/rana337) | Intent sharing, documentation, QA | Test libraries |
 
 ## Development workflow
 
