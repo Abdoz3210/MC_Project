@@ -409,6 +409,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You'**
   String get you;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @boardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Board'**
+  String get boardTitle;
+
+  /// No description provided for @boardTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, lists and plans for home'**
+  String get boardTagline;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @continueGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueGoogle;
+
+  /// No description provided for @continuePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with phone number'**
+  String get continuePhone;
+
+  /// No description provided for @newHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here?'**
+  String get newHere;
+
+  /// No description provided for @createAccountLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get createAccountLink;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hidePassword;
+
+  /// No description provided for @joinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the board'**
+  String get joinTitle;
+
+  /// No description provided for @joinSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One account for La Familia\nand the Family Board'**
+  String get joinSub;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters. We will email you a link to verify your address.'**
+  String get passwordRule;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get haveAccount;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a 6-digit code by SMS to check it is you.'**
+  String get phoneSubtitle;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumber;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @phoneHintNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your country, then type the number without the first 0.'**
+  String get phoneHintNumber;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get codeTitle;
+
+  /// No description provided for @sentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {number}'**
+  String sentTo(String number);
+
+  /// No description provided for @wrongNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong number?'**
+  String get wrongNumber;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {time}'**
+  String resendIn(String time);
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCode;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// No description provided for @codeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When the SMS arrives, the code is filled in for you.'**
+  String get codeHint;
+
+  /// No description provided for @lastStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One last step'**
+  String get lastStepTitle;
+
+  /// No description provided for @lastStepSub.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how your family will see you on the board.'**
+  String get lastStepSub;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo (optional)'**
+  String get addPhoto;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueButton;
+
+  /// No description provided for @signedInWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with {number}'**
+  String signedInWith(String number);
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @errName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write your name.'**
+  String get errName;
+
+  /// No description provided for @errBadEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get errBadEmail;
+
+  /// No description provided for @errWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The password needs at least 6 characters.'**
+  String get errWeakPassword;
+
+  /// No description provided for @errEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get errEmailInUse;
+
+  /// No description provided for @errGoogleNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is not set up for this app yet.'**
+  String get errGoogleNotSetUp;
+
+  /// No description provided for @errGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in did not work. Try again.'**
+  String get errGoogleFailed;
+
+  /// No description provided for @errInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the number: choose the country, then type it without the first 0.'**
+  String get errInvalidNumber;
+
+  /// No description provided for @errNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS sign-in is not available for this number yet. Use Google or email for now.'**
+  String get errNotAllowed;
+
+  /// No description provided for @errTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a little, then try again.'**
+  String get errTooMany;
+
+  /// No description provided for @errWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not right. Check the SMS and try again.'**
+  String get errWrongCode;
+
+  /// No description provided for @errCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Tap Resend code.'**
+  String get errCodeExpired;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check it and try again.'**
+  String get errNetwork;
+
+  /// No description provided for @errFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errFailed;
 }
 
 class _AppLocalizationsDelegate

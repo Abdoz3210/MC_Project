@@ -4,12 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/app_icon.dart';
+import 'data/auth_service.dart';
 import 'data/board_source.dart';
 import 'data/chat_source.dart';
 import 'data/share_inbox.dart';
 import 'data/style_settings.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
+import 'screens/finish_profile_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'theme.dart';
@@ -72,10 +74,12 @@ class LaFamiliaApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       // Signed in → board and chats, signed out → login. Same idea as the persistent session on Android.
       home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
+        // userChanges, not authStateChanges: it also fires when a new phone account gets its name.
+        stream: FirebaseAuth.instance.userChanges(),
         builder: (context, snapshot) {
           final user = snapshot.data;
           if (user == null) return const LoginScreen();
+          if (AuthService.needsName(user)) return const FinishProfileScreen();
           return HomeShell(
             userId: user.uid,
             chats: FirestoreChatSource(),
