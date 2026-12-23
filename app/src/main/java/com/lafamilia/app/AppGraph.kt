@@ -46,6 +46,9 @@ object AppGraph {
     lateinit var messageSender: MessageSender
         private set
     lateinit var chatRepository: ChatRepository
+
+    /** Work that must finish even after the screen that started it has closed. */
+    lateinit var appScope: kotlinx.coroutines.CoroutineScope
         private set
 
     /** Did the last Firestore sync work? The chat list shows an error with Retry when it did not. */
@@ -74,6 +77,7 @@ object AppGraph {
         val app = context.applicationContext
         val firestore = FirebaseFirestore.getInstance()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        appScope = scope
 
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
             .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)

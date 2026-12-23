@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_or">or</string>
+    <string name="auth_google">Continue with Google</string>
+    <string name="auth_phone">Continue with phone number</string>
+    <string name="auth_google_no_account">There is no Google account on this phone. Add one in Settings, then try again.</string>
+    <string name="auth_google_not_set_up">Google sign-in is not set up for this app yet.</string>
+    <string name="auth_google_failed">Google sign-in did not work. Please try again.</string>
+    <string name="auth_google_network">Could not reach the server. Check your internet and try again.</string>
+</resources>

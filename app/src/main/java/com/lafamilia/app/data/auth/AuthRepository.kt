@@ -1,6 +1,9 @@
 package com.lafamilia.app.data.auth
 
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -10,6 +13,9 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 
 data class ProfileData(val name: String, val email: String, val status: String)
+
+/** After Google or phone sign-in: whether the account is new, and the photo Google has for it. */
+data class SignInResult(val isNew: Boolean, val photoUrl: String?)
 
 /**
  * Everything about "who is the user": Firebase Authentication for the account,
@@ -29,6 +35,24 @@ class AuthRepository(
         auth.signInWithEmailAndPassword(email, password).await()
         Unit
     }.onSuccess { ensureProfileDocument() }
+
+    /** "Continue with Google": signs in, or creates the account the first time. */
+    suspend fun signInWithGoogle(idToken: String): Result<SignInResult> =
+        signInWith(GoogleAuthProvider.getCredential(idToken, null))
+
+    /** Phone number checked by SMS code (or by Android on its own). */
+    suspend fun signInWithPhone(credential: PhoneAuthCredential): Result<SignInResult> = signInWith(credential)
+
+    private suspend fun signInWith(credential: AuthCredential): Result<SignInResult> = runCatching {
+        val result = auth.signInWithCredential(credential).await()
+        SignInResult(
+            isNew = result.additionalUserInfo?.isNewUser == true,
+            photoUrl = result.user?.photoUrl?.toString()
+        )
+    }.onSuccess { if (displayName.isNotBlank()) ensureProfileDocument() }
+
+    /** A phone account has no name until the person gives one ("One last step"). */
+    val needsName: Boolean get() = auth.currentUser != null && displayName.isBlank()
 
     suspend fun register(name: String, email: String, password: String): Result<Unit> = runCatching {
         val result = auth.createUserWithEmailAndPassword(email, password).await()
@@ -53,7 +77,8 @@ class AuthRepository(
         }.getOrNull()
         return ProfileData(
             name = user?.displayName.orEmpty(),
-            email = user?.email.orEmpty(),
+            // Phone accounts have no email: show the number in its place.
+            email = user?.email?.takeIf { it.isNotBlank() } ?: user?.phoneNumber.orEmpty(),
             status = document?.getString("status") ?: DEFAULT_STATUS
         )
     }

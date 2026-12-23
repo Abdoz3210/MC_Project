@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_or">أو</string>
+    <string name="auth_google">المتابعة باستخدام Google</string>
+    <string name="auth_phone">المتابعة برقم الهاتف</string>
+    <string name="auth_google_no_account">لا يوجد حساب Google على هذا الهاتف. أضِف حسابًا من الإعدادات ثم حاوِل مرة أخرى.</string>
+    <string name="auth_google_not_set_up">تسجيل الدخول باستخدام Google غير مُعدّ لهذا التطبيق بعد.</string>
+    <string name="auth_google_failed">تعذّر تسجيل الدخول باستخدام Google. حاوِل مرة أخرى.</string>
+    <string name="auth_google_network">تعذّر الوصول إلى الخادم. تحقّق من اتصالك بالإنترنت وحاوِل مرة أخرى.</string>
+</resources>

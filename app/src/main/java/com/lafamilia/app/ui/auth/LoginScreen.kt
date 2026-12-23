@@ -32,6 +32,7 @@ import com.lafamilia.app.R
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
     onGoToRegister: () -> Unit,
+    onPhone: (() -> Unit)? = null,
     viewModel: LoginViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -45,7 +46,8 @@ fun LoginScreen(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onLoginClick = viewModel::login,
-        onGoToRegister = onGoToRegister
+        onGoToRegister = onGoToRegister,
+        extra = { OtherSignIn(onSignedIn = onLoginSuccess, onPhone = onPhone, enabled = !state.isLoading) }
     )
 }
 
@@ -56,7 +58,8 @@ fun LoginContent(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
-    onGoToRegister: () -> Unit
+    onGoToRegister: () -> Unit,
+    extra: @Composable () -> Unit = {}
 ) {
     Scaffold(contentWindowInsets = WindowInsets(0)) { padding ->
         Column(
@@ -103,6 +106,8 @@ fun LoginContent(
                 AuthErrorText(state.validationError, state.serverError)
 
                 AuthButton(stringResource(R.string.auth_login_button), loading = state.isLoading, onClick = onLoginClick)
+
+                extra()
 
                 TextButton(onClick = onGoToRegister, enabled = !state.isLoading) {
                     Text(stringResource(R.string.auth_go_register))
