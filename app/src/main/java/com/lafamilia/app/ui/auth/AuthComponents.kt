@@ -1,5 +1,28 @@
 package com.lafamilia.app.ui.auth
 
+import com.lafamilia.app.ui.theme.NotePaper
+import android.app.Activity
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import com.lafamilia.app.ui.theme.SystemBarIcons
+import com.lafamilia.app.ui.common.BaytLogo
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.unit.Dp
+import com.lafamilia.app.ui.theme.NoteInk
+import com.lafamilia.app.ui.theme.ArefRuqaa
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +74,15 @@ fun AuthTextField(
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         visualTransformation = if (hidden) PasswordVisualTransformation() else VisualTransformation.None,
+        // Bayt: soft rounded fields filled with the card colour, outlined only while typing.
+        shape = RoundedCornerShape(20.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            focusedBorderColor = MaterialTheme.colorScheme.primary
+        ),
         trailingIcon = if (isPassword) {
             {
                 TextButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -59,6 +91,107 @@ fun AuthTextField(
             }
         } else null
     )
+}
+
+/** The main button of the login and register screens: tall and rounded, with a spinner while waiting. */
+@Composable
+fun AuthButton(text: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !loading,
+        shape = RoundedCornerShape(20.dp),
+        modifier = modifier.fillMaxWidth().height(56.dp)
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                strokeWidth = 2.5.dp,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        } else {
+            Text(text, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+/**
+ * Top of the login and register screens: a terracotta block (like the front door) with the logo,
+ * a title and a short line. An optional welcome note hangs over its lower edge.
+ */
+@Composable
+fun AuthHero(title: String, subtitle: String, modifier: Modifier = Modifier, logoSize: Dp = 88.dp, note: String? = null) {
+    LightStatusBarIcons()
+    Box(modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = if (note != null) 26.dp else 0.dp)
+                .background(
+                    MaterialTheme.colorScheme.primary,
+                    RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp)
+                )
+                .statusBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = if (note != null) 48.dp else 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            BaytLogo(size = logoSize, ring = MaterialTheme.colorScheme.onPrimary)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+            )
+        }
+        if (note != null) {
+            WelcomeNote(note, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+/** White clock and icons in the status bar while the terracotta header sits behind it. */
+@Composable
+private fun LightStatusBarIcons() {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window ?: return@DisposableEffect onDispose {}
+        // Login and register both use this; moving between them overlaps, so the screens showing it are counted.
+        SystemBarIcons.lightIconScreens++
+        SystemBarIcons.apply(window)
+        onDispose {
+            SystemBarIcons.lightIconScreens--
+            SystemBarIcons.apply(window)
+        }
+    }
+}
+
+/** A paper note pinned to the fridge, with a magnet: the small welcome on the login screen. */
+@Composable
+fun WelcomeNote(text: String, modifier: Modifier = Modifier) {
+    Box(modifier.rotate(-2f)) {
+        Text(
+            text = text,
+            fontFamily = ArefRuqaa,
+            fontSize = 19.sp,
+            color = NoteInk,
+            modifier = Modifier
+                .shadow(3.dp, RoundedCornerShape(4.dp))
+                .background(NotePaper[0], RoundedCornerShape(4.dp))
+                .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 8.dp)
+        )
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-5).dp)
+                .size(12.dp)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
+        )
+    }
 }
 
 /** Maps a validation problem to its translated message. */

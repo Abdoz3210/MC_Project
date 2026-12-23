@@ -1,5 +1,8 @@
 package com.lafamilia.app.ui.chat
 
+import com.lafamilia.app.ui.chatlist.Avatar
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -74,8 +77,9 @@ internal fun MessageBubble(
         GroupNotice(event)
         return
     }
-    val container = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    val content = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    // Mine: soft terracotta. Theirs: the warm card colour, like the chat cards on the home screen.
+    val container = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val content = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     val failed = message.status == MessageStatus.FAILED
 
     Row(
@@ -85,7 +89,13 @@ internal fun MessageBubble(
         Surface(
             color = container,
             contentColor = content,
-            shape = RoundedCornerShape(16.dp),
+            // A small corner on the sender's side, like a speech bubble's tail (start/end, so Arabic mirrors).
+            shape = RoundedCornerShape(
+                topStart = 18.dp,
+                topEnd = 18.dp,
+                bottomStart = if (mine) 18.dp else 4.dp,
+                bottomEnd = if (mine) 4.dp else 18.dp
+            ),
             modifier = Modifier
                 .widthIn(max = 300.dp)
                 .combinedClickable(
@@ -220,9 +230,19 @@ private fun noticeText(event: GroupEvent): String {
  * In a group the second line lists the members instead.
  */
 @Composable
-internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, members: String? = null) {
+internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, members: String? = null, isGroup: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+    // Same avatar as in the chat list. The presence dot is shown next to the status text instead.
+    Avatar(title, Modifier.size(40.dp), isGroup = isGroup)
+    Spacer(Modifier.width(12.dp))
     Column {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         val subtitle = when {
             typing -> stringResource(R.string.presence_typing)
             presence != null -> stringResource(presenceLabel(presence))
@@ -245,5 +265,6 @@ internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, memb
                 )
             }
         }
+    }
     }
 }

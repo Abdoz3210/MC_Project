@@ -3,6 +3,11 @@ package com.lafamilia.app.ui.group
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +33,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -113,50 +117,61 @@ fun GroupInfoScreen(
         }
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item { Header(group, state, viewModel) }
-            item { HorizontalDivider() }
             item {
                 SectionTitle(pluralStringResource(R.plurals.group_members_count, group.members.size, group.members.size))
             }
-            if (state.isAdmin) {
-                item {
-                    ActionRow(
-                        text = stringResource(R.string.group_add_members),
-                        onClick = viewModel::openAddMembers,
-                        icon = { Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
-                    )
+            item {
+                CardSection {
+                    if (state.isAdmin) {
+                        ActionRow(
+                            text = stringResource(R.string.group_add_members),
+                            onClick = viewModel::openAddMembers,
+                            icon = {
+                                Box(
+                                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+                                }
+                            }
+                        )
+                    }
+                    state.members.forEach { member ->
+                        key(member.id) {
+                            MemberRow(
+                                member = member,
+                                isYou = member.id == state.currentUserId,
+                                canManage = state.isAdmin,
+                                menuOpen = state.memberMenu?.id == member.id,
+                                onClick = { viewModel.openMemberMenu(member) },
+                                onToggleAdmin = viewModel::toggleAdmin,
+                                onRemove = viewModel::askRemove,
+                                onDismissMenu = viewModel::closeMemberMenu
+                            )
+                        }
+                    }
                 }
             }
-            items(state.members, key = { it.id }) { member ->
-                MemberRow(
-                    member = member,
-                    isYou = member.id == state.currentUserId,
-                    canManage = state.isAdmin,
-                    menuOpen = state.memberMenu?.id == member.id,
-                    onClick = { viewModel.openMemberMenu(member) },
-                    onToggleAdmin = viewModel::toggleAdmin,
-                    onRemove = viewModel::askRemove,
-                    onDismissMenu = viewModel::closeMemberMenu
-                )
-            }
-            item { HorizontalDivider(Modifier.padding(top = 8.dp)) }
             if (state.isAdmin) {
                 item { SectionTitle(stringResource(R.string.group_settings)) }
                 item {
-                    SwitchRow(stringResource(R.string.group_only_admins_edit), group.onlyAdminsEdit, viewModel::setOnlyAdminsEdit)
+                    CardSection {
+                        SwitchRow(stringResource(R.string.group_only_admins_edit), group.onlyAdminsEdit, viewModel::setOnlyAdminsEdit)
+                        SwitchRow(stringResource(R.string.group_only_admins_send), group.onlyAdminsSend, viewModel::setOnlyAdminsSend)
+                    }
                 }
-                item {
-                    SwitchRow(stringResource(R.string.group_only_admins_send), group.onlyAdminsSend, viewModel::setOnlyAdminsSend)
-                }
-                item { HorizontalDivider(Modifier.padding(top = 8.dp)) }
             }
-            item { SwitchRow(stringResource(R.string.group_mute), group.muted, viewModel::setMuted) }
+            item { Spacer(Modifier.size(12.dp)) }
             item {
-                ActionRow(
-                    text = stringResource(R.string.group_leave),
-                    onClick = viewModel::askLeave,
-                    danger = true,
-                    icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
-                )
+                CardSection {
+                    SwitchRow(stringResource(R.string.group_mute), group.muted, viewModel::setMuted)
+                    ActionRow(
+                        text = stringResource(R.string.group_leave),
+                        onClick = viewModel::askLeave,
+                        danger = true,
+                        icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
+                    )
+                }
             }
             item { Spacer(Modifier.size(24.dp)) }
         }
@@ -211,13 +226,27 @@ private fun Header(group: GroupInfo, state: GroupInfoUiState, viewModel: GroupIn
     }
 }
 
+/** One rounded card on the sand background holding a group of rows, like the Settings screen. */
+@Composable
+private fun CardSection(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(vertical = 4.dp),
+        content = content
+    )
+}
+
 @Composable
 private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }
     )
 }
 

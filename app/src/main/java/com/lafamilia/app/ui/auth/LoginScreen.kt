@@ -1,6 +1,8 @@
 package com.lafamilia.app.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,8 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -58,65 +58,55 @@ fun LoginContent(
     onLoginClick: () -> Unit,
     onGoToRegister: () -> Unit
 ) {
-    Scaffold { padding ->
+    Scaffold(contentWindowInsets = WindowInsets(0)) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.primary
+            AuthHero(
+                title = stringResource(R.string.app_name),
+                subtitle = stringResource(R.string.auth_login_subtitle),
+                note = stringResource(R.string.auth_welcome_note)
             )
-            Text(
-                text = stringResource(R.string.auth_login_title),
-                style = MaterialTheme.typography.headlineSmall
-            )
-            Text(
-                text = stringResource(R.string.auth_login_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            AuthTextField(
-                value = state.email,
-                onValueChange = onEmailChange,
-                label = stringResource(R.string.auth_email),
-                keyboardType = KeyboardType.Email,
-                enabled = !state.isLoading
-            )
-            AuthTextField(
-                value = state.password,
-                onValueChange = onPasswordChange,
-                label = stringResource(R.string.auth_password),
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-                isPassword = true,
-                enabled = !state.isLoading
-            )
-
-            AuthErrorText(state.validationError, state.serverError)
-
-            Button(
-                onClick = onLoginClick,
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.padding(2.dp))
-                } else {
-                    Text(stringResource(R.string.auth_login_button))
-                }
-            }
+                Text(
+                    text = stringResource(R.string.auth_login_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                AuthTextField(
+                    value = state.email,
+                    onValueChange = onEmailChange,
+                    label = stringResource(R.string.auth_email),
+                    keyboardType = KeyboardType.Email,
+                    enabled = !state.isLoading
+                )
+                AuthTextField(
+                    value = state.password,
+                    onValueChange = onPasswordChange,
+                    label = stringResource(R.string.auth_password),
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                    isPassword = true,
+                    enabled = !state.isLoading
+                )
 
-            TextButton(onClick = onGoToRegister, enabled = !state.isLoading) {
-                Text(stringResource(R.string.auth_go_register))
+                AuthErrorText(state.validationError, state.serverError)
+
+                AuthButton(stringResource(R.string.auth_login_button), loading = state.isLoading, onClick = onLoginClick)
+
+                TextButton(onClick = onGoToRegister, enabled = !state.isLoading) {
+                    Text(stringResource(R.string.auth_go_register))
+                }
             }
         }
     }

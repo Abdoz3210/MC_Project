@@ -1,5 +1,9 @@
 package com.lafamilia.app.ui.settings
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import com.lafamilia.app.ui.common.BaytCard
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.heading
@@ -17,11 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import com.lafamilia.app.ui.common.BaytOutlinedButton
 import com.lafamilia.app.data.settings.AppLanguage
 import com.lafamilia.app.data.settings.ThemeMode
 import com.lafamilia.app.ui.board.FamilyBoardSection
@@ -76,55 +79,55 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SectionTitle(stringResource(R.string.settings_theme))
-            ThemeMode.entries.forEach { mode ->
-                OptionRow(
-                    label = stringResource(themeLabel(mode)),
-                    selected = settings.theme == mode,
-                    onSelect = { viewModel.setTheme(mode) }
-                )
+            BaytCard {
+                ThemeMode.entries.forEach { mode ->
+                    OptionRow(
+                        label = stringResource(themeLabel(mode)),
+                        selected = settings.theme == mode,
+                        onSelect = { viewModel.setTheme(mode) }
+                    )
+                }
             }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
             SectionTitle(stringResource(R.string.settings_language))
-            AppLanguage.entries.forEach { language ->
-                OptionRow(
-                    label = stringResource(languageLabel(language)),
-                    selected = settings.language == language,
-                    onSelect = { viewModel.setLanguage(language) }
-                )
+            BaytCard {
+                AppLanguage.entries.forEach { language ->
+                    OptionRow(
+                        label = stringResource(languageLabel(language)),
+                        selected = settings.language == language,
+                        onSelect = { viewModel.setLanguage(language) }
+                    )
+                }
             }
 
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-            // The whole row is the switch: a bigger target, and TalkBack reads label and state together.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(
-                        value = settings.notificationsEnabled,
-                        onValueChange = viewModel::setNotifications,
-                        role = Role.Switch
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(stringResource(R.string.settings_notifications), style = MaterialTheme.typography.bodyLarge)
-                Switch(checked = settings.notificationsEnabled, onCheckedChange = null)
+            Spacer(Modifier.height(8.dp))
+            BaytCard {
+                // The whole row is the switch: a bigger target, and TalkBack reads label and state together.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = settings.notificationsEnabled,
+                            onValueChange = viewModel::setNotifications,
+                            role = Role.Switch
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(stringResource(R.string.settings_notifications), style = MaterialTheme.typography.bodyLarge)
+                    Switch(checked = settings.notificationsEnabled, onCheckedChange = null)
+                }
             }
 
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Spacer(Modifier.height(8.dp))
+            BaytCard { FamilyBoardSection() }
 
-            FamilyBoardSection()
+            Spacer(Modifier.height(8.dp))
+            BaytCard { InviteSection() }
 
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-            InviteSection()
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-            OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(8.dp))
+            BaytOutlinedButton(onClick = { confirmReset = true }) {
                 Text(stringResource(R.string.settings_reset))
             }
         }
@@ -167,7 +170,7 @@ private fun SectionTitle(text: String) {
         text = text,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.semantics { heading() }
+        modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 2.dp).semantics { heading() }
     )
 }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fridge_title">On the fridge today</string>
+    <string name="fridge_to_buy">To buy</string>
+    <string name="fridge_today">Today</string>
+    <string name="fridge_note">Note</string>
+    <plurals name="fridge_more">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
+</resources>

@@ -1,6 +1,8 @@
 package com.lafamilia.app.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,8 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -60,78 +60,67 @@ fun RegisterContent(
     onRegisterClick: () -> Unit,
     onBack: () -> Unit
 ) {
-    Scaffold { padding ->
+    Scaffold(contentWindowInsets = WindowInsets(0)) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = stringResource(R.string.auth_register_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
+            AuthHero(
+                title = stringResource(R.string.auth_register_title),
+                subtitle = stringResource(R.string.auth_register_subtitle),
+                logoSize = 64.dp
             )
-            Text(
-                text = stringResource(R.string.auth_register_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            AuthTextField(
-                value = state.name,
-                onValueChange = onNameChange,
-                label = stringResource(R.string.auth_name),
-                enabled = !state.isLoading
-            )
-            AuthTextField(
-                value = state.email,
-                onValueChange = onEmailChange,
-                label = stringResource(R.string.auth_email),
-                keyboardType = KeyboardType.Email,
-                enabled = !state.isLoading
-            )
-            AuthTextField(
-                value = state.password,
-                onValueChange = onPasswordChange,
-                label = stringResource(R.string.auth_password),
-                keyboardType = KeyboardType.Password,
-                isPassword = true,
-                enabled = !state.isLoading
-            )
-            if (state.password.isNotEmpty()) {
-                PasswordStrengthBar(strength = state.strength)
-            }
-            AuthTextField(
-                value = state.confirmPassword,
-                onValueChange = onConfirmPasswordChange,
-                label = stringResource(R.string.auth_confirm_password),
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-                isPassword = true,
-                enabled = !state.isLoading
-            )
-
-            AuthErrorText(state.validationError, state.serverError)
-
-            Button(
-                onClick = onRegisterClick,
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.padding(2.dp))
-                } else {
-                    Text(stringResource(R.string.auth_register_button))
+                AuthTextField(
+                    value = state.name,
+                    onValueChange = onNameChange,
+                    label = stringResource(R.string.auth_name),
+                    enabled = !state.isLoading
+                )
+                AuthTextField(
+                    value = state.email,
+                    onValueChange = onEmailChange,
+                    label = stringResource(R.string.auth_email),
+                    keyboardType = KeyboardType.Email,
+                    enabled = !state.isLoading
+                )
+                AuthTextField(
+                    value = state.password,
+                    onValueChange = onPasswordChange,
+                    label = stringResource(R.string.auth_password),
+                    keyboardType = KeyboardType.Password,
+                    isPassword = true,
+                    enabled = !state.isLoading
+                )
+                if (state.password.isNotEmpty()) {
+                    PasswordStrengthBar(strength = state.strength)
                 }
-            }
+                AuthTextField(
+                    value = state.confirmPassword,
+                    onValueChange = onConfirmPasswordChange,
+                    label = stringResource(R.string.auth_confirm_password),
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                    isPassword = true,
+                    enabled = !state.isLoading
+                )
 
-            TextButton(onClick = onBack, enabled = !state.isLoading) {
-                Text(stringResource(R.string.auth_go_login))
+                AuthErrorText(state.validationError, state.serverError)
+
+                AuthButton(stringResource(R.string.auth_register_button), loading = state.isLoading, onClick = onRegisterClick)
+
+                TextButton(onClick = onBack, enabled = !state.isLoading) {
+                    Text(stringResource(R.string.auth_go_login))
+                }
             }
         }
     }

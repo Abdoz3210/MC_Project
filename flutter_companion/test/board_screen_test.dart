@@ -8,6 +8,7 @@ import 'package:la_familia_flutter/data/chat_source.dart';
 import 'package:la_familia_flutter/data/share_inbox.dart';
 import 'package:la_familia_flutter/l10n/app_localizations.dart';
 import 'package:la_familia_flutter/screens/home_shell.dart';
+import 'package:la_familia_flutter/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// In-memory board: no Firebase in tests. Every change is pushed to the screen.
@@ -85,7 +86,9 @@ BoardItem shop(String id, {bool done = false, String by = 'me'}) => BoardItem(
       done: done,
     );
 
+// The real app theme, so layout problems caused by it show up here too.
 Widget app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
+      theme: lightTheme,
       locale: locale,
       localizationsDelegates: [
         AppLocalizations.delegate,

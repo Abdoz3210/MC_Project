@@ -24,4 +24,5 @@
     <string name="auth_err_password_short">يجب أن تتكون كلمة المرور من 6 أحرف على الأقل</string>
     <string name="auth_err_mismatch">كلمتا المرور غير متطابقتين</string>
     <string name="auth_err_generic">حدث خطأ ما. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="auth_welcome_note">أهلاً بك في البيت</string>
 </resources>

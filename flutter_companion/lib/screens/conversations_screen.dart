@@ -3,16 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../data/chat_models.dart';
 import '../l10n/app_localizations.dart';
 import '../data/chat_source.dart';
+import '../widgets/chat_avatar.dart';
 import 'messages_screen.dart';
 
 /// The user's conversations, live from Firestore (read-only).
 class ConversationsScreen extends StatelessWidget {
-  const ConversationsScreen({
-    super.key,
-    required this.userId,
-    required this.source,
-    required this.onSignOut,
-  });
+  const ConversationsScreen({super.key, required this.userId, required this.source, required this.onSignOut});
 
   final String userId;
   final ChatSource source;
@@ -24,9 +20,7 @@ class ConversationsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(t.conversations),
-        actions: [
-          IconButton(icon: const Icon(Icons.logout), tooltip: t.signOut, onPressed: onSignOut),
-        ],
+        actions: [IconButton(icon: const Icon(Icons.logout), tooltip: t.signOut, onPressed: onSignOut)],
       ),
       // StreamBuilder rebuilds every time Firestore sends new data, like collecting a Flow on Android.
       body: StreamBuilder<List<ConversationSummary>>(
@@ -42,25 +36,22 @@ class ConversationsScreen extends StatelessWidget {
           if (conversations.isEmpty) {
             return Center(child: Text(t.noConversations));
           }
-          return ListView.separated(
+          // Rounded cards on the sand background, like the chat list in La Familia.
+          return ListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             itemCount: conversations.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, i) {
               final c = conversations[i];
-              return ListTile(
-                leading: CircleAvatar(
-                  child: c.isGroup
-                      ? const Icon(Icons.group)
-                      : Text(c.title.isEmpty ? '?' : c.title[0].toUpperCase()),
-                ),
-                title: Text(c.title),
-                subtitle: Text(c.lastMessageText, maxLines: 1, overflow: TextOverflow.ellipsis),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => MessagesScreen(
-                      conversation: c,
-                      userId: userId,
-                      source: source,
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  leading: ChatAvatar(title: c.title, isGroup: c.isGroup),
+                  title: Text(c.title),
+                  subtitle: Text(c.lastMessageText, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => MessagesScreen(conversation: c, userId: userId, source: source),
                     ),
                   ),
                 ),
