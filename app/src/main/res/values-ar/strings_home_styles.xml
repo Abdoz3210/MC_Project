@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="digest_evening">ملخص المساء</string>
+    <string name="digest_day">اليوم في البيت</string>
+    <string name="digest_caught_up">لا توجد رسائل جديدة.</string>
+    <plurals name="digest_unread">
+        <item quantity="zero">%1$d رسالة غير مقروءة في %2$s</item>
+        <item quantity="one">رسالة واحدة غير مقروءة في %2$s</item>
+        <item quantity="two">رسالتان غير مقروءتين في %2$s</item>
+        <item quantity="few">%1$d رسائل غير مقروءة في %2$s</item>
+        <item quantity="many">%1$d رسالة غير مقروءة في %2$s</item>
+        <item quantity="other">%1$d رسالة غير مقروءة في %2$s</item>
+    </plurals>
+    <plurals name="digest_chats">
+        <item quantity="zero">%d محادثة</item>
+        <item quantity="one">محادثة واحدة</item>
+        <item quantity="two">محادثتين</item>
+        <item quantity="few">%d محادثات</item>
+        <item quantity="many">%d محادثة</item>
+        <item quantity="other">%d محادثة</item>
+    </plurals>
+    <plurals name="digest_muted">
+        <item quantity="zero">%d محادثة صامتة</item>
+        <item quantity="one">محادثة واحدة صامتة</item>
+        <item quantity="two">محادثتان صامتتان</item>
+        <item quantity="few">%d محادثات صامتة</item>
+        <item quantity="many">%d محادثة صامتة</item>
+        <item quantity="other">%d محادثة صامتة</item>
+    </plurals>
+
+    <string name="family_strip">العائلة</string>
+
+    <string name="ask_bar">اسأل لا فاميليا…</string>
+    <string name="ask_bar_hint">ملخصات، ردود، بحث</string>
+    <string name="assistant_hint_all">اسأل عن محادثاتك</string>
+    <string name="assistant_missed">ماذا فاتني؟</string>
+    <string name="assistant_prompt_missed">انظر في محادثاتي التي فيها رسائل غير مقروءة وأخبرني في سطور قليلة بما فاتني.</string>
+</resources>

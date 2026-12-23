@@ -46,6 +46,16 @@ import com.lafamilia.app.R
 import com.lafamilia.app.ui.common.BaytOutlinedButton
 import com.lafamilia.app.data.settings.AppLanguage
 import com.lafamilia.app.data.settings.ThemeMode
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.sp
+import com.lafamilia.app.data.settings.AppStyle
+import com.lafamilia.app.ui.theme.stylePreview
 import com.lafamilia.app.ui.board.FamilyBoardSection
 import com.lafamilia.app.ui.invite.InviteSection
 
@@ -78,6 +88,17 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            SectionTitle(stringResource(R.string.settings_style))
+            BaytCard {
+                AppStyle.entries.forEach { style ->
+                    StyleRow(
+                        style = style,
+                        selected = settings.style == style,
+                        onSelect = { viewModel.setStyle(style) }
+                    )
+                }
+            }
+
             SectionTitle(stringResource(R.string.settings_theme))
             BaytCard {
                 ThemeMode.entries.forEach { mode ->
@@ -149,6 +170,61 @@ fun SettingsScreen(
             }
         )
     }
+}
+
+/** One style choice: its name in its own heading font, a line about it, and its three main colours. */
+@Composable
+private fun StyleRow(style: AppStyle, selected: Boolean, onSelect: () -> Unit) {
+    val (colors, type) = stylePreview(style, dark = MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(styleName(style)),
+                style = type.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                stringResource(styleLine(style)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        // Decorative: the name already says which style it is.
+        Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+            listOf(colors.background, colors.primary, colors.secondary, colors.tertiaryContainer).forEach { swatch ->
+                Box(
+                    Modifier
+                        .size(22.dp)
+                        .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        .background(swatch, CircleShape)
+                )
+            }
+        }
+    }
+}
+
+private fun styleName(style: AppStyle): Int = when (style) {
+    AppStyle.BAYT -> R.string.style_bayt
+    AppStyle.NILE -> R.string.style_nile
+    AppStyle.CIRCLE -> R.string.style_circle
+    AppStyle.INK -> R.string.style_ink
+}
+
+private fun styleLine(style: AppStyle): Int = when (style) {
+    AppStyle.BAYT -> R.string.style_bayt_line
+    AppStyle.NILE -> R.string.style_nile_line
+    AppStyle.CIRCLE -> R.string.style_circle_line
+    AppStyle.INK -> R.string.style_ink_line
 }
 
 private fun themeLabel(mode: ThemeMode): Int = when (mode) {

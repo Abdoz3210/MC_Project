@@ -45,5 +45,35 @@
         "type": "int"
       }
     }
-  }
+  },
+  "changeStyle": "Change style",
+  "style": "Style",
+  "styleBayt": "Bayt",
+  "styleBaytLine": "The warm family kitchen",
+  "styleNile": "Nile",
+  "styleNileLine": "Calm river blues, made for evenings",
+  "styleCircle": "Circle",
+  "styleCircleLine": "Bright and playful, for every age",
+  "styleInk": "Ink",
+  "styleInkLine": "Quiet black and white with one green",
+  "modeSystem": "Phone",
+  "modeLight": "Light",
+  "modeDark": "Dark",
+  "filterAll": "All",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "noDate": "No date",
+  "boughtOf": "{done} of {total} bought",
+  "@boughtOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyBoard": "Nothing on the board yet. Add a note, something to buy or an event.",
+  "you": "You"
 }

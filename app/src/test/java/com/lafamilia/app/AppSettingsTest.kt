@@ -2,6 +2,7 @@ package com.lafamilia.app
 
 import com.lafamilia.app.data.settings.AppLanguage
 import com.lafamilia.app.data.settings.AppSettings
+import com.lafamilia.app.data.settings.AppStyle
 import com.lafamilia.app.data.settings.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,6 +23,13 @@ class AppSettingsTest {
     }
 
     @Test
+    fun styleIsRestoredAndUnknownFallsBackToBayt() {
+        assertEquals(AppStyle.INK, AppStyle.fromName("INK"))
+        assertEquals(AppStyle.BAYT, AppStyle.fromName("NEON"))
+        assertEquals(AppStyle.BAYT, AppStyle.fromName(null))
+    }
+
+    @Test
     fun languageTags() {
         assertEquals("ar", AppLanguage.fromName("ARABIC").localeTag)
         assertEquals("en", AppLanguage.fromName("ENGLISH").localeTag)
@@ -32,6 +40,7 @@ class AppSettingsTest {
     fun defaultsAreSystemAndNotificationsOn() {
         val defaults = AppSettings()
         assertEquals(ThemeMode.SYSTEM, defaults.theme)
+        assertEquals(AppStyle.BAYT, defaults.style)
         assertEquals(AppLanguage.SYSTEM, defaults.language)
         assertTrue(defaults.notificationsEnabled)
     }

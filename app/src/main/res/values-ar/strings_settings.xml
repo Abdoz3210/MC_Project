@@ -13,7 +13,16 @@
     <string name="settings_notifications">الإشعارات</string>
     <string name="settings_reset">إعادة ضبط الإعدادات</string>
     <string name="settings_reset_title">إعادة ضبط الإعدادات؟</string>
-    <string name="settings_reset_body">سيعود المظهر واللغة والإشعارات إلى القيم الافتراضية.</string>
+    <string name="settings_reset_body">سيعود النمط والمظهر واللغة والإشعارات إلى القيم الافتراضية.</string>
     <string name="settings_reset_confirm">إعادة ضبط</string>
     <string name="settings_cancel">إلغاء</string>
+    <string name="settings_style">النمط</string>
+    <string name="style_bayt">بيت</string>
+    <string name="style_bayt_line">مطبخ العائلة الدافئ</string>
+    <string name="style_nile">النيل</string>
+    <string name="style_nile_line">أزرق هادئ كالنهر، مناسب للمساء</string>
+    <string name="style_circle">دائرة</string>
+    <string name="style_circle_line">ألوان مشرقة ومرحة لكل الأعمار</string>
+    <string name="style_ink">حبر</string>
+    <string name="style_ink_line">أبيض وأسود هادئ مع لون أخضر واحد</string>
 </resources>

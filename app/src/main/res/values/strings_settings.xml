@@ -13,7 +13,16 @@
     <string name="settings_notifications">Notifications</string>
     <string name="settings_reset">Reset settings</string>
     <string name="settings_reset_title">Reset settings?</string>
-    <string name="settings_reset_body">Theme, language and notifications go back to their defaults.</string>
+    <string name="settings_reset_body">Style, theme, language and notifications go back to their defaults.</string>
     <string name="settings_reset_confirm">Reset</string>
     <string name="settings_cancel">Cancel</string>
+    <string name="settings_style">Style</string>
+    <string name="style_bayt">Bayt</string>
+    <string name="style_bayt_line">The warm family kitchen</string>
+    <string name="style_nile">Nile</string>
+    <string name="style_nile_line">Calm river blues, made for evenings</string>
+    <string name="style_circle">Circle</string>
+    <string name="style_circle_line">Bright and playful, for every age</string>
+    <string name="style_ink">Ink</string>
+    <string name="style_ink_line">Quiet black and white with one green</string>
 </resources>

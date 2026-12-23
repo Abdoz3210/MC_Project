@@ -3,13 +3,15 @@ package com.lafamilia.app.ui.auth
 import com.lafamilia.app.ui.theme.NotePaper
 import android.app.Activity
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import com.lafamilia.app.ui.theme.SystemBarIcons
 import com.lafamilia.app.ui.common.BaytLogo
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.Dp
 import com.lafamilia.app.ui.theme.NoteInk
-import com.lafamilia.app.ui.theme.ArefRuqaa
+import com.lafamilia.app.ui.theme.LocalStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.rotate
@@ -75,7 +77,7 @@ fun AuthTextField(
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         visualTransformation = if (hidden) PasswordVisualTransformation() else VisualTransformation.None,
         // Bayt: soft rounded fields filled with the card colour, outlined only while typing.
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(LocalStyle.current.corner),
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -99,7 +101,7 @@ fun AuthButton(text: String, loading: Boolean, onClick: () -> Unit, modifier: Mo
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(LocalStyle.current.corner),
         modifier = modifier.fillMaxWidth().height(56.dp)
     ) {
         if (loading) {
@@ -120,7 +122,7 @@ fun AuthButton(text: String, loading: Boolean, onClick: () -> Unit, modifier: Mo
  */
 @Composable
 fun AuthHero(title: String, subtitle: String, modifier: Modifier = Modifier, logoSize: Dp = 88.dp, note: String? = null) {
-    LightStatusBarIcons()
+    HeaderStatusBarIcons(MaterialTheme.colorScheme.onPrimary)
     Box(modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -153,18 +155,20 @@ fun AuthHero(title: String, subtitle: String, modifier: Modifier = Modifier, log
     }
 }
 
-/** White clock and icons in the status bar while the terracotta header sits behind it. */
+/** Status bar icons in the same colour family as the header's text: white over a deep header, dark over a bright one. */
 @Composable
-private fun LightStatusBarIcons() {
+private fun HeaderStatusBarIcons(onHeader: Color) {
     val view = LocalView.current
     if (view.isInEditMode) return
-    DisposableEffect(view) {
+    val darkIcons = onHeader.luminance() < 0.5f
+    DisposableEffect(view, darkIcons) {
         val window = (view.context as? Activity)?.window ?: return@DisposableEffect onDispose {}
         // Login and register both use this; moving between them overlaps, so the screens showing it are counted.
-        SystemBarIcons.lightIconScreens++
+        SystemBarIcons.headerScreens++
+        SystemBarIcons.headerWantsDarkIcons = darkIcons
         SystemBarIcons.apply(window)
         onDispose {
-            SystemBarIcons.lightIconScreens--
+            SystemBarIcons.headerScreens--
             SystemBarIcons.apply(window)
         }
     }
@@ -176,7 +180,7 @@ fun WelcomeNote(text: String, modifier: Modifier = Modifier) {
     Box(modifier.rotate(-2f)) {
         Text(
             text = text,
-            fontFamily = ArefRuqaa,
+            fontFamily = LocalStyle.current.noteFont,
             fontSize = 19.sp,
             color = NoteInk,
             modifier = Modifier

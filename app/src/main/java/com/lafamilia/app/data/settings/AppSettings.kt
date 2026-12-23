@@ -9,6 +9,15 @@ enum class ThemeMode {
     }
 }
 
+/** The look of the app: colours, fonts and shapes. Each one has a light and a dark version. */
+enum class AppStyle {
+    BAYT, NILE, CIRCLE, INK;
+
+    companion object {
+        fun fromName(name: String?): AppStyle = entries.firstOrNull { it.name == name } ?: BAYT
+    }
+}
+
 enum class AppLanguage(val localeTag: String?) {
     SYSTEM(null), ENGLISH("en"), ARABIC("ar");
 
@@ -20,6 +29,7 @@ enum class AppLanguage(val localeTag: String?) {
 /** Everything the user can change in Settings, as one immutable object. */
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    val style: AppStyle = AppStyle.BAYT,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val notificationsEnabled: Boolean = true
 )

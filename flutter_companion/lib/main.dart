@@ -3,14 +3,17 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/app_icon.dart';
 import 'data/board_source.dart';
 import 'data/chat_source.dart';
 import 'data/share_inbox.dart';
+import 'data/style_settings.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'theme.dart';
+import 'widgets/style_sheet.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,24 +27,43 @@ Future<void> main() async {
   );
   // Same Firebase project as the Android app (firebase_options.dart comes from `flutterfire configure`).
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(LaFamiliaApp(shares: PlatformShareInbox()));
+  final style = await StyleSettings.load();
+  // The home-screen icon follows the saved style, now and whenever it changes.
+  AppIcon.set(style.style);
+  var shown = style.style;
+  style.addListener(() {
+    if (style.style == shown) return;
+    shown = style.style;
+    AppIcon.set(shown);
+  });
+  runApp(LaFamiliaApp(shares: PlatformShareInbox(), style: style));
 }
 
 class LaFamiliaApp extends StatelessWidget {
-  const LaFamiliaApp({super.key, required this.shares});
+  const LaFamiliaApp({super.key, required this.shares, required this.style});
 
   /// Text shared from La Familia ("Add to family board") or other apps.
   final ShareInbox shares;
 
+  /// The saved style and light/dark choice; the whole app rebuilds when it changes.
+  final StyleSettings style;
+
   @override
   Widget build(BuildContext context) {
+    return StyleScope(
+      settings: style,
+      child: ListenableBuilder(listenable: style, builder: (context, _) => _app()),
+    );
+  }
+
+  Widget _app() {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
-      // La Familia colours; light or dark follows the phone's setting.
-      theme: lightTheme,
-      darkTheme: darkTheme,
-      themeMode: ThemeMode.system,
+      // The picked style (La Familia's styles), light or dark as chosen; by default it follows the phone.
+      theme: buildTheme(style.style, Brightness.light),
+      darkTheme: buildTheme(style.style, Brightness.dark),
+      themeMode: style.mode,
       // English and Arabic. Arabic switches the whole layout to right-to-left automatically.
       localizationsDelegates: [
         AppLocalizations.delegate,

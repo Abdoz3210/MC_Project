@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 /** Connects the assistant sheet of one chat to the shared [ChatAgent]. */
 class AssistantViewModel(
-    private val conversationId: String,
+    private val conversationId: String?,
     private val agent: ChatAgent
 ) : ViewModel() {
 
@@ -64,7 +64,7 @@ class AssistantViewModel(
     companion object {
         private const val TAG = "Assistant"
 
-        fun factory(conversationId: String): ViewModelProvider.Factory = viewModelFactory {
+        fun factory(conversationId: String?): ViewModelProvider.Factory = viewModelFactory {
             initializer { AssistantViewModel(conversationId, AppGraph.chatAgent) }
         }
     }

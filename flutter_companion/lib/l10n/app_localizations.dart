@@ -289,6 +289,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Everything is bought} =1{1 item left to buy} other{{count} items left to buy}}'**
   String toBuy(int count);
+
+  /// No description provided for @changeStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change style'**
+  String get changeStyle;
+
+  /// No description provided for @style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get style;
+
+  /// No description provided for @styleBayt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bayt'**
+  String get styleBayt;
+
+  /// No description provided for @styleBaytLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The warm family kitchen'**
+  String get styleBaytLine;
+
+  /// No description provided for @styleNile.
+  ///
+  /// In en, this message translates to:
+  /// **'Nile'**
+  String get styleNile;
+
+  /// No description provided for @styleNileLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm river blues, made for evenings'**
+  String get styleNileLine;
+
+  /// No description provided for @styleCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get styleCircle;
+
+  /// No description provided for @styleCircleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright and playful, for every age'**
+  String get styleCircleLine;
+
+  /// No description provided for @styleInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get styleInk;
+
+  /// No description provided for @styleInkLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet black and white with one green'**
+  String get styleInkLine;
+
+  /// No description provided for @modeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get modeSystem;
+
+  /// No description provided for @modeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get modeLight;
+
+  /// No description provided for @modeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get modeDark;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @noDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get noDate;
+
+  /// No description provided for @boughtOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} bought'**
+  String boughtOf(int done, int total);
+
+  /// No description provided for @emptyBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the board yet. Add a note, something to buy or an event.'**
+  String get emptyBoard;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
 }
 
 class _AppLocalizationsDelegate

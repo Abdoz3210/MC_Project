@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme.dart';
-
 /// Round avatar for a chat, the same as in La Familia: saffron with a group icon for groups,
 /// soft terracotta with the first letter for one person.
 class ChatAvatar extends StatelessWidget {
@@ -17,8 +15,8 @@ class ChatAvatar extends StatelessWidget {
     final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
     return CircleAvatar(
       radius: size / 2,
-      backgroundColor: isGroup ? FamilyColors.saffron : colors.primaryContainer,
-      foregroundColor: isGroup ? FamilyColors.noteInk : colors.onPrimaryContainer,
+      backgroundColor: isGroup ? colors.tertiaryContainer : colors.primaryContainer,
+      foregroundColor: isGroup ? colors.onTertiaryContainer : colors.onPrimaryContainer,
       child: isGroup
           ? Icon(Icons.group, size: size * 0.5)
           : Text(

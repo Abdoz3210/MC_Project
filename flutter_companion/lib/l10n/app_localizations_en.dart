@@ -116,4 +116,67 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get changeStyle => 'Change style';
+
+  @override
+  String get style => 'Style';
+
+  @override
+  String get styleBayt => 'Bayt';
+
+  @override
+  String get styleBaytLine => 'The warm family kitchen';
+
+  @override
+  String get styleNile => 'Nile';
+
+  @override
+  String get styleNileLine => 'Calm river blues, made for evenings';
+
+  @override
+  String get styleCircle => 'Circle';
+
+  @override
+  String get styleCircleLine => 'Bright and playful, for every age';
+
+  @override
+  String get styleInk => 'Ink';
+
+  @override
+  String get styleInkLine => 'Quiet black and white with one green';
+
+  @override
+  String get modeSystem => 'Phone';
+
+  @override
+  String get modeLight => 'Light';
+
+  @override
+  String get modeDark => 'Dark';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get noDate => 'No date';
+
+  @override
+  String boughtOf(int done, int total) {
+    return '$done of $total bought';
+  }
+
+  @override
+  String get emptyBoard =>
+      'Nothing on the board yet. Add a note, something to buy or an event.';
+
+  @override
+  String get you => 'You';
 }

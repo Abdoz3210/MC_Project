@@ -69,6 +69,10 @@ import com.lafamilia.app.domain.User
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.util.TimeFormat
+import com.lafamilia.app.ui.theme.LocalStyle
+import com.lafamilia.app.data.settings.AppStyle
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 
 /**
  * Round badge with the first letter of a name, and the presence dot in the corner (issue #60).
@@ -165,13 +169,18 @@ internal fun ConversationRow(
     val preview = conversation.lastMessageText.ifBlank { placeholder }
     val hasUnread = conversation.unreadCount > 0
 
-    Box {
+    // Bayt and Circle show each chat as a soft card; Nile and Ink as flat rows with a hairline between them.
+    val style = LocalStyle.current
+    val flat = style.style == AppStyle.NILE || style.style == AppStyle.INK
+    val shape = Modifier
+        .padding(horizontal = 12.dp, vertical = 4.dp)
+        .clip(RoundedCornerShape(style.corner))
+        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    Box(if (flat) Modifier.drawHairline(MaterialTheme.colorScheme.outlineVariant) else Modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(if (flat) Modifier.padding(horizontal = 4.dp) else shape)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
@@ -346,7 +355,7 @@ internal fun NewChatDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text(stringResource(R.string.group_name)) },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(LocalStyle.current.corner),
                     colors = sheetFieldColors()
                 )
                 Text(
@@ -376,7 +385,7 @@ internal fun NewChatDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(LocalStyle.current.corner))
                         .background(MaterialTheme.colorScheme.primaryContainer)
                         .clickable { onGroupMode(true) }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -407,7 +416,7 @@ internal fun NewChatDialog(
                 singleLine = true,
                 placeholder = { Text(stringResource(R.string.chatlist_find_user_hint)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(LocalStyle.current.corner),
                 colors = sheetFieldColors()
             )
 
@@ -433,7 +442,7 @@ internal fun NewChatDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(LocalStyle.current.corner))
                                 .background(
                                     if (picked) MaterialTheme.colorScheme.secondaryContainer
                                     else MaterialTheme.colorScheme.surfaceContainerLow
@@ -561,4 +570,13 @@ fun SyncErrorBar(visible: Boolean, onRetry: () -> Unit) {
             }
         }
     }
+}
+
+/** A thin line under a flat row, inset to start where the chat name starts. */
+private fun Modifier.drawHairline(color: Color): Modifier = drawBehind {
+    val inset = 80.dp.toPx()
+    val y = size.height - 0.5.dp.toPx()
+    val (from, to) = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) 0f to size.width - inset
+    else inset to size.width
+    drawLine(color, Offset(from, y), Offset(to, y), strokeWidth = 1.dp.toPx())
 }

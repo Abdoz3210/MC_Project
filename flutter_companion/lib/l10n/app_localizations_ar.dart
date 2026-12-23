@@ -118,4 +118,67 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get changeStyle => 'تغيير النمط';
+
+  @override
+  String get style => 'النمط';
+
+  @override
+  String get styleBayt => 'بيت';
+
+  @override
+  String get styleBaytLine => 'مطبخ العائلة الدافئ';
+
+  @override
+  String get styleNile => 'النيل';
+
+  @override
+  String get styleNileLine => 'أزرق هادئ كالنهر، مناسب للمساء';
+
+  @override
+  String get styleCircle => 'دائرة';
+
+  @override
+  String get styleCircleLine => 'ألوان مشرقة ومرحة لكل الأعمار';
+
+  @override
+  String get styleInk => 'حبر';
+
+  @override
+  String get styleInkLine => 'أبيض وأسود هادئ مع لون أخضر واحد';
+
+  @override
+  String get modeSystem => 'الهاتف';
+
+  @override
+  String get modeLight => 'فاتح';
+
+  @override
+  String get modeDark => 'داكن';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get tomorrow => 'غداً';
+
+  @override
+  String get noDate => 'بدون موعد';
+
+  @override
+  String boughtOf(int done, int total) {
+    return 'تم شراء $done من $total';
+  }
+
+  @override
+  String get emptyBoard =>
+      'لا يوجد شيء على اللوحة بعد. أضف ملاحظة أو شيئاً للشراء أو موعداً.';
+
+  @override
+  String get you => 'أنت';
 }
