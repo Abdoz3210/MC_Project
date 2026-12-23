@@ -1,6 +1,7 @@
 package com.lafamilia.app.data
 
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.core.content.edit
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -152,9 +153,12 @@ class RoomChatRepository(
             }
         )
         val conversation = firestore.collection(MessageSender.CONVERSATIONS).document(id)
-        val batch = firestore.batch()
-        batch.set(
-            conversation,
+        // Two separate writes, not one batch: the rules check that the notice's sender is a
+        // member by reading the group, and inside a batch that read sees the database before
+        // the batch, when the group does not exist yet, so the whole batch was refused.
+        // Firestore sends queued writes in order (also after being offline), so the group
+        // is there by the time the notice arrives.
+        conversation.set(
             mapOf(
                 FirestoreSync.IS_GROUP to true,
                 FirestoreSync.GROUP_NAME to name,
@@ -167,10 +171,11 @@ class RoomChatRepository(
                 "lastMessageText" to "",
                 "lastMessageAt" to now
             )
-        )
+        ).addOnFailureListener { Log.w(TAG, "Creating the group failed", it) }
         val created = GroupEvent(GroupEventType.CREATED, actor = names.getValue(me), value = name)
-        batch.set(conversation.collection(MessageSender.MESSAGES).document(UUID.randomUUID().toString()), GroupNotices.document(me, created, now))
-        batch.commit()
+        conversation.collection(MessageSender.MESSAGES).document(UUID.randomUUID().toString())
+            .set(GroupNotices.document(me, created, now))
+            .addOnFailureListener { Log.w(TAG, "Writing the group's first notice failed", it) }
         return id
     }
 
@@ -339,5 +344,6 @@ class RoomChatRepository(
     private companion object {
         const val KEY_OWNER = "owner_uid"
         const val SEARCH_TIMEOUT_MS = 8_000L
+        const val TAG = "ChatRepository"
     }
 }
