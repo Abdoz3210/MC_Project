@@ -257,20 +257,28 @@ internal fun ChatTitle(
     activity: ActivitySummary?,
     members: String? = null,
     isGroup: Boolean = false,
-    photo: ImageBitmap? = null
+    photo: ImageBitmap? = null,
+    verified: Boolean = false
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
     // Same avatar as in the chat list. The presence dot is shown next to the status text instead.
     Avatar(title, Modifier.size(40.dp), isGroup = isGroup, photo = photo)
     Spacer(Modifier.width(12.dp))
     Column {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (verified) {
+                Spacer(Modifier.width(6.dp))
+                com.lafamilia.app.ui.common.VerifiedTick(15.dp)
+            }
+        }
         if (activity != null) {
             ActivityLine(activity, isGroup, MaterialTheme.typography.labelMedium)
             return@Column

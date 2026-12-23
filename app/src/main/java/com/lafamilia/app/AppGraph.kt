@@ -66,6 +66,10 @@ object AppGraph {
     var avatars: Avatars = NoAvatars
         private set
 
+    /** The ticks next to names of people who verified their email or phone. */
+    var verifiedMarks: com.lafamilia.app.domain.VerifiedMarks = com.lafamilia.app.domain.NoVerifiedMarks
+        private set
+
     /** Family board items for the notes on top of the chat list. Empty until init() sets the real one. */
     var boardFeed: BoardFeed = NoBoard
         private set
@@ -94,6 +98,7 @@ object AppGraph {
             auth.currentUser?.uid?.let { uid -> scope.launch { PushTokens.register(uid) } }
         }
         avatars = FirestoreAvatars(firestore, database, java.io.File(app.filesDir, "avatars"), { authRepository.userId }, scope)
+        verifiedMarks = com.lafamilia.app.data.remote.FirestoreVerified(firestore, database, { authRepository.userId }, scope)
         chatRepository = RoomChatRepository(
             database = database,
             firestore = firestore,

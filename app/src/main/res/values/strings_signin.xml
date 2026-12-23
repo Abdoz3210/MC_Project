@@ -37,4 +37,30 @@
     <string name="finish_name_missing">Please write your name.</string>
     <string name="finish_failed">Could not save. Check your internet and try again.</string>
     <string name="finish_signed_in_with">Signed in with %1$s</string>
+    <!-- Verified email and phone -->
+    <string name="verified_tick">Verified</string>
+    <string name="verified_yes">Verified</string>
+    <string name="verified_no">Not verified</string>
+    <string name="contact_title">Contact &amp; verification</string>
+    <string name="contact_email">Email</string>
+    <string name="contact_phone">Phone number</string>
+    <string name="contact_not_added">Not added</string>
+    <string name="contact_add_email">Add email</string>
+    <string name="contact_change_email">Change email</string>
+    <string name="contact_add_phone">Add phone number</string>
+    <string name="contact_change">Change</string>
+    <string name="contact_verify">Verify</string>
+    <string name="contact_resend">Resend link</string>
+    <string name="contact_privacy">Family members only see the tick next to your name, never your email or number.</string>
+    <string name="contact_link_sent">We sent a link to %1$s. Open it to verify your email, then come back.</string>
+    <string name="contact_email_dialog_hint">We will email you a link. Your email changes once you open it.</string>
+    <string name="contact_send_link">Send link</string>
+    <string name="contact_cancel">Cancel</string>
+    <string name="contact_err_in_use">This email already belongs to another account.</string>
+    <string name="contact_err_sign_in_again">For your safety, sign out and sign in again, then try once more.</string>
+    <string name="contact_err_failed">Could not send the link. Check your connection and try again.</string>
+    <string name="phone_add_title">Add phone number</string>
+    <string name="phone_add_subtitle">We will send a 6-digit code by SMS. Your number lets you sign in by SMS too, and it stays private.</string>
+    <string name="phone_added">Phone number verified</string>
+    <string name="phone_err_in_use">This number already belongs to another account.</string>
 </resources>

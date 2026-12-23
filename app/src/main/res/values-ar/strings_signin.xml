@@ -37,4 +37,30 @@
     <string name="finish_name_missing">من فضلك اكتب اسمك.</string>
     <string name="finish_failed">تعذّر الحفظ. تحقّق من اتصالك بالإنترنت وحاوِل مرة أخرى.</string>
     <string name="finish_signed_in_with">تم تسجيل الدخول بـ %1$s</string>
+    <!-- Verified email and phone -->
+    <string name="verified_tick">موثّق</string>
+    <string name="verified_yes">موثّق</string>
+    <string name="verified_no">غير موثّق</string>
+    <string name="contact_title">التواصل والتوثيق</string>
+    <string name="contact_email">البريد الإلكتروني</string>
+    <string name="contact_phone">رقم الهاتف</string>
+    <string name="contact_not_added">غير مضاف</string>
+    <string name="contact_add_email">إضافة بريد إلكتروني</string>
+    <string name="contact_change_email">تغيير البريد الإلكتروني</string>
+    <string name="contact_add_phone">إضافة رقم هاتف</string>
+    <string name="contact_change">تغيير</string>
+    <string name="contact_verify">توثيق</string>
+    <string name="contact_resend">إعادة إرسال الرابط</string>
+    <string name="contact_privacy">يرى أفراد العائلة العلامة بجانب اسمك فقط، ولا يرون بريدك أو رقمك أبدًا.</string>
+    <string name="contact_link_sent">أرسلنا رابطًا إلى %1$s. افتحه لتوثيق بريدك ثم عُد إلى هنا.</string>
+    <string name="contact_email_dialog_hint">سنرسل إليك رابطًا بالبريد. يتغيّر بريدك بعد فتحه.</string>
+    <string name="contact_send_link">إرسال الرابط</string>
+    <string name="contact_cancel">إلغاء</string>
+    <string name="contact_err_in_use">هذا البريد مستخدم في حساب آخر.</string>
+    <string name="contact_err_sign_in_again">لأمانك، سجّل الخروج ثم الدخول مرة أخرى وحاول من جديد.</string>
+    <string name="contact_err_failed">تعذّر إرسال الرابط. تحقّق من الاتصال وحاول مرة أخرى.</string>
+    <string name="phone_add_title">إضافة رقم هاتف</string>
+    <string name="phone_add_subtitle">سنرسل رمزًا من 6 أرقام برسالة SMS. يمكنك بعدها الدخول برقمك أيضًا، ويبقى رقمك خاصًا.</string>
+    <string name="phone_added">تم توثيق رقم الهاتف</string>
+    <string name="phone_err_in_use">هذا الرقم مستخدم في حساب آخر.</string>
 </resources>

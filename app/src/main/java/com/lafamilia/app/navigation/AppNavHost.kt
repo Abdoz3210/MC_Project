@@ -121,9 +121,25 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             )
         }
 
+        composable(Screen.AddPhone.route) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val added = androidx.compose.ui.res.stringResource(com.lafamilia.app.R.string.phone_added)
+            PhoneSignInScreen(
+                onSignedIn = {},
+                onNeedsProfile = {},
+                onBack = { navController.popBackStack() },
+                addToAccount = true,
+                onAdded = {
+                    android.widget.Toast.makeText(context, added, android.widget.Toast.LENGTH_SHORT).show()
+                    navController.popBackStack()
+                }
+            )
+        }
+
         composable(Screen.Profile.route) {
             ProfileScreen(
                 onBack = { navController.popBackStack() },
+                onAddPhone = { navController.navigate(Screen.AddPhone.route) },
                 onSignedOut = {
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.ChatList.route) { inclusive = true }

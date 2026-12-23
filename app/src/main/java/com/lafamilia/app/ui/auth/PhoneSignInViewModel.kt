@@ -9,6 +9,7 @@ import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
@@ -28,10 +29,13 @@ import java.util.concurrent.TimeUnit
 enum class PhoneStep { NUMBER, CODE }
 
 /** Why a step did not work, so the screen can say it plainly. */
-enum class PhoneProblem { INVALID_NUMBER, NOT_ALLOWED, TOO_MANY, WRONG_CODE, CODE_EXPIRED, NETWORK, FAILED }
+enum class PhoneProblem { INVALID_NUMBER, NOT_ALLOWED, TOO_MANY, WRONG_CODE, CODE_EXPIRED, NETWORK, IN_USE, FAILED }
 
-/** Where to go once signed in: straight in, or "One last step" for a new account with no name. */
-enum class PhoneDone { HOME, FINISH_PROFILE }
+/**
+ * Where to go next: straight in, "One last step" for a new account with no name, or back to the
+ * profile after adding the number to an account that is already signed in.
+ */
+enum class PhoneDone { HOME, FINISH_PROFILE, ADDED }
 
 data class PhoneSignInState(
     val step: PhoneStep = PhoneStep.NUMBER,
@@ -58,6 +62,9 @@ class PhoneSignInViewModel(
 
     private val _state = MutableStateFlow(PhoneSignInState())
     val state: StateFlow<PhoneSignInState> = _state.asStateFlow()
+
+    /** True on "Add phone number" from the profile: the checked number joins my account. */
+    var addToAccount: Boolean = false
 
     private var verificationId: String? = null
     private var resendToken: PhoneAuthProvider.ForceResendingToken? = null
@@ -123,10 +130,15 @@ class PhoneSignInViewModel(
     private fun signIn(credential: PhoneAuthCredential) {
         _state.update { it.copy(busy = true, problem = null, problemDetail = null) }
         viewModelScope.launch {
-            authRepository.signInWithPhone(credential)
+            val result = if (addToAccount) authRepository.linkPhone(credential) else authRepository.signInWithPhone(credential).map { }
+            result
                 .onSuccess {
                     timer?.cancel()
-                    val next = if (authRepository.needsName) PhoneDone.FINISH_PROFILE else PhoneDone.HOME
+                    val next = when {
+                        addToAccount -> PhoneDone.ADDED
+                        authRepository.needsName -> PhoneDone.FINISH_PROFILE
+                        else -> PhoneDone.HOME
+                    }
                     _state.update { it.copy(busy = false, done = next) }
                 }
                 .onFailure { e -> _state.update { it.copy(busy = false, code = "", problem = problemOf(e, sending = false), problemDetail = detailOf(e)) } }
@@ -160,6 +172,8 @@ class PhoneSignInViewModel(
                 code == "ERROR_SESSION_EXPIRED" || code == "ERROR_CODE_EXPIRED" -> PhoneProblem.CODE_EXPIRED
                 code == "ERROR_INVALID_VERIFICATION_CODE" -> PhoneProblem.WRONG_CODE
                 code == "ERROR_INVALID_PHONE_NUMBER" -> PhoneProblem.INVALID_NUMBER
+                e is FirebaseAuthUserCollisionException || code == "ERROR_CREDENTIAL_ALREADY_IN_USE" ||
+                    code == "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL" -> PhoneProblem.IN_USE
                 code == "ERROR_OPERATION_NOT_ALLOWED" || code == "ERROR_BILLING_NOT_ENABLED" ||
                     (e.message.orEmpty().contains("BILLING", ignoreCase = true)) -> PhoneProblem.NOT_ALLOWED
                 e is FirebaseAuthInvalidCredentialsException -> if (sending) PhoneProblem.INVALID_NUMBER else PhoneProblem.WRONG_CODE

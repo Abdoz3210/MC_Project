@@ -71,14 +71,18 @@ fun PhoneSignInScreen(
     onSignedIn: () -> Unit,
     onNeedsProfile: () -> Unit,
     onBack: () -> Unit,
+    addToAccount: Boolean = false,
+    onAdded: () -> Unit = {},
     viewModel: PhoneSignInViewModel = viewModel()
 ) {
+    viewModel.addToAccount = addToAccount
     val state by viewModel.state.collectAsStateWithLifecycle()
     val activity = LocalContext.current as Activity
     LaunchedEffect(state.done) {
         when (state.done) {
             PhoneDone.HOME -> onSignedIn()
             PhoneDone.FINISH_PROFILE -> onNeedsProfile()
+            PhoneDone.ADDED -> onAdded()
             null -> Unit
         }
     }
@@ -100,7 +104,7 @@ fun PhoneSignInScreen(
             }
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 when (state.step) {
-                    PhoneStep.NUMBER -> NumberStep(state, viewModel, onSend = { viewModel.sendCode(activity) })
+                    PhoneStep.NUMBER -> NumberStep(state, viewModel, addToAccount, onSend = { viewModel.sendCode(activity) })
                     PhoneStep.CODE -> CodeStep(state, viewModel, onResend = { viewModel.sendCode(activity, resend = true) })
                 }
                 state.problem?.let { PhoneProblemText(it) }
@@ -119,9 +123,9 @@ fun PhoneSignInScreen(
 }
 
 @Composable
-private fun NumberStep(state: PhoneSignInState, viewModel: PhoneSignInViewModel, onSend: () -> Unit) {
-    StepTitle(stringResource(R.string.phone_title))
-    Text(stringResource(R.string.phone_subtitle), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun NumberStep(state: PhoneSignInState, viewModel: PhoneSignInViewModel, addToAccount: Boolean, onSend: () -> Unit) {
+    StepTitle(stringResource(if (addToAccount) R.string.phone_add_title else R.string.phone_title))
+    Text(stringResource(if (addToAccount) R.string.phone_add_subtitle else R.string.phone_subtitle), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
         CountryPicker(state, viewModel)
         AuthTextField(
@@ -296,6 +300,7 @@ private fun PhoneProblemText(problem: PhoneProblem) {
                 PhoneProblem.WRONG_CODE -> R.string.phone_err_code
                 PhoneProblem.CODE_EXPIRED -> R.string.phone_err_expired
                 PhoneProblem.NETWORK -> R.string.auth_google_network
+                PhoneProblem.IN_USE -> R.string.phone_err_in_use
                 PhoneProblem.FAILED -> R.string.phone_err_failed
             }
         ),

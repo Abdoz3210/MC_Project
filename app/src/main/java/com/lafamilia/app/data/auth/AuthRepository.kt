@@ -7,6 +7,7 @@ import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.lafamilia.app.domain.Contact
 import com.lafamilia.app.util.await
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeout
@@ -59,6 +60,8 @@ class AuthRepository(
         val user = checkNotNull(result.user) { "Firebase returned no user" }
         val request = UserProfileChangeRequest.Builder().setDisplayName(name).build()
         user.updateProfile(request).await()
+        // New email accounts get the "verify your email" link straight away; it is optional.
+        runCatching { user.sendEmailVerification().await() }
         // The account exists now. A failure to write the public profile must not make
         // registration look failed; login will retry it (ensureProfileDocument).
         try {
@@ -88,9 +91,67 @@ class AuthRepository(
         val request = UserProfileChangeRequest.Builder().setDisplayName(name).build()
         user.updateProfile(request).await()
         withTimeout(SAVE_TIMEOUT_MS) { writeProfileDocument(user.uid, name, user.email.orEmpty(), status) }
+        publishVerified()
     }
 
     fun signOut() = auth.signOut()
+
+    /** My email and phone number as the sign-in knows them right now. */
+    val contact: Contact
+        get() = auth.currentUser.let { user ->
+            Contact(
+                email = user?.email?.takeIf { it.isNotBlank() },
+                emailVerified = user?.isEmailVerified == true,
+                phone = user?.phoneNumber?.takeIf { it.isNotBlank() }
+            )
+        }
+
+    /**
+     * Asks Firebase again (the person may have just opened the email link), gets a fresh sign-in
+     * token so the security rules see the change, then updates the public yes/no flags.
+     */
+    suspend fun refreshContact(): Contact {
+        val user = auth.currentUser ?: return Contact()
+        runCatching {
+            withTimeout(LOAD_TIMEOUT_MS) {
+                user.reload().await()
+                user.getIdToken(true).await()
+            }
+        }
+        publishVerified()
+        return contact
+    }
+
+    /** Sends (again) the "verify your email" link to the account's email. */
+    suspend fun sendEmailLink(): Result<Unit> = runCatching {
+        checkNotNull(auth.currentUser) { "Not signed in" }.sendEmailVerification().await()
+        Unit
+    }
+
+    /**
+     * For an account with no email yet (or to change it): Firebase emails a link to [email], and
+     * only once it is opened does the email become the account's, already verified.
+     */
+    suspend fun addEmail(email: String): Result<Unit> = runCatching {
+        checkNotNull(auth.currentUser) { "Not signed in" }.verifyBeforeUpdateEmail(email.trim()).await()
+        Unit
+    }
+
+    /** Adds or changes the account's phone number; the credential comes from the SMS code. */
+    suspend fun linkPhone(credential: PhoneAuthCredential): Result<Unit> = runCatching {
+        checkNotNull(auth.currentUser) { "Not signed in" }.updatePhoneNumber(credential).await()
+        refreshContact()
+        Unit
+    }
+
+    private suspend fun publishVerified() {
+        val uid = userId.ifEmpty { return }
+        runCatching {
+            withTimeoutOrNull(SAVE_TIMEOUT_MS) {
+                firestore.collection(USERS).document(uid).set(Contact.flags(contact), SetOptions.merge()).await()
+            }
+        }
+    }
 
     private suspend fun ensureProfileDocument() {
         runCatching {
@@ -99,6 +160,7 @@ class AuthRepository(
             val name = user.displayName?.takeIf { it.isNotBlank() } ?: email.substringBefore('@')
             withTimeoutOrNull(SAVE_TIMEOUT_MS) { writeProfileDocument(user.uid, name, email, status = null) }
         }
+        publishVerified()
     }
 
     private suspend fun writeProfileDocument(uid: String, name: String, email: String, status: String?) {

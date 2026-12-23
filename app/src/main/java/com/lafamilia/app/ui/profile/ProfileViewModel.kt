@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lafamilia.app.AppGraph
 import com.lafamilia.app.data.auth.AuthRepository
+import com.lafamilia.app.domain.AuthValidator
 import com.lafamilia.app.domain.Avatars
+import com.google.firebase.FirebaseTooManyRequestsException
+import com.google.firebase.auth.FirebaseAuthException
 import com.lafamilia.app.push.PushTokens
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +25,7 @@ class ProfileViewModel(
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     init {
+        _uiState.update { it.copy(contact = authRepository.contact) }
         viewModelScope.launch {
             val profile = authRepository.loadProfile()
             _uiState.update {
@@ -82,6 +86,60 @@ class ProfileViewModel(
             authRepository.updateProfile(current.name.trim(), current.status.trim())
                 .onSuccess { _uiState.update { it.copy(isSaving = false, saved = true) } }
                 .onFailure { _uiState.update { it.copy(isSaving = false, saveFailed = true) } }
+        }
+    }
+
+    /** Checks again whether the email link was opened (called whenever the screen comes back). */
+    fun refreshContact() {
+        viewModelScope.launch {
+            val contact = authRepository.refreshContact()
+            _uiState.update {
+                it.copy(
+                    contact = contact,
+                    // The link worked: the banner has done its job.
+                    linkSentTo = it.linkSentTo?.takeUnless { sent -> contact.emailVerified && sent.equals(contact.email, ignoreCase = true) }
+                )
+            }
+        }
+    }
+
+    fun resendLink() {
+        val email = _uiState.value.contact.email ?: return
+        if (_uiState.value.emailBusy) return
+        _uiState.update { it.copy(emailBusy = true, emailProblem = null) }
+        viewModelScope.launch {
+            authRepository.sendEmailLink()
+                .onSuccess { _uiState.update { it.copy(emailBusy = false, linkSentTo = email) } }
+                .onFailure { e -> _uiState.update { it.copy(emailBusy = false, emailProblem = emailProblemOf(e)) } }
+        }
+    }
+
+    fun openEmailDialog() = _uiState.update { it.copy(emailDialog = true, emailProblem = null) }
+    fun closeEmailDialog() = _uiState.update { it.copy(emailDialog = false, emailProblem = null) }
+
+    /** Emails a link to [email]; it becomes the account's email once the link is opened. */
+    fun addEmail(email: String) {
+        if (_uiState.value.emailBusy) return
+        if (!AuthValidator.isValidEmail(email)) {
+            _uiState.update { it.copy(emailProblem = EmailProblem.INVALID) }
+            return
+        }
+        _uiState.update { it.copy(emailBusy = true, emailProblem = null) }
+        viewModelScope.launch {
+            authRepository.addEmail(email)
+                .onSuccess { _uiState.update { it.copy(emailBusy = false, emailDialog = false, linkSentTo = email.trim()) } }
+                .onFailure { e -> _uiState.update { it.copy(emailBusy = false, emailProblem = emailProblemOf(e)) } }
+        }
+    }
+
+    private fun emailProblemOf(e: Throwable): EmailProblem {
+        val code = (e as? FirebaseAuthException)?.errorCode.orEmpty()
+        return when {
+            code == "ERROR_INVALID_EMAIL" -> EmailProblem.INVALID
+            code == "ERROR_EMAIL_ALREADY_IN_USE" -> EmailProblem.IN_USE
+            code == "ERROR_REQUIRES_RECENT_LOGIN" -> EmailProblem.SIGN_IN_AGAIN
+            e is FirebaseTooManyRequestsException || code == "ERROR_TOO_MANY_REQUESTS" -> EmailProblem.TOO_MANY
+            else -> EmailProblem.FAILED
         }
     }
 
