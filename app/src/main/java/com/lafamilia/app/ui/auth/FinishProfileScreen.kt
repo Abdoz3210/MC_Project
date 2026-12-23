@@ -138,7 +138,7 @@ fun FinishProfileScreen(onDone: () -> Unit, viewModel: FinishProfileViewModel = 
                 textAlign = TextAlign.Center
             )
             val addPhoto = stringResource(R.string.finish_add_photo)
-            Box(Modifier.padding(top = 8.dp).size(120.dp).clickable(onClickLabel = addPhoto) { choosing = true }) {
+            Box(Modifier.padding(top = 8.dp).size(120.dp).clip(CircleShape).clickable(onClickLabel = addPhoto) { choosing = true }) {
                 if (photo != null) {
                     Image(photo, contentDescription = stringResource(R.string.profile_photo), contentScale = ContentScale.Crop, modifier = Modifier.size(120.dp).clip(CircleShape))
                 } else {
@@ -150,7 +150,7 @@ fun FinishProfileScreen(onDone: () -> Unit, viewModel: FinishProfileViewModel = 
                 }
                 val circle = LocalStyle.current.style == AppStyle.CIRCLE
                 Box(
-                    Modifier.align(Alignment.BottomEnd).offset(x = 2.dp, y = (-4).dp).size(40.dp)
+                    Modifier.align(Alignment.BottomEnd).offset(x = (-6).dp, y = (-6).dp).size(36.dp)
                         .background(if (circle) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primary, CircleShape)
                         .border(3.dp, MaterialTheme.colorScheme.surface, CircleShape),
                     contentAlignment = Alignment.Center

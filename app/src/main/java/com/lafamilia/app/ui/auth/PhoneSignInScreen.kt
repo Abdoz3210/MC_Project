@@ -93,8 +93,8 @@ fun PhoneSignInScreen(
                 .statusBarsPadding()
                 .imePadding()
                 .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
         ) {
+          Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             IconButton(onClick = back, modifier = Modifier.padding(4.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.phone_back))
             }
@@ -108,7 +108,8 @@ fun PhoneSignInScreen(
                     Text(it, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.weight(1f, fill = false).height(24.dp))
+          }
+            // Sits at the bottom, as in the design (above the keyboard while typing).
             HintBox(
                 text = stringResource(if (state.step == PhoneStep.NUMBER) R.string.phone_hint_number else R.string.phone_hint_code),
                 accent = state.step == PhoneStep.CODE

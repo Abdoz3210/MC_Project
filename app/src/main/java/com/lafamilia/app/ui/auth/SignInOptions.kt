@@ -83,7 +83,7 @@ private fun AltButton(text: String, onClick: () -> Unit, enabled: Boolean, busy:
     val style = LocalStyle.current
     val colors = MaterialTheme.colorScheme
     val (shape: Shape, border: BorderStroke, container) = when (style.style) {
-        AppStyle.BAYT -> Triple(RoundedCornerShape(style.corner), BorderStroke(1.dp, colors.outlineVariant), colors.surfaceContainerLowest)
+        AppStyle.BAYT -> Triple(RoundedCornerShape(style.corner), BorderStroke(1.dp, colors.outlineVariant), colors.surfaceContainerLow)
         AppStyle.NILE -> Triple(RoundedCornerShape(style.corner), BorderStroke(1.dp, colors.outlineVariant), colors.surface)
         AppStyle.CIRCLE -> Triple(RoundedCornerShape(percent = 50), BorderStroke(2.dp, colors.onSurface), colors.surfaceContainerLowest)
         AppStyle.INK -> Triple(RoundedCornerShape(0.dp), BorderStroke(1.5.dp, colors.onSurface), colors.surface)

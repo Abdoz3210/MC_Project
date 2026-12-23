@@ -63,19 +63,19 @@ class PhoneSignInViewModel(
     private var resendToken: PhoneAuthProvider.ForceResendingToken? = null
     private var timer: Job? = null
 
-    fun onCountry(country: Country) = _state.update { it.copy(country = country, problem = null) }
-    fun onNumber(value: String) = _state.update { it.copy(number = value.filter { c -> c.isDigit() || c == ' ' }.take(16), problem = null) }
+    fun onCountry(country: Country) = _state.update { it.copy(country = country, problem = null, problemDetail = null) }
+    fun onNumber(value: String) = _state.update { it.copy(number = value.filter { c -> c.isDigit() || c == ' ' }.take(16), problem = null, problemDetail = null) }
 
     fun onCode(value: String) {
         val code = PhoneRules.cleanCode(value)
-        _state.update { it.copy(code = code, problem = null) }
+        _state.update { it.copy(code = code, problem = null, problemDetail = null) }
         if (PhoneRules.isCompleteCode(code)) verify()
     }
 
     /** "Wrong number?": back to the first step, keeping what was typed. */
     fun editNumber() {
         timer?.cancel()
-        _state.update { it.copy(step = PhoneStep.NUMBER, code = "", problem = null, busy = false) }
+        _state.update { it.copy(step = PhoneStep.NUMBER, code = "", problem = null, problemDetail = null, busy = false) }
     }
 
     fun sendCode(activity: Activity, resend: Boolean = false) {
@@ -83,7 +83,7 @@ class PhoneSignInViewModel(
         if (current.busy) return
         val full = PhoneRules.fullNumber(current.country, current.number)
             ?: return _state.update { it.copy(problem = PhoneProblem.INVALID_NUMBER) }
-        _state.update { it.copy(busy = true, problem = null, fullNumber = full) }
+        _state.update { it.copy(busy = true, problem = null, problemDetail = null, fullNumber = full) }
         val options = PhoneAuthOptions.newBuilder(auth)
             .setPhoneNumber(full)
             .setTimeout(PhoneRules.RESEND_SECONDS.toLong(), TimeUnit.SECONDS)
@@ -93,7 +93,7 @@ class PhoneSignInViewModel(
         PhoneAuthProvider.verifyPhoneNumber(options.build())
     }
 
-    fun problemShown() = _state.update { it.copy(problem = null) }
+    fun problemShown() = _state.update { it.copy(problem = null, problemDetail = null) }
 
     private val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
         override fun onCodeSent(id: String, token: PhoneAuthProvider.ForceResendingToken) {
@@ -121,7 +121,7 @@ class PhoneSignInViewModel(
     }
 
     private fun signIn(credential: PhoneAuthCredential) {
-        _state.update { it.copy(busy = true, problem = null) }
+        _state.update { it.copy(busy = true, problem = null, problemDetail = null) }
         viewModelScope.launch {
             authRepository.signInWithPhone(credential)
                 .onSuccess {
