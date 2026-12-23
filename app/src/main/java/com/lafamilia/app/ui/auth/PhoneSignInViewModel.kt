@@ -42,6 +42,8 @@ data class PhoneSignInState(
     val busy: Boolean = false,
     val resendIn: Int = 0,
     val problem: PhoneProblem? = null,
+    /** Debug builds only: Firebase's own error code, to tell set-up problems apart. */
+    val problemDetail: String? = null,
     val done: PhoneDone? = null
 )
 
@@ -108,7 +110,7 @@ class PhoneSignInViewModel(
         }
 
         override fun onVerificationFailed(e: FirebaseException) {
-            _state.update { it.copy(busy = false, problem = problemOf(e, sending = true)) }
+            _state.update { it.copy(busy = false, problem = problemOf(e, sending = true), problemDetail = detailOf(e)) }
         }
     }
 
@@ -127,7 +129,7 @@ class PhoneSignInViewModel(
                     val next = if (authRepository.needsName) PhoneDone.FINISH_PROFILE else PhoneDone.HOME
                     _state.update { it.copy(busy = false, done = next) }
                 }
-                .onFailure { e -> _state.update { it.copy(busy = false, code = "", problem = problemOf(e, sending = false)) } }
+                .onFailure { e -> _state.update { it.copy(busy = false, code = "", problem = problemOf(e, sending = false), problemDetail = detailOf(e)) } }
         }
     }
 
@@ -139,6 +141,13 @@ class PhoneSignInViewModel(
                 delay(1_000)
             }
         }
+    }
+
+    private fun detailOf(e: Throwable): String? {
+        if (!com.lafamilia.app.BuildConfig.DEBUG) return null
+        val code = (e as? FirebaseAuthException)?.errorCode
+        val bracket = Regex("\\[ ?([A-Z_]+) ?]").find(e.message.orEmpty())?.groupValues?.get(1)
+        return listOfNotNull(e.javaClass.simpleName, code, bracket).joinToString(" · ")
     }
 
     companion object {

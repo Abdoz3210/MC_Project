@@ -104,6 +104,9 @@ fun PhoneSignInScreen(
                     PhoneStep.CODE -> CodeStep(state, viewModel, onResend = { viewModel.sendCode(activity, resend = true) })
                 }
                 state.problem?.let { PhoneProblemText(it) }
+                state.problemDetail?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             Spacer(Modifier.weight(1f, fill = false).height(24.dp))
             HintBox(
