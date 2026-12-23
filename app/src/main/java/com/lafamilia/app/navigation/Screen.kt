@@ -3,6 +3,8 @@ package com.lafamilia.app.navigation
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
     data object Register : Screen("register")
+    data object Phone : Screen("phone")
+    data object FinishProfile : Screen("finish_profile")
     data object ChatList : Screen("chat_list")
     data object Profile : Screen("profile")
     data object Settings : Screen("settings")

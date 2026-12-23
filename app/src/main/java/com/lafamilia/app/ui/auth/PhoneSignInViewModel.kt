@@ -1,0 +1,161 @@
+package com.lafamilia.app.ui.auth
+
+import android.app.Activity
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.firebase.FirebaseException
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.PhoneAuthCredential
+import com.google.firebase.auth.PhoneAuthOptions
+import com.google.firebase.auth.PhoneAuthProvider
+import com.lafamilia.app.AppGraph
+import com.lafamilia.app.data.auth.AuthRepository
+import com.lafamilia.app.domain.Country
+import com.lafamilia.app.domain.PhoneRules
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+
+enum class PhoneStep { NUMBER, CODE }
+
+/** Why a step did not work, so the screen can say it plainly. */
+enum class PhoneProblem { INVALID_NUMBER, NOT_ALLOWED, TOO_MANY, WRONG_CODE, CODE_EXPIRED, NETWORK, FAILED }
+
+/** Where to go once signed in: straight in, or "One last step" for a new account with no name. */
+enum class PhoneDone { HOME, FINISH_PROFILE }
+
+data class PhoneSignInState(
+    val step: PhoneStep = PhoneStep.NUMBER,
+    val country: Country = PhoneRules.COUNTRIES.first(),
+    val number: String = "",
+    val fullNumber: String = "",
+    val code: String = "",
+    val busy: Boolean = false,
+    val resendIn: Int = 0,
+    val problem: PhoneProblem? = null,
+    val done: PhoneDone? = null
+)
+
+/**
+ * Sign-in with a phone number: Firebase sends a 6-digit SMS code; on many phones Android reads
+ * the SMS itself and signs in without typing. Test numbers set in the Firebase console send no SMS.
+ */
+class PhoneSignInViewModel(
+    private val authRepository: AuthRepository = AppGraph.authRepository,
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(PhoneSignInState())
+    val state: StateFlow<PhoneSignInState> = _state.asStateFlow()
+
+    private var verificationId: String? = null
+    private var resendToken: PhoneAuthProvider.ForceResendingToken? = null
+    private var timer: Job? = null
+
+    fun onCountry(country: Country) = _state.update { it.copy(country = country, problem = null) }
+    fun onNumber(value: String) = _state.update { it.copy(number = value.filter { c -> c.isDigit() || c == ' ' }.take(16), problem = null) }
+
+    fun onCode(value: String) {
+        val code = PhoneRules.cleanCode(value)
+        _state.update { it.copy(code = code, problem = null) }
+        if (PhoneRules.isCompleteCode(code)) verify()
+    }
+
+    /** "Wrong number?": back to the first step, keeping what was typed. */
+    fun editNumber() {
+        timer?.cancel()
+        _state.update { it.copy(step = PhoneStep.NUMBER, code = "", problem = null, busy = false) }
+    }
+
+    fun sendCode(activity: Activity, resend: Boolean = false) {
+        val current = _state.value
+        if (current.busy) return
+        val full = PhoneRules.fullNumber(current.country, current.number)
+            ?: return _state.update { it.copy(problem = PhoneProblem.INVALID_NUMBER) }
+        _state.update { it.copy(busy = true, problem = null, fullNumber = full) }
+        val options = PhoneAuthOptions.newBuilder(auth)
+            .setPhoneNumber(full)
+            .setTimeout(PhoneRules.RESEND_SECONDS.toLong(), TimeUnit.SECONDS)
+            .setActivity(activity)
+            .setCallbacks(callbacks)
+        if (resend) resendToken?.let { options.setForceResendingToken(it) }
+        PhoneAuthProvider.verifyPhoneNumber(options.build())
+    }
+
+    fun problemShown() = _state.update { it.copy(problem = null) }
+
+    private val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+        override fun onCodeSent(id: String, token: PhoneAuthProvider.ForceResendingToken) {
+            verificationId = id
+            resendToken = token
+            _state.update { it.copy(step = PhoneStep.CODE, busy = false, code = "") }
+            startResendTimer()
+        }
+
+        // Android read the SMS (or the number was checked without one): sign straight in.
+        override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+            credential.smsCode?.let { code -> _state.update { it.copy(code = code) } }
+            signIn(credential)
+        }
+
+        override fun onVerificationFailed(e: FirebaseException) {
+            _state.update { it.copy(busy = false, problem = problemOf(e, sending = true)) }
+        }
+    }
+
+    private fun verify() {
+        val id = verificationId ?: return
+        if (_state.value.busy) return
+        signIn(PhoneAuthProvider.getCredential(id, _state.value.code))
+    }
+
+    private fun signIn(credential: PhoneAuthCredential) {
+        _state.update { it.copy(busy = true, problem = null) }
+        viewModelScope.launch {
+            authRepository.signInWithPhone(credential)
+                .onSuccess {
+                    timer?.cancel()
+                    val next = if (authRepository.needsName) PhoneDone.FINISH_PROFILE else PhoneDone.HOME
+                    _state.update { it.copy(busy = false, done = next) }
+                }
+                .onFailure { e -> _state.update { it.copy(busy = false, code = "", problem = problemOf(e, sending = false)) } }
+        }
+    }
+
+    private fun startResendTimer() {
+        timer?.cancel()
+        timer = viewModelScope.launch {
+            for (left in PhoneRules.RESEND_SECONDS downTo 0) {
+                _state.update { it.copy(resendIn = left) }
+                delay(1_000)
+            }
+        }
+    }
+
+    companion object {
+        /** Firebase's error, as one of the few things the screen explains. */
+        fun problemOf(e: Throwable, sending: Boolean): PhoneProblem {
+            val code = (e as? FirebaseAuthException)?.errorCode.orEmpty()
+            return when {
+                e is FirebaseNetworkException -> PhoneProblem.NETWORK
+                e is FirebaseTooManyRequestsException || code == "ERROR_TOO_MANY_REQUESTS" || code == "ERROR_QUOTA_EXCEEDED" -> PhoneProblem.TOO_MANY
+                code == "ERROR_SESSION_EXPIRED" || code == "ERROR_CODE_EXPIRED" -> PhoneProblem.CODE_EXPIRED
+                code == "ERROR_INVALID_VERIFICATION_CODE" -> PhoneProblem.WRONG_CODE
+                code == "ERROR_INVALID_PHONE_NUMBER" -> PhoneProblem.INVALID_NUMBER
+                code == "ERROR_OPERATION_NOT_ALLOWED" || code == "ERROR_BILLING_NOT_ENABLED" ||
+                    (e.message.orEmpty().contains("BILLING", ignoreCase = true)) -> PhoneProblem.NOT_ALLOWED
+                e is FirebaseAuthInvalidCredentialsException -> if (sending) PhoneProblem.INVALID_NUMBER else PhoneProblem.WRONG_CODE
+                else -> PhoneProblem.FAILED
+            }
+        }
+    }
+}

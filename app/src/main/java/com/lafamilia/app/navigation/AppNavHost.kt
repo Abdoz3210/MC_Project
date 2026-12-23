@@ -14,6 +14,8 @@ import androidx.navigation.navArgument
 import com.lafamilia.app.AppGraph
 import com.lafamilia.app.ui.auth.LoginScreen
 import com.lafamilia.app.ui.auth.RegisterScreen
+import com.lafamilia.app.ui.auth.PhoneSignInScreen
+import com.lafamilia.app.ui.auth.FinishProfileScreen
 import com.lafamilia.app.ui.chat.ChatScreen
 import com.lafamilia.app.ui.group.GroupInfoScreen
 import com.lafamilia.app.ui.app.AdaptiveChatList
@@ -28,16 +30,21 @@ import com.lafamilia.app.ui.settings.SettingsScreen
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
 
     // Session handling: a user who is already signed in skips the login screen.
-    val startDestination = if (AppGraph.authRepository.isSignedIn) {
-        Screen.ChatList.route
-    } else {
-        Screen.Login.route
+    // A phone account closed before giving its name finishes that first.
+    val startDestination = when {
+        AppGraph.authRepository.needsName -> Screen.FinishProfile.route
+        AppGraph.authRepository.isSignedIn -> Screen.ChatList.route
+        else -> Screen.Login.route
     }
 
     val goToChatListAndForgetAuth: () -> Unit = {
         navController.navigate(Screen.ChatList.route) {
-            popUpTo(Screen.Login.route) { inclusive = true }
+            // Whatever led here (log in, phone steps, one last step) is left behind.
+            popUpTo(0) { inclusive = true }
         }
+    }
+    val goToFinishProfile: () -> Unit = {
+        navController.navigate(Screen.FinishProfile.route) { popUpTo(0) { inclusive = true } }
     }
 
     // A tapped notification opens its chat (once signed in).
@@ -55,14 +62,28 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         composable(Screen.Login.route) {
             LoginScreen(
                 onLoginSuccess = goToChatListAndForgetAuth,
-                onGoToRegister = { navController.navigate(Screen.Register.route) }
+                onGoToRegister = { navController.navigate(Screen.Register.route) },
+                onPhone = { navController.navigate(Screen.Phone.route) }
             )
+        }
+
+        composable(Screen.Phone.route) {
+            PhoneSignInScreen(
+                onSignedIn = goToChatListAndForgetAuth,
+                onNeedsProfile = goToFinishProfile,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.FinishProfile.route) {
+            FinishProfileScreen(onDone = goToChatListAndForgetAuth)
         }
 
         composable(Screen.Register.route) {
             RegisterScreen(
                 onRegistered = goToChatListAndForgetAuth,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onPhone = { navController.navigate(Screen.Phone.route) }
             )
         }
 

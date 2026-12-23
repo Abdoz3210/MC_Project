@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
  * set has none of these, so they are drawn here, 24 x 24 like the rest.
  */
 object MediaIcons {
+    val Message = line("message", "M4 5h16v11H9l-5 4z")
     val Phone = line("phone", "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z")
     val Camera = line("camera", "M4 8h3l2-3h6l2 3h3v11H4z M15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0")
     val Gallery = line("gallery", "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M11 10a2 2 0 1 1-4 0a2 2 0 1 1 4 0 M21 17l-5-5-9 8")
