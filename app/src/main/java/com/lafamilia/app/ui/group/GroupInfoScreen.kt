@@ -303,13 +303,19 @@ private fun MemberRow(
         ) {
             Avatar(member.name, photo = rememberUserPhoto(member.id))
             Spacer(Modifier.width(12.dp))
-            Text(
-                text = if (isYou) stringResource(R.string.group_you) else member.name,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (isYou) stringResource(R.string.group_you) else member.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (com.lafamilia.app.ui.common.rememberVerified(member.id)) {
+                    Spacer(Modifier.width(6.dp))
+                    com.lafamilia.app.ui.common.VerifiedTick(15.dp)
+                }
+            }
             if (member.isAdmin) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(8.dp)) {
                     Text(

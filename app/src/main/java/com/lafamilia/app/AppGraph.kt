@@ -46,6 +46,9 @@ object AppGraph {
     lateinit var messageSender: MessageSender
         private set
     lateinit var chatRepository: ChatRepository
+
+    /** Work that must finish even after the screen that started it has closed. */
+    lateinit var appScope: kotlinx.coroutines.CoroutineScope
         private set
 
     /** Did the last Firestore sync work? The chat list shows an error with Retry when it did not. */
@@ -63,6 +66,10 @@ object AppGraph {
     var avatars: Avatars = NoAvatars
         private set
 
+    /** The ticks next to names of people who verified their email or phone. */
+    var verifiedMarks: com.lafamilia.app.domain.VerifiedMarks = com.lafamilia.app.domain.NoVerifiedMarks
+        private set
+
     /** Family board items for the notes on top of the chat list. Empty until init() sets the real one. */
     var boardFeed: BoardFeed = NoBoard
         private set
@@ -74,6 +81,7 @@ object AppGraph {
         val app = context.applicationContext
         val firestore = FirebaseFirestore.getInstance()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        appScope = scope
 
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
             .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
@@ -90,6 +98,7 @@ object AppGraph {
             auth.currentUser?.uid?.let { uid -> scope.launch { PushTokens.register(uid) } }
         }
         avatars = FirestoreAvatars(firestore, database, java.io.File(app.filesDir, "avatars"), { authRepository.userId }, scope)
+        verifiedMarks = com.lafamilia.app.data.remote.FirestoreVerified(firestore, database, { authRepository.userId }, scope)
         chatRepository = RoomChatRepository(
             database = database,
             firestore = firestore,

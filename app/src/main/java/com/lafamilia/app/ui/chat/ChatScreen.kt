@@ -201,6 +201,7 @@ fun ChatScreen(
                             presence = state.otherPresence,
                             activity = ActivityRules.summary(state.activity),
                             photo = rememberChatPhoto(conversationId, state.isGroup),
+                            verified = com.lafamilia.app.ui.common.rememberChatVerified(conversationId, state.isGroup),
                             members = if (state.isGroup) (state.memberNames + you).joinToString(", ") else null,
                             isGroup = state.isGroup
                         )
