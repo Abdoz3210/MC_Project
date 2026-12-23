@@ -5,9 +5,10 @@ import com.google.firebase.appcheck.appCheck
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 
 /**
- * Debug builds (emulator): the debug provider. On first launch it prints a debug token in
- * Logcat (tag DebugAppCheckProvider); add it once in the Firebase console under
- * App Check -> Apps -> Manage debug tokens.
+ * Debug builds (emulator or a test phone): the debug provider. It uses appCheckDebugToken from
+ * local.properties (see app/build.gradle.kts), which is registered once in the Firebase console
+ * under App Check -> Apps -> Manage debug tokens. Without it, each fresh install makes a new
+ * random token that has to be registered again.
  */
 object AppCheckSetup {
     fun install() {
