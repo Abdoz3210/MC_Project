@@ -181,4 +181,160 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get you => 'أنت';
+
+  @override
+  String get welcomeBack => 'أهلًا بعودتك';
+
+  @override
+  String get boardTitle => 'لوحة العائلة';
+
+  @override
+  String get boardTagline => 'ملاحظات وقوائم وخطط للبيت';
+
+  @override
+  String get orDivider => 'أو';
+
+  @override
+  String get continueGoogle => 'المتابعة بحساب Google';
+
+  @override
+  String get continuePhone => 'المتابعة برقم الهاتف';
+
+  @override
+  String get newHere => 'جديد هنا؟';
+
+  @override
+  String get createAccountLink => 'أنشئ حسابًا';
+
+  @override
+  String get showPassword => 'إظهار';
+
+  @override
+  String get hidePassword => 'إخفاء';
+
+  @override
+  String get joinTitle => 'انضم إلى اللوحة';
+
+  @override
+  String get joinSub => 'حساب واحد لـ La Familia\nولوحة العائلة';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get yourName => 'اسمك';
+
+  @override
+  String get passwordRule =>
+      '6 أحرف على الأقل. سنرسل إليك رابطًا لتوثيق بريدك.';
+
+  @override
+  String get haveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get phoneTitle => 'رقم هاتفك';
+
+  @override
+  String get phoneSubtitle =>
+      'سنرسل رمزًا من 6 أرقام برسالة SMS للتأكد أنه أنت.';
+
+  @override
+  String get phoneNumber => 'رقم الهاتف';
+
+  @override
+  String get sendCode => 'إرسال الرمز';
+
+  @override
+  String get phoneHintNumber => 'اختر دولتك ثم اكتب الرقم بدون الصفر الأول.';
+
+  @override
+  String get codeTitle => 'أدخل الرمز';
+
+  @override
+  String sentTo(String number) {
+    return 'أُرسل إلى $number';
+  }
+
+  @override
+  String get wrongNumber => 'رقم خاطئ؟';
+
+  @override
+  String resendIn(String time) {
+    return 'إعادة الإرسال بعد $time';
+  }
+
+  @override
+  String get resendCode => 'إعادة إرسال الرمز';
+
+  @override
+  String get verify => 'تأكيد';
+
+  @override
+  String get codeHint => 'عند وصول الرسالة، يُكتب الرمز تلقائيًا.';
+
+  @override
+  String get lastStepTitle => 'خطوة أخيرة';
+
+  @override
+  String get lastStepSub => 'هكذا ستراك عائلتك على اللوحة.';
+
+  @override
+  String get addPhoto => 'أضف صورة (اختياري)';
+
+  @override
+  String get status => 'الحالة';
+
+  @override
+  String get continueButton => 'متابعة';
+
+  @override
+  String signedInWith(String number) {
+    return 'تم تسجيل الدخول بـ $number';
+  }
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get errName => 'من فضلك اكتب اسمك.';
+
+  @override
+  String get errBadEmail => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get errWeakPassword => 'يجب أن تكون كلمة المرور 6 أحرف على الأقل.';
+
+  @override
+  String get errEmailInUse =>
+      'هذا البريد له حساب بالفعل. سجّل الدخول بدلًا من ذلك.';
+
+  @override
+  String get errGoogleNotSetUp =>
+      'الدخول بحساب Google غير مُعدّ لهذا التطبيق بعد.';
+
+  @override
+  String get errGoogleFailed => 'لم ينجح الدخول بحساب Google. حاول مرة أخرى.';
+
+  @override
+  String get errInvalidNumber =>
+      'تحقّق من الرقم: اختر الدولة ثم اكتبه بدون الصفر الأول.';
+
+  @override
+  String get errNotAllowed =>
+      'الدخول برسائل SMS غير متاح لهذا الرقم بعد. استخدم Google أو البريد الآن.';
+
+  @override
+  String get errTooMany => 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.';
+
+  @override
+  String get errWrongCode => 'الرمز غير صحيح. تحقّق من الرسالة وحاول مرة أخرى.';
+
+  @override
+  String get errCodeExpired => 'انتهت صلاحية الرمز. اضغط إعادة إرسال الرمز.';
+
+  @override
+  String get errNetwork => 'لا يوجد اتصال بالإنترنت. تحقّق منه وحاول مرة أخرى.';
+
+  @override
+  String get errFailed => 'حدث خطأ ما. حاول مرة أخرى.';
 }

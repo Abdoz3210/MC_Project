@@ -179,4 +179,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get you => 'You';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get boardTitle => 'Family Board';
+
+  @override
+  String get boardTagline => 'Notes, lists and plans for home';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get continueGoogle => 'Continue with Google';
+
+  @override
+  String get continuePhone => 'Continue with phone number';
+
+  @override
+  String get newHere => 'New here?';
+
+  @override
+  String get createAccountLink => 'Create an account';
+
+  @override
+  String get showPassword => 'Show';
+
+  @override
+  String get hidePassword => 'Hide';
+
+  @override
+  String get joinTitle => 'Join the board';
+
+  @override
+  String get joinSub => 'One account for La Familia\nand the Family Board';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get passwordRule =>
+      'At least 6 characters. We will email you a link to verify your address.';
+
+  @override
+  String get haveAccount => 'Already have an account?';
+
+  @override
+  String get phoneTitle => 'Your phone number';
+
+  @override
+  String get phoneSubtitle =>
+      'We will send a 6-digit code by SMS to check it is you.';
+
+  @override
+  String get phoneNumber => 'Phone number';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get phoneHintNumber =>
+      'Choose your country, then type the number without the first 0.';
+
+  @override
+  String get codeTitle => 'Enter the code';
+
+  @override
+  String sentTo(String number) {
+    return 'Sent to $number';
+  }
+
+  @override
+  String get wrongNumber => 'Wrong number?';
+
+  @override
+  String resendIn(String time) {
+    return 'Resend code in $time';
+  }
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get codeHint => 'When the SMS arrives, the code is filled in for you.';
+
+  @override
+  String get lastStepTitle => 'One last step';
+
+  @override
+  String get lastStepSub =>
+      'This is how your family will see you on the board.';
+
+  @override
+  String get addPhoto => 'Add a photo (optional)';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get continueButton => 'Continue';
+
+  @override
+  String signedInWith(String number) {
+    return 'Signed in with $number';
+  }
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get errName => 'Please write your name.';
+
+  @override
+  String get errBadEmail => 'Enter a valid email address.';
+
+  @override
+  String get errWeakPassword => 'The password needs at least 6 characters.';
+
+  @override
+  String get errEmailInUse =>
+      'This email already has an account. Sign in instead.';
+
+  @override
+  String get errGoogleNotSetUp =>
+      'Google sign-in is not set up for this app yet.';
+
+  @override
+  String get errGoogleFailed => 'Google sign-in did not work. Try again.';
+
+  @override
+  String get errInvalidNumber =>
+      'Check the number: choose the country, then type it without the first 0.';
+
+  @override
+  String get errNotAllowed =>
+      'SMS sign-in is not available for this number yet. Use Google or email for now.';
+
+  @override
+  String get errTooMany => 'Too many tries. Wait a little, then try again.';
+
+  @override
+  String get errWrongCode =>
+      'That code is not right. Check the SMS and try again.';
+
+  @override
+  String get errCodeExpired => 'This code has expired. Tap Resend code.';
+
+  @override
+  String get errNetwork => 'No internet connection. Check it and try again.';
+
+  @override
+  String get errFailed => 'Something went wrong. Try again.';
 }

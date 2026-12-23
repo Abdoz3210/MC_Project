@@ -75,5 +75,74 @@
     }
   },
   "emptyBoard": "Nothing on the board yet. Add a note, something to buy or an event.",
-  "you": "You"
+  "you": "You",
+  "welcomeBack": "Welcome back",
+  "boardTitle": "Family Board",
+  "boardTagline": "Notes, lists and plans for home",
+  "orDivider": "or",
+  "continueGoogle": "Continue with Google",
+  "continuePhone": "Continue with phone number",
+  "newHere": "New here?",
+  "createAccountLink": "Create an account",
+  "showPassword": "Show",
+  "hidePassword": "Hide",
+  "joinTitle": "Join the board",
+  "joinSub": "One account for La Familia\nand the Family Board",
+  "createAccount": "Create account",
+  "yourName": "Your name",
+  "passwordRule": "At least 6 characters. We will email you a link to verify your address.",
+  "haveAccount": "Already have an account?",
+  "phoneTitle": "Your phone number",
+  "phoneSubtitle": "We will send a 6-digit code by SMS to check it is you.",
+  "phoneNumber": "Phone number",
+  "sendCode": "Send code",
+  "phoneHintNumber": "Choose your country, then type the number without the first 0.",
+  "codeTitle": "Enter the code",
+  "sentTo": "Sent to {number}",
+  "@sentTo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "wrongNumber": "Wrong number?",
+  "resendIn": "Resend code in {time}",
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resendCode": "Resend code",
+  "verify": "Verify",
+  "codeHint": "When the SMS arrives, the code is filled in for you.",
+  "lastStepTitle": "One last step",
+  "lastStepSub": "This is how your family will see you on the board.",
+  "addPhoto": "Add a photo (optional)",
+  "status": "Status",
+  "continueButton": "Continue",
+  "signedInWith": "Signed in with {number}",
+  "@signedInWith": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "back": "Back",
+  "errName": "Please write your name.",
+  "errBadEmail": "Enter a valid email address.",
+  "errWeakPassword": "The password needs at least 6 characters.",
+  "errEmailInUse": "This email already has an account. Sign in instead.",
+  "errGoogleNotSetUp": "Google sign-in is not set up for this app yet.",
+  "errGoogleFailed": "Google sign-in did not work. Try again.",
+  "errInvalidNumber": "Check the number: choose the country, then type it without the first 0.",
+  "errNotAllowed": "SMS sign-in is not available for this number yet. Use Google or email for now.",
+  "errTooMany": "Too many tries. Wait a little, then try again.",
+  "errWrongCode": "That code is not right. Check the SMS and try again.",
+  "errCodeExpired": "This code has expired. Tap Resend code.",
+  "errNetwork": "No internet connection. Check it and try again.",
+  "errFailed": "Something went wrong. Try again."
 }

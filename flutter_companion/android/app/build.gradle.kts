@@ -47,3 +47,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// google-services.json is never committed. With it, Google sign-in works; without it the app
+// still builds, and the Google button explains that sign-in is not set up yet.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
