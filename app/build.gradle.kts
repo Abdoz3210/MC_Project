@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -30,6 +32,18 @@ android {
     }
 
     buildTypes {
+        debug {
+            // App Check debug token, so every debug install (emulator or phone) uses the same one
+            // and it only has to be registered once in the Firebase console. Set
+            // appCheckDebugToken=... in local.properties (never committed). Without it, the debug
+            // provider makes a new random token for each fresh install.
+            val localProps = Properties().apply {
+                rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+            }
+            localProps.getProperty("appCheckDebugToken")?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                resValue("string", "firebase_app_check_debug_token", it)
+            }
+        }
         release {
             optimization {
                 enable = true
@@ -44,6 +58,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
     testOptions {
         // android.util.Log (and other framework calls) do nothing in JVM tests instead of throwing.
