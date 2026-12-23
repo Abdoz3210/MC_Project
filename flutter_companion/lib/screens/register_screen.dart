@@ -102,13 +102,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CorkBand(
-              height: circle ? 236 : 190,
+              height: circle ? 262 : 190,
               child: Stack(children: [
                 Center(
                   child: PinnedNote(
                     paper: 2,
                     tilt: 1.5,
-                    circleSize: 180,
+                    circleSize: 212,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Text(t.joinTitle, style: noteTitleStyle(context)),
                       const SizedBox(height: 4),
