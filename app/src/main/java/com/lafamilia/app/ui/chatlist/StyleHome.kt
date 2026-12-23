@@ -1,6 +1,10 @@
 package com.lafamilia.app.ui.chatlist
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.layout.ContentScale
+import com.lafamilia.app.ui.common.rememberChatPhoto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -155,11 +159,16 @@ fun FamilyStrip(
                         .background(bg),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = person.title.trim().firstOrNull()?.uppercase() ?: "?",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = fg
-                    )
+                    val photo = rememberChatPhoto(person.id, isGroup = false)
+                    if (photo != null) {
+                        Image(photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Text(
+                            text = person.title.trim().firstOrNull()?.uppercase() ?: "?",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = fg
+                        )
+                    }
                 }
                 Text(
                     text = person.title,

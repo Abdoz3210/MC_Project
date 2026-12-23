@@ -1,6 +1,10 @@
 package com.lafamilia.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lafamilia.app.push.OpenChat
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -34,6 +38,16 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         navController.navigate(Screen.ChatList.route) {
             popUpTo(Screen.Login.route) { inclusive = true }
         }
+    }
+
+    // A tapped notification opens its chat (once signed in).
+    val requested by OpenChat.requested.collectAsStateWithLifecycle()
+    LaunchedEffect(requested) {
+        val id = requested ?: return@LaunchedEffect
+        if (AppGraph.authRepository.isSignedIn) {
+            navController.navigate(Screen.Chat.createRoute(id)) { launchSingleTop = true }
+        }
+        OpenChat.requested.value = null
     }
 
     NavHost(navController = navController, startDestination = startDestination) {

@@ -40,6 +40,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lafamilia.app.R
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.lafamilia.app.ui.common.MediaIcons
+import com.lafamilia.app.ui.common.PhotoChoice
+import com.lafamilia.app.ui.common.PhotoSourceSheet
+import com.lafamilia.app.ui.common.rememberDecoded
+import com.lafamilia.app.ui.common.rememberPhotoPicker
+import com.lafamilia.app.util.ImageShrink
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.lafamilia.app.ui.theme.LocalStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,6 +69,29 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var choosing by remember { mutableStateOf(false) }
+    val picker = rememberPhotoPicker { uri ->
+        viewModel.usePhoto {
+            withContext(Dispatchers.Default) {
+                ImageShrink.load(context, uri, ImageShrink.AVATAR_SIDE * 2)?.let {
+                    ImageShrink.jpeg(ImageShrink.squareCrop(it, ImageShrink.AVATAR_SIDE), ImageShrink.AVATAR_MAX_BYTES)
+                }
+            }
+        }
+    }
+    if (choosing) {
+        PhotoSourceSheet(
+            title = stringResource(R.string.profile_photo),
+            choices = listOfNotNull(
+                PhotoChoice(MediaIcons.Camera, stringResource(R.string.photo_take), picker::takePhoto),
+                PhotoChoice(MediaIcons.Gallery, stringResource(R.string.photo_choose), picker::chooseFromGallery),
+                if (state.photo != null) PhotoChoice(MediaIcons.Trash, stringResource(R.string.photo_remove), viewModel::removePhoto, danger = true) else null
+            ),
+            hint = stringResource(R.string.profile_photo_hint),
+            onDismiss = { choosing = false }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -75,7 +117,19 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Avatar(name = state.name)
+            Avatar(
+                name = state.name,
+                photo = rememberDecoded(state.photo),
+                busy = state.photoBusy,
+                onChange = { choosing = true }
+            )
+            if (state.photoFailed) {
+                Text(
+                    stringResource(R.string.profile_photo_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
@@ -140,10 +194,7 @@ fun ProfileScreen(
             }
 
             OutlinedButton(
-                onClick = {
-                    viewModel.signOut()
-                    onSignedOut()
-                },
+                onClick = { viewModel.signOut(onSignedOut) },
                 shape = RoundedCornerShape(LocalStyle.current.corner),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth().height(52.dp)
@@ -154,24 +205,45 @@ fun ProfileScreen(
     }
 }
 
-/** A round badge with the first letter of the name. */
+/**
+ * My photo (or my initial) in a ring of the style's main colour, like a framed photo on the
+ * wall, with a round camera button on its corner to change it.
+ */
 @Composable
-private fun Avatar(name: String) {
+private fun Avatar(name: String, photo: ImageBitmap?, busy: Boolean, onChange: () -> Unit) {
     val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
-    // A terracotta ring with a little gap around the initial, like a framed photo on the wall.
-    Box(
-        modifier = Modifier
-            .size(120.dp)
-            .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
-            .padding(7.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = initial,
-            style = MaterialTheme.typography.displayMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+    val change = stringResource(R.string.profile_change_photo)
+    Box(Modifier.size(140.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                .padding(7.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .clickable(onClickLabel = change, onClick = onChange),
+            contentAlignment = Alignment.Center
+        ) {
+            if (photo != null) {
+                Image(photo, contentDescription = stringResource(R.string.profile_photo), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(
+                    text = initial,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            if (busy) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        }
+        FilledIconButton(
+            onClick = onChange,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(48.dp)
+                .border(3.dp, MaterialTheme.colorScheme.background, CircleShape),
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary)
+        ) {
+            Icon(MediaIcons.Camera, contentDescription = change, modifier = Modifier.size(22.dp))
+        }
     }
 }

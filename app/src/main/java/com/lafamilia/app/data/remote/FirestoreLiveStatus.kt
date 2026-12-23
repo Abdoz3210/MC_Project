@@ -5,7 +5,9 @@ import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.lafamilia.app.domain.ActivityRules
 import com.lafamilia.app.domain.LiveStatus
+import com.lafamilia.app.domain.MemberActivity
 import com.lafamilia.app.domain.Presence
 import com.lafamilia.app.domain.PresenceRules
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +31,8 @@ import kotlinx.coroutines.launch
  *
  *  - users/{uid}: `presence` ("online" / "away") and `lastSeen` (ms). Written when the app comes
  *    to the front or goes to the background, plus a heartbeat every minute while it is open.
- *  - conversations/{id}: map `typing` of uid -> ms of the last key press; removed when done.
+ *  - conversations/{id}: map `typing` of uid -> ms of the last key press, and `recording` of
+ *    uid -> ms refreshed while the mic is held; each entry is removed when done.
  *
  * Readers turn the timestamps into a state with PresenceRules, re-checking every few seconds so
  * an old "typing" or "online" fades out even if the other phone lost its connection.
@@ -43,6 +46,7 @@ class FirestoreLiveStatus(
 
     private var heartbeat: Job? = null
     private val lastTypingSent = mutableMapOf<String, Long>()
+    private val recordingJobs = mutableMapOf<String, Job>()
 
     override fun setInForeground(foreground: Boolean) {
         heartbeat?.cancel()
@@ -96,13 +100,41 @@ class FirestoreLiveStatus(
             }
             .distinctUntilChanged()
 
-    override fun observeOtherTyping(conversationId: String): Flow<Boolean> =
+    override fun observeActivity(conversationId: String): Flow<List<MemberActivity>> =
         combine(documentFlow(conversation(conversationId).path), ticker(TYPING_RECHECK_MS)) { doc, _ ->
-            val me = currentUserId()
-            val typing = doc?.get(TYPING) as? Map<*, *>
-            val latest = typing?.filterKeys { it != me }?.values?.mapNotNull { (it as? Number)?.toLong() }?.maxOrNull()
-            PresenceRules.isTyping(latest, clock())
+            ActivityRules.active(
+                typing = doc.timeMap(TYPING),
+                recording = doc.timeMap(RECORDING),
+                names = (doc?.get(MEMBER_NAMES) as? Map<*, *>).orEmpty()
+                    .mapNotNull { (k, v) -> (k as? String)?.let { it to (v as? String).orEmpty() } }.toMap(),
+                me = currentUserId(),
+                now = clock()
+            )
         }.distinctUntilChanged()
+
+    override fun setRecording(conversationId: String, recording: Boolean) {
+        val uid = currentUserId()
+        if (uid.isEmpty()) return
+        synchronized(recordingJobs) {
+            recordingJobs.remove(conversationId)?.cancel()
+            if (recording) {
+                // Keep refreshing while the mic is held, so the others do not see it fade out.
+                recordingJobs[conversationId] = scope.launch {
+                    while (isActive) {
+                        conversation(conversationId).update(FieldPath.of(RECORDING, uid), clock())
+                        delay(ActivityRules.RECORDING_REFRESH_MS)
+                    }
+                }
+            }
+        }
+        if (!recording) conversation(conversationId).update(FieldPath.of(RECORDING, uid), FieldValue.delete())
+    }
+
+    /** A map such as `typing` (uid -> ms) with anything that is not a time left out. */
+    private fun DocumentSnapshot?.timeMap(field: String): Map<String, Long> =
+        (this?.get(field) as? Map<*, *>).orEmpty()
+            .mapNotNull { (k, v) -> (k as? String)?.let { id -> (v as? Number)?.toLong()?.let { id to it } } }
+            .toMap()
 
     /** The other person of a one-to-one chat. Groups have no single dot, so null. */
     private fun otherMember(doc: DocumentSnapshot?): String? {
@@ -133,6 +165,8 @@ class FirestoreLiveStatus(
         const val PRESENCE = "presence"
         const val LAST_SEEN = "lastSeen"
         const val TYPING = "typing"
+        const val RECORDING = "recording"
+        const val MEMBER_NAMES = "memberNames"
         const val TYPING_RECHECK_MS = 1_000L
         const val PRESENCE_RECHECK_MS = 30_000L
     }

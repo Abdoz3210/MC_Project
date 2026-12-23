@@ -2,7 +2,9 @@ package com.lafamilia.app.data
 
 import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.Conversation
+import com.lafamilia.app.domain.MediaInfo
 import com.lafamilia.app.domain.Message
+import com.lafamilia.app.domain.MessageKind
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.domain.User
 import kotlinx.coroutines.flow.Flow
@@ -67,6 +69,27 @@ class InMemoryChatRepository(
         messages.update { it + (message.conversationId to it[message.conversationId].orEmpty() + message) }
     }
 
+    override suspend fun sendMedia(conversationId: String, kind: MessageKind, bytes: ByteArray, media: MediaInfo, caption: String) {
+        val message = Message(
+            id = UUID.randomUUID().toString(),
+            conversationId = conversationId,
+            senderId = ME,
+            body = caption,
+            status = MessageStatus.SENT,
+            createdAt = clock(),
+            kind = kind,
+            media = media.copy(mediaId = UUID.randomUUID().toString())
+        )
+        messages.update { map -> map + (conversationId to map[conversationId].orEmpty() + message) }
+        conversations.update { list ->
+            list.map {
+                if (it.id == conversationId) it.copy(lastMessageText = caption, lastMessageAt = message.createdAt, lastMessageKind = kind) else it
+            }
+        }
+    }
+
+    override suspend fun loadMedia(message: Message): String? = message.media?.localPath
+
     override suspend fun sendMessage(conversationId: String, body: String) {
         val message = Message(
             id = UUID.randomUUID().toString(),
@@ -85,7 +108,7 @@ class InMemoryChatRepository(
     }
 
     override suspend fun editMessage(message: Message, newBody: String) {
-        replaceMessage(message.id) { it.copy(body = newBody) }
+        replaceMessage(message.id) { it.copy(body = newBody, editedAt = System.currentTimeMillis()) }
     }
 
     override suspend fun deleteMessage(message: Message) {

@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.group
 
+import com.lafamilia.app.ui.common.rememberUserPhoto
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -300,7 +301,7 @@ private fun MemberRow(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Avatar(member.name)
+            Avatar(member.name, photo = rememberUserPhoto(member.id))
             Spacer(Modifier.width(12.dp))
             Text(
                 text = if (isYou) stringResource(R.string.group_you) else member.name,
@@ -447,7 +448,7 @@ private fun AddMembersDialog(add: AddMembersState, viewModel: GroupInfoViewModel
                                 modifier = Modifier.fillMaxWidth().clickable { viewModel.toggleAddPick(user) }.padding(vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Avatar(user.name)
+                                Avatar(user.name, photo = rememberUserPhoto(user.id))
                                 Spacer(Modifier.width(12.dp))
                                 Text(user.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                                 Checkbox(checked = picked, onCheckedChange = null)

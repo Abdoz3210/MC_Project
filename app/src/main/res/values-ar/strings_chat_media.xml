@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_edited">معدّلة</string>
+    <string name="a11y_edited">تم تعديلها</string>
+    <string name="activity_typing">يكتب…</string>
+    <string name="activity_recording">يسجّل…</string>
+    <string name="activity_typing_one">%1$s يكتب…</string>
+    <string name="activity_typing_two">%1$s و%2$s يكتبان…</string>
+    <plurals name="activity_typing_many">
+        <item quantity="zero">%1$s يكتب…</item>
+        <item quantity="one">%1$s وشخص آخر يكتبون…</item>
+        <item quantity="two">%1$s وشخصان آخران يكتبون…</item>
+        <item quantity="few">%1$s و%2$d آخرين يكتبون…</item>
+        <item quantity="many">%1$s و%2$d آخرًا يكتبون…</item>
+        <item quantity="other">%1$s و%2$d آخر يكتبون…</item>
+    </plurals>
+    <string name="activity_recording_one">%1$s يسجّل…</string>
+    <string name="activity_recording_two">%1$s و%2$s يسجّلان…</string>
+    <plurals name="activity_recording_many">
+        <item quantity="zero">%1$s يسجّل…</item>
+        <item quantity="one">%1$s وشخص آخر يسجّلون…</item>
+        <item quantity="two">%1$s وشخصان آخران يسجّلون…</item>
+        <item quantity="few">%1$s و%2$d آخرين يسجّلون…</item>
+        <item quantity="many">%1$s و%2$d آخرًا يسجّلون…</item>
+        <item quantity="other">%1$s و%2$d آخر يسجّلون…</item>
+    </plurals>
+    <string name="profile_photo">صورة الملف الشخصي</string>
+    <string name="profile_change_photo">تغيير الصورة</string>
+    <string name="photo_take">التقاط صورة</string>
+    <string name="photo_choose">اختيار من المعرض</string>
+    <string name="photo_remove">إزالة الصورة</string>
+    <string name="profile_photo_hint">يرى كل من في محادثاتك هذه الصورة.</string>
+    <string name="profile_photo_failed">تعذّر استخدام الصورة. جرّب صورة أخرى.</string>
+    <string name="notify_channel">الرسائل</string>
+    <string name="notify_channel_hint">الرسائل الجديدة من عائلتك وأصدقائك</string>
+    <string name="notify_reply">رد</string>
+    <string name="notify_reply_hint">اكتب ردًا</string>
+    <string name="notify_mark_read">تعليم كمقروءة</string>
+    <string name="notify_photo">صورة</string>
+    <string name="notify_voice">رسالة صوتية · %1$s</string>
+    <string name="photo_send">إرسال صورة</string>
+    <string name="photo_send_hint">تُصغَّر الصور قبل إرسالها لتصل بسرعة.</string>
+    <string name="photo_open">فتح الصورة</string>
+    <string name="photo_failed">تعذّرت قراءة هذه الصورة.</string>
+    <string name="chat_preview_voice">رسالة صوتية</string>
+    <string name="voice_play">تشغيل الرسالة الصوتية</string>
+    <string name="voice_pause">إيقاف مؤقت</string>
+    <string name="voice_note_a11y">رسالة صوتية، %1$s</string>
+    <string name="voice_hold_to_record">اضغط مطولًا لتسجيل رسالة صوتية</string>
+    <string name="voice_release_to_send">جارٍ التسجيل. ارفع إصبعك للإرسال</string>
+    <string name="voice_slide_to_cancel">اسحب للإلغاء ›</string>
+    <string name="voice_need_mic">يحتاج لا فاميليا إلى الميكروفون لتسجيل الرسائل الصوتية.</string>
+</resources>

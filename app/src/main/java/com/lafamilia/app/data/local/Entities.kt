@@ -22,7 +22,9 @@ data class ConversationEntity(
     @ColumnInfo(defaultValue = "") val createdBy: String = "",
     @ColumnInfo(defaultValue = "0") val createdAt: Long = 0L,
     @ColumnInfo(defaultValue = "0") val onlyAdminsEdit: Boolean = false,
-    @ColumnInfo(defaultValue = "0") val onlyAdminsSend: Boolean = false
+    @ColumnInfo(defaultValue = "0") val onlyAdminsSend: Boolean = false,
+    /** Version 5: TEXT, PHOTO or VOICE, so the list can say "Photo" in the reader's language. */
+    @ColumnInfo(defaultValue = "TEXT") val lastMessageKind: String = "TEXT"
 )
 
 /** One row per message. [status] stores a MessageStatus name, e.g. "QUEUED". */
@@ -35,7 +37,18 @@ data class MessageEntity(
     val status: String,
     val createdAt: Long,
     /** A group notice, stored with GroupEventCodec; null for a normal message (version 4). */
-    val event: String? = null
+    val event: String? = null,
+    /** Version 5: edits, photos and voice notes. */
+    val editedAt: Long? = null,
+    @ColumnInfo(defaultValue = "TEXT") val kind: String = "TEXT",
+    val mediaId: String? = null,
+    @ColumnInfo(defaultValue = "0") val mediaDurationMs: Long = 0,
+    @ColumnInfo(defaultValue = "0") val mediaWidth: Int = 0,
+    @ColumnInfo(defaultValue = "0") val mediaHeight: Int = 0,
+    /** Waveform bars as "12,40,77"; empty for photos. */
+    @ColumnInfo(defaultValue = "") val waveform: String = "",
+    /** Where the downloaded or recorded file sits on this phone. */
+    val localPath: String? = null
 )
 
 /** Who is in a conversation, with the name shown on their messages in a group (database version 3). */

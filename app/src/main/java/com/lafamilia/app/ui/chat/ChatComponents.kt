@@ -30,7 +30,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.ImageBitmap
+import com.lafamilia.app.domain.ActivitySummary
 import com.lafamilia.app.domain.Presence
+import com.lafamilia.app.ui.common.ActivityLine
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.ui.common.presenceLabel
 import com.lafamilia.app.R
@@ -38,6 +41,7 @@ import com.lafamilia.app.domain.GroupEvent
 import com.lafamilia.app.domain.GroupEventCodec
 import com.lafamilia.app.domain.GroupEventType
 import com.lafamilia.app.domain.Message
+import com.lafamilia.app.domain.MessageKind
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.util.TimeFormat
 
@@ -72,7 +76,9 @@ internal fun MessageBubble(
     message: Message,
     mine: Boolean,
     onLongClick: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    loadMedia: suspend (Message) -> String? = { it.media?.localPath },
+    onOpenPhoto: (String) -> Unit = {}
 ) {
     message.event?.let { event ->
         GroupNotice(event)
@@ -115,11 +121,24 @@ internal fun MessageBubble(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Text(text = message.body, style = MaterialTheme.typography.bodyLarge)
+                when (message.kind) {
+                    MessageKind.PHOTO -> PhotoContent(message, loadMedia, onOpenPhoto)
+                    MessageKind.VOICE -> VoiceContent(message, loadMedia, mine)
+                    MessageKind.TEXT -> Unit
+                }
+                if (message.body.isNotBlank() || message.kind == MessageKind.TEXT) {
+                    Text(
+                        text = message.body,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = if (message.kind == MessageKind.PHOTO) Modifier.padding(top = 6.dp).widthIn(max = 240.dp) else Modifier
+                    )
+                }
                 Row(
                     modifier = Modifier.align(Alignment.End),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (message.editedAt != null) EditedLabel(color = content)
                     Text(
                         text = TimeFormat.chatTime(message.createdAt),
                         style = MaterialTheme.typography.labelSmall
@@ -232,10 +251,17 @@ private fun noticeText(event: GroupEvent): String {
  * In a group the second line lists the members instead.
  */
 @Composable
-internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, members: String? = null, isGroup: Boolean = false) {
+internal fun ChatTitle(
+    title: String,
+    presence: Presence?,
+    activity: ActivitySummary?,
+    members: String? = null,
+    isGroup: Boolean = false,
+    photo: ImageBitmap? = null
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
     // Same avatar as in the chat list. The presence dot is shown next to the status text instead.
-    Avatar(title, Modifier.size(40.dp), isGroup = isGroup)
+    Avatar(title, Modifier.size(40.dp), isGroup = isGroup, photo = photo)
     Spacer(Modifier.width(12.dp))
     Column {
         Text(
@@ -245,22 +271,25 @@ internal fun ChatTitle(title: String, presence: Presence?, typing: Boolean, memb
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        if (activity != null) {
+            ActivityLine(activity, isGroup, MaterialTheme.typography.labelMedium)
+            return@Column
+        }
         val subtitle = when {
-            typing -> stringResource(R.string.presence_typing)
             presence != null -> stringResource(presenceLabel(presence))
             !members.isNullOrBlank() -> members
             else -> null
         }
         if (subtitle != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!typing && presence != null) {
+                if (presence != null) {
                     PresenceDot(presence)
                     Spacer(Modifier.width(6.dp))
                 }
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (typing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }

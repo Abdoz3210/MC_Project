@@ -18,6 +18,15 @@ import com.lafamilia.app.data.settings.SettingsRepository
 import com.lafamilia.app.data.settings.ThemeMode
 import com.lafamilia.app.navigation.AppNavHost
 import com.lafamilia.app.ui.theme.LaFamiliaTheme
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 
 /**
  * The root of the UI. It reads the saved settings from DataStore and applies
@@ -37,6 +46,19 @@ fun AppRoot() {
     }
 
     val settings = saved ?: return
+
+    // Android 13+: ask once to show message notifications, while they are switched on in Settings.
+    if (settings.notificationsEnabled && Build.VERSION.SDK_INT >= 33) {
+        var asked by rememberSaveable { mutableStateOf(false) }
+        val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        LaunchedEffect(asked) {
+            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (!asked && !granted) {
+                asked = true
+                ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
 
     val darkTheme = when (settings.theme) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()

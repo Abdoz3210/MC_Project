@@ -1,5 +1,6 @@
 package com.lafamilia.app.ui.chatlist
 
+import com.lafamilia.app.domain.ActivityRules
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -167,9 +168,12 @@ fun ChatListScreen(
                     items(visible, key = { it.id }) { conversation ->
                         val presence by remember(conversation.id) { viewModel.presenceOf(conversation.id) }
                             .collectAsStateWithLifecycle(initialValue = null)
+                        val activity by remember(conversation.id) { viewModel.activityOf(conversation.id) }
+                            .collectAsStateWithLifecycle(initialValue = emptyList())
                         ConversationRow(
                             conversation = conversation,
                             presence = presence,
+                            activity = ActivityRules.summary(activity),
                             onClick = { onOpenChat(conversation.id) },
                             onLongClick = { viewModel.openMenu(conversation) },
                             menuOpen = state.menuFor?.id == conversation.id,

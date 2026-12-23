@@ -66,7 +66,15 @@ import androidx.compose.ui.unit.dp
 import com.lafamilia.app.R
 import com.lafamilia.app.domain.Conversation
 import com.lafamilia.app.domain.User
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import com.lafamilia.app.ui.common.rememberChatPhoto
+import com.lafamilia.app.ui.common.rememberUserPhoto
+import com.lafamilia.app.domain.ActivitySummary
+import com.lafamilia.app.domain.MessageKind
 import com.lafamilia.app.domain.Presence
+import com.lafamilia.app.ui.common.ActivityLine
 import com.lafamilia.app.ui.common.PresenceDot
 import com.lafamilia.app.util.TimeFormat
 import com.lafamilia.app.ui.theme.LocalStyle
@@ -79,7 +87,13 @@ import androidx.compose.ui.geometry.Offset
  * A group gets two people instead of a letter, and no dot.
  */
 @Composable
-internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Presence? = null, isGroup: Boolean = false) {
+internal fun Avatar(
+    name: String,
+    modifier: Modifier = Modifier,
+    presence: Presence? = null,
+    isGroup: Boolean = false,
+    photo: ImageBitmap? = null
+) {
     val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
     if (isGroup) {
         GroupAvatar(modifier)
@@ -93,11 +107,15 @@ internal fun Avatar(name: String, modifier: Modifier = Modifier, presence: Prese
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = initial,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
+            if (photo != null) {
+                Image(photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(
+                    text = initial,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
         if (presence != null) {
             PresenceDot(presence, Modifier.align(Alignment.BottomEnd))
@@ -163,10 +181,17 @@ internal fun ConversationRow(
     onLongClick: () -> Unit,
     menuOpen: Boolean = false,
     menu: ConversationMenuActions? = null,
-    presence: Presence? = null
+    presence: Presence? = null,
+    activity: ActivitySummary? = null
 ) {
     val placeholder = stringResource(R.string.chatlist_no_messages)
-    val preview = conversation.lastMessageText.ifBlank { placeholder }
+    val photo = stringResource(R.string.notify_photo)
+    val voice = stringResource(R.string.chat_preview_voice)
+    val preview = when (conversation.lastMessageKind) {
+        MessageKind.PHOTO -> if (conversation.lastMessageText.isBlank()) photo else "$photo · ${conversation.lastMessageText}"
+        MessageKind.VOICE -> voice
+        MessageKind.TEXT -> conversation.lastMessageText.ifBlank { placeholder }
+    }
     val hasUnread = conversation.unreadCount > 0
 
     // Bayt and Circle show each chat as a soft card; Nile and Ink as flat rows with a hairline between them.
@@ -190,7 +215,12 @@ internal fun ConversationRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Avatar(conversation.title, presence = presence, isGroup = conversation.isGroup)
+            Avatar(
+                conversation.title,
+                presence = presence,
+                isGroup = conversation.isGroup,
+                photo = rememberChatPhoto(conversation.id, conversation.isGroup)
+            )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -220,13 +250,17 @@ internal fun ConversationRow(
                         )
                     }
                 }
-                Text(
-                    text = preview,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (activity != null) {
+                    ActivityLine(activity, conversation.isGroup, MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text(
+                        text = preview,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -451,7 +485,7 @@ internal fun NewChatDialog(
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Avatar(user.name)
+                            Avatar(user.name, photo = rememberUserPhoto(user.id))
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(user.name, style = MaterialTheme.typography.titleMedium)

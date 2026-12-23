@@ -27,7 +27,10 @@ import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.Conversation
 import com.lafamilia.app.domain.GroupEvent
 import com.lafamilia.app.domain.GroupEventType
+import com.lafamilia.app.domain.MediaInfo
 import com.lafamilia.app.domain.Message
+import com.lafamilia.app.domain.MessageKind
+import com.lafamilia.app.data.remote.MediaFiles
 import com.lafamilia.app.domain.MessageStatus
 import com.lafamilia.app.domain.User
 import com.lafamilia.app.util.await
@@ -56,7 +59,8 @@ class RoomChatRepository(
     private val sync: FirestoreSync,
     private val workManager: WorkManager,
     private val prefs: SharedPreferences,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val mediaFiles: MediaFiles? = null
 ) : ChatRepository {
 
     private val conversationDao = database.conversationDao()
@@ -184,16 +188,47 @@ class RoomChatRepository(
         enqueueDelivery(message.id)
     }
 
+    override suspend fun sendMedia(conversationId: String, kind: MessageKind, bytes: ByteArray, media: MediaInfo, caption: String) {
+        val store = mediaFiles ?: return
+        val mediaId = UUID.randomUUID().toString()
+        // Kept on this phone first: it shows straight away and is sent when online (also after a restart).
+        val file = store.fileFor(mediaId, kind.name).apply { writeBytes(bytes) }
+        val message = Message(
+            id = UUID.randomUUID().toString(),
+            conversationId = conversationId,
+            senderId = currentUserId,
+            body = caption,
+            status = MessageStatus.QUEUED,
+            createdAt = System.currentTimeMillis(),
+            kind = kind,
+            media = media.copy(mediaId = mediaId, localPath = file.absolutePath)
+        )
+        messageDao.upsert(message.toEntity())
+        conversationDao.updateLast(conversationId, caption, message.createdAt, kind.name)
+        enqueueDelivery(message.id)
+    }
+
+    override suspend fun loadMedia(message: Message): String? {
+        val media = message.media ?: return null
+        return mediaFiles?.load(message.id, message.conversationId, media.mediaId, message.kind.name, media.localPath)?.absolutePath
+    }
+
     override suspend fun editMessage(message: Message, newBody: String) {
-        messageDao.setBody(message.id, newBody)
+        val editedAt = System.currentTimeMillis()
+        messageDao.setEdited(message.id, newBody, editedAt)
         // Best effort: Firestore applies it as soon as the phone is online.
         firestore.collection(MessageSender.CONVERSATIONS).document(message.conversationId)
             .collection(MessageSender.MESSAGES).document(message.id)
-            .update("body", newBody)
+            .update(mapOf("body" to newBody, MessageSender.EDITED_AT to editedAt))
     }
 
     override suspend fun deleteMessage(message: Message) {
         messageDao.delete(message.id)
+        message.media?.let { media ->
+            media.localPath?.let { java.io.File(it).delete() }
+            firestore.collection(MessageSender.CONVERSATIONS).document(message.conversationId)
+                .collection(MediaFiles.MEDIA).document(media.mediaId).delete()
+        }
         firestore.collection(MessageSender.CONVERSATIONS).document(message.conversationId)
             .collection(MessageSender.MESSAGES).document(message.id)
             .delete()

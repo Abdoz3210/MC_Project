@@ -14,7 +14,11 @@ import com.lafamilia.app.data.remote.FirestoreBoardFeed
 import com.lafamilia.app.data.remote.FirestoreLiveStatus
 import com.lafamilia.app.data.remote.FirestoreSync
 import com.lafamilia.app.data.remote.MessageSender
+import com.lafamilia.app.data.remote.FirestoreAvatars
+import com.lafamilia.app.data.remote.MediaFiles
+import com.lafamilia.app.domain.Avatars
 import com.lafamilia.app.domain.BoardFeed
+import com.lafamilia.app.domain.NoAvatars
 import com.lafamilia.app.domain.ChatRepository
 import com.lafamilia.app.domain.GroupRepository
 import com.lafamilia.app.domain.LiveStatus
@@ -25,6 +29,9 @@ import com.lafamilia.app.domain.SyncStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import com.lafamilia.app.push.NotifyClient
+import com.lafamilia.app.push.PushTokens
 
 /**
  * Builds and holds the shared objects. Screens ask it for a repository and never
@@ -52,6 +59,10 @@ object AppGraph {
     var groupRepository: GroupRepository = NoGroups
         private set
 
+    /** Profile photos. Nobody has one until init() sets the real store. */
+    var avatars: Avatars = NoAvatars
+        private set
+
     /** Family board items for the notes on top of the chat list. Empty until init() sets the real one. */
     var boardFeed: BoardFeed = NoBoard
         private set
@@ -65,14 +76,20 @@ object AppGraph {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
             .build()
-        messageSender = MessageSender(database, firestore)
+        val mediaFiles = MediaFiles(firestore, database, java.io.File(app.filesDir, "media"))
+        messageSender = MessageSender(database, firestore, mediaFiles, NotifyClient::messageSent)
         val sync = FirestoreSync(database, firestore, scope, syncStatus)
         syncStatus.onRetry { sync.restart() }
         liveStatus = FirestoreLiveStatus(firestore, { authRepository.userId }, scope)
         boardFeed = FirestoreBoardFeed(firestore) { authRepository.userId }
         groupRepository = RoomGroupRepository(database, firestore, authRepository)
+        // This phone's push address follows whoever is signed in.
+        com.google.firebase.auth.FirebaseAuth.getInstance().addAuthStateListener { auth ->
+            auth.currentUser?.uid?.let { uid -> scope.launch { PushTokens.register(uid) } }
+        }
+        avatars = FirestoreAvatars(firestore, database, java.io.File(app.filesDir, "avatars"), { authRepository.userId }, scope)
         chatRepository = RoomChatRepository(
             database = database,
             firestore = firestore,
@@ -80,7 +97,8 @@ object AppGraph {
             sync = sync,
             workManager = WorkManager.getInstance(app),
             prefs = app.getSharedPreferences("lafamilia_sync", Context.MODE_PRIVATE),
-            scope = scope
+            scope = scope,
+            mediaFiles = mediaFiles
         )
     }
 }

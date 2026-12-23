@@ -51,8 +51,8 @@ interface ConversationDao {
     @Query("UPDATE conversations SET unreadCount = unreadCount + :amount WHERE id = :id")
     suspend fun addUnread(id: String, amount: Int)
 
-    @Query("UPDATE conversations SET lastMessageText = :text, lastMessageAt = :at WHERE id = :id")
-    suspend fun updateLast(id: String, text: String, at: Long)
+    @Query("UPDATE conversations SET lastMessageText = :text, lastMessageAt = :at, lastMessageKind = :kind WHERE id = :id")
+    suspend fun updateLast(id: String, text: String, at: Long, kind: String = "TEXT")
 
     @Query("DELETE FROM conversations WHERE id = :id")
     suspend fun delete(id: String)
@@ -92,6 +92,14 @@ interface MessageDao {
 
     @Query("UPDATE messages SET body = :body WHERE id = :id")
     suspend fun setBody(id: String, body: String)
+
+    /** Where a downloaded or recorded photo / voice note is kept on this phone. */
+    @Query("UPDATE messages SET localPath = :path WHERE id = :id")
+    suspend fun setLocalPath(id: String, path: String)
+
+    /** New text plus the time it was changed, so the bubble can say "edited". */
+    @Query("UPDATE messages SET body = :body, editedAt = :editedAt WHERE id = :id")
+    suspend fun setEdited(id: String, body: String, editedAt: Long?)
 
     @Query("DELETE FROM messages WHERE id = :id")
     suspend fun delete(id: String)
