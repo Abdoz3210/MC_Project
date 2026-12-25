@@ -5,12 +5,18 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,10 +26,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.lafamilia.app.agent.ChatAiTools
+import com.lafamilia.app.data.local.ReplyReference
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,7 +93,17 @@ internal fun MessageBubble(
     onLongClick: () -> Unit,
     onRetry: () -> Unit,
     loadMedia: suspend (Message) -> String? = { it.media?.localPath },
-    onOpenPhoto: (String) -> Unit = {}
+    onOpenPhoto: (String) -> Unit = {},
+    onReply: () -> Unit = {},
+    replyTo: ReplyReference? = null,
+    reactions: List<Pair<String, Int>> = emptyList(),
+    onToggleReaction: (String) -> Unit = {},
+    translation: String? = null,
+    isTranslating: Boolean = false,
+    onDismissTranslation: () -> Unit = {},
+    transcription: String? = null,
+    isTranscribing: Boolean = false,
+    onTranscribeVoice: () -> Unit = {}
 ) {
     message.event?.let { event ->
         GroupNotice(event)
@@ -88,10 +113,27 @@ internal fun MessageBubble(
     val container = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val content = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     val failed = message.status == MessageStatus.FAILED
+    var dragOffset by remember(message.id) { mutableFloatStateOf(0f) }
+    val animatedOffset by animateFloatAsState(targetValue = dragOffset, label = "swipeReply")
 
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .offset { IntOffset(animatedOffset.roundToInt(), 0) }
+            .pointerInput(message.id) {
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        if (dragOffset > 72f) onReply()
+                        dragOffset = 0f
+                    },
+                    onDragCancel = { dragOffset = 0f },
+                    onHorizontalDrag = { _, dragAmount ->
+                        dragOffset = (dragOffset + dragAmount).coerceIn(0f, 110f)
+                    }
+                )
+            },
+        horizontalAlignment = if (mine) Alignment.End else Alignment.Start
     ) {
         Surface(
             color = container,
@@ -121,9 +163,53 @@ internal fun MessageBubble(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
+                // Quoted reply preview if this message replied to another message.
+                if (replyTo != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+                    ) {
+                        Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            Text(
+                                text = replyTo.senderName,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = replyTo.snippet,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
                 when (message.kind) {
                     MessageKind.PHOTO -> PhotoContent(message, loadMedia, onOpenPhoto)
-                    MessageKind.VOICE -> VoiceContent(message, loadMedia, mine)
+                    MessageKind.VOICE -> {
+                        VoiceContent(message, loadMedia, mine)
+                        if (transcription != null) {
+                            Text(
+                                text = transcription,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = content.copy(alpha = 0.85f),
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        } else if (isTranscribing) {
+                            Text(
+                                text = stringResource(R.string.ai_transcribing_voice),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        } else {
+                            TextButton(onClick = onTranscribeVoice) {
+                                Text(stringResource(R.string.ai_transcribe_voice), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
                     MessageKind.TEXT -> Unit
                 }
                 if (message.body.isNotBlank() || message.kind == MessageKind.TEXT) {
@@ -132,6 +218,30 @@ internal fun MessageBubble(
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = if (message.kind == MessageKind.PHOTO) Modifier.padding(top = 6.dp).widthIn(max = 240.dp) else Modifier
                     )
+                }
+                // Inline AI translation (Arabic <-> English)
+                if (isTranslating) {
+                    Text(
+                        text = stringResource(R.string.ai_translating),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                } else if (translation != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.padding(top = 6.dp).clickable(onClick = onDismissTranslation)
+                    ) {
+                        Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            Text(
+                                text = stringResource(R.string.ai_translation_label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(text = translation, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
                 Row(
                     modifier = Modifier.align(Alignment.End),
@@ -167,13 +277,39 @@ internal fun MessageBubble(
                 }
             }
         }
+        // Emoji reaction pills below the bubble
+        if (reactions.isNotEmpty()) {
+            Row(
+                modifier = Modifier.padding(top = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                reactions.forEach { (emoji, count) ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        tonalElevation = 1.dp,
+                        modifier = Modifier.clickable { onToggleReaction(emoji) }
+                    ) {
+                        Text(
+                            text = if (count > 1) "$emoji $count" else emoji,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
-/** Menu shown after a long press on one of your own messages. */
+/** Menu shown after a long press on a message (quick emoji reactions, reply, translate, edit, delete). */
 @Composable
 internal fun MessageActionsDialog(
     canModify: Boolean,
+    canTranslate: Boolean = false,
+    onReact: (String) -> Unit = {},
+    onReply: () -> Unit = {},
+    onTranslate: () -> Unit = {},
     onAddToBoard: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -184,6 +320,23 @@ internal fun MessageActionsDialog(
         title = { Text(stringResource(R.string.chat_message_actions)) },
         text = {
             Column {
+                // Quick emoji reaction bar
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    ChatAiTools.QUICK_REACTIONS.forEach { emoji ->
+                        Text(
+                            text = emoji,
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.clickable { onReact(emoji) }.padding(4.dp)
+                        )
+                    }
+                }
+                TextButton(onClick = onReply) { Text(stringResource(R.string.chat_reply)) }
+                if (canTranslate) {
+                    TextButton(onClick = onTranslate) { Text(stringResource(R.string.ai_translate)) }
+                }
                 // Any message can go to the family board; only your own can be edited or deleted.
                 TextButton(onClick = onAddToBoard) { Text(stringResource(R.string.board_add_message)) }
                 if (canModify) {

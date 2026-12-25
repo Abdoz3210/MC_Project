@@ -5,7 +5,9 @@ import androidx.room.Room
 import androidx.work.WorkManager
 import com.google.firebase.firestore.FirebaseFirestore
 import com.lafamilia.app.agent.ChatAgent
+import com.lafamilia.app.agent.ChatAiTools
 import com.lafamilia.app.agent.FirebaseLlmClient
+import com.lafamilia.app.data.local.MessageExtrasStore
 import com.lafamilia.app.data.RoomChatRepository
 import com.lafamilia.app.data.RoomGroupRepository
 import com.lafamilia.app.data.auth.AuthRepository
@@ -77,11 +79,19 @@ object AppGraph {
     /** The in-app assistant (Phase 2, agentic support). Uses the same repository as the screens. */
     val chatAgent: ChatAgent by lazy { ChatAgent(chatRepository, FirebaseLlmClient(), groups = groupRepository) }
 
+    /** Chat helpers for summaries, translation, tone rewrite, search, and voice transcription. */
+    val chatAiTools: ChatAiTools by lazy { ChatAiTools(FirebaseLlmClient()) }
+
+    /** Persisted reactions and reply quotes per message. */
+    var messageExtras: MessageExtrasStore = MessageExtrasStore()
+        private set
+
     fun init(context: Context) {
         val app = context.applicationContext
         val firestore = FirebaseFirestore.getInstance()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         appScope = scope
+        messageExtras = MessageExtrasStore(app.getSharedPreferences("lafamilia_extras", Context.MODE_PRIVATE))
 
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
             .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
