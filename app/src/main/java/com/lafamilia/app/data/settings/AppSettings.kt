@@ -31,5 +31,7 @@ data class AppSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val style: AppStyle = AppStyle.BAYT,
     val language: AppLanguage = AppLanguage.SYSTEM,
-    val notificationsEnabled: Boolean = true
+    val notificationsEnabled: Boolean = true,
+    val biometricLockEnabled: Boolean = false,
+    val localEncryptionEnabled: Boolean = true
 )
