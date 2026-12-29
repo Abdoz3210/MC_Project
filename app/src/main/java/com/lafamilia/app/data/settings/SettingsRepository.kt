@@ -32,7 +32,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
                 theme = ThemeMode.fromName(prefs[THEME]),
                 style = AppStyle.fromName(prefs[STYLE]),
                 language = AppLanguage.fromName(prefs[LANGUAGE]),
-                notificationsEnabled = prefs[NOTIFICATIONS] ?: true
+                notificationsEnabled = prefs[NOTIFICATIONS] ?: true,
+                biometricLockEnabled = prefs[BIOMETRIC_LOCK] ?: false,
+                localEncryptionEnabled = prefs[LOCAL_ENCRYPTION] ?: true
             )
         }
 
@@ -52,6 +54,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[NOTIFICATIONS] = enabled }
     }
 
+    suspend fun setBiometricLock(enabled: Boolean) {
+        dataStore.edit { it[BIOMETRIC_LOCK] = enabled }
+    }
+
+    suspend fun setLocalEncryption(enabled: Boolean) {
+        dataStore.edit { it[LOCAL_ENCRYPTION] = enabled }
+    }
+
     /** Delete: forgets every saved choice, so the defaults apply again. */
     suspend fun reset() {
         dataStore.edit { it.clear() }
@@ -62,6 +72,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val STYLE = stringPreferencesKey("style")
         private val LANGUAGE = stringPreferencesKey("language")
         private val NOTIFICATIONS = booleanPreferencesKey("notifications")
+        private val BIOMETRIC_LOCK = booleanPreferencesKey("biometric_lock")
+        private val LOCAL_ENCRYPTION = booleanPreferencesKey("local_encryption")
 
         fun from(context: Context): SettingsRepository =
             SettingsRepository(context.applicationContext.settingsDataStore)

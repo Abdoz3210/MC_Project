@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lafamilia.app.data.settings.SettingsRepository
 import com.lafamilia.app.data.settings.ThemeMode
 import com.lafamilia.app.navigation.AppNavHost
+import com.lafamilia.app.security.BiometricLockGate
 import com.lafamilia.app.ui.theme.LaFamiliaTheme
 import android.Manifest
 import android.content.pm.PackageManager
@@ -69,7 +70,9 @@ fun AppRoot() {
     LocaleWrapper(language = settings.language) {
         LaFamiliaTheme(darkTheme = darkTheme, style = settings.style) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                AppNavHost()
+                BiometricLockGate(enabled = settings.biometricLockEnabled) {
+                    AppNavHost()
+                }
             }
         }
     }

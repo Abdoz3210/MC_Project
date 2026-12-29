@@ -8,7 +8,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lafamilia.app.AppGraph
+import com.lafamilia.app.agent.ChatAiTools
+import com.lafamilia.app.agent.ToneOption
+import com.lafamilia.app.data.local.MessageExtrasStore
+import com.lafamilia.app.data.local.ReplyReference
 import com.lafamilia.app.domain.ChatRepository
+import java.io.File
 import com.lafamilia.app.domain.GroupPermissions
 import com.lafamilia.app.domain.GroupRepository
 import com.lafamilia.app.domain.LiveStatus
@@ -25,11 +30,17 @@ class ChatViewModel(
     private val conversationId: String,
     private val repository: ChatRepository,
     private val liveStatus: LiveStatus = AppGraph.liveStatus,
-    private val groups: GroupRepository = AppGraph.groupRepository
+    private val groups: GroupRepository = AppGraph.groupRepository,
+    private val aiTools: ChatAiTools? = null,
+    private val extrasStore: MessageExtrasStore = AppGraph.messageExtras
 ) : ViewModel() {
+
+    private fun ai(): ChatAiTools = aiTools ?: AppGraph.chatAiTools
 
     private val _uiState = MutableStateFlow(ChatUiState(currentUserId = repository.currentUserId))
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+    private val stopExtrasSync: (() -> Unit)? = extrasStore.observeRemote(conversationId)
 
     init {
         viewModelScope.launch {
@@ -66,6 +77,11 @@ class ChatViewModel(
                 _uiState.update { it.copy(activity = activity) }
             }
         }
+        viewModelScope.launch {
+            extrasStore.all.collect { allExtras ->
+                _uiState.update { it.copy(extras = allExtras) }
+            }
+        }
     }
 
     fun onDraftChange(value: String) {
@@ -85,11 +101,30 @@ class ChatViewModel(
         if (!state.canSend) return
         val body = ChatRules.cleanBody(state.draft) ?: return
         val target = state.editing
-        _uiState.update { it.copy(draft = "", editing = null) }
+        val replyTarget = state.replyingTo
+        val knownIds = state.messages.map { it.id }.toSet()
+        _uiState.update { it.copy(draft = "", editing = null, replyingTo = null) }
         liveStatus.stopTyping(conversationId)
         viewModelScope.launch {
-            if (target == null) repository.sendMessage(conversationId, body)
-            else repository.editMessage(target, body)
+            if (target == null) {
+                repository.sendMessage(conversationId, body)
+                if (replyTarget != null) {
+                    val newest = _uiState.value.messages.lastOrNull { it.id !in knownIds }
+                    if (newest != null) {
+                        val sender = replyTarget.senderName.ifBlank {
+                            if (replyTarget.senderId == state.currentUserId) "You" else state.title.ifBlank { "Member" }
+                        }
+                        val snippet = replyTarget.body.ifBlank { replyTarget.kind.name }.take(80)
+                        extrasStore.setReply(
+                            messageId = newest.id,
+                            replyTo = ReplyReference(replyTarget.id, sender, snippet),
+                            conversationId = conversationId
+                        )
+                    }
+                }
+            } else {
+                repository.editMessage(target, body)
+            }
         }
     }
 
@@ -178,6 +213,7 @@ class ChatViewModel(
 
     /** Leaving the screen with a delete still waiting: finish it so it isn't lost. */
     override fun onCleared() {
+        stopExtrasSync?.invoke()
         _uiState.value.recentlyDeleted?.let { message ->
             // viewModelScope is already cancelled here, so use a short-lived scope of its own.
             CoroutineScope(Dispatchers.IO).launch { repository.deleteMessage(message) }
@@ -186,6 +222,118 @@ class ChatViewModel(
 
     fun retry(message: Message) {
         viewModelScope.launch { repository.retryMessage(message) }
+    }
+
+    // ---- Swipe-to-Reply & Emoji Reactions -------------------------------------------
+
+    fun startReply(message: Message) {
+        _uiState.update { it.copy(replyingTo = message, selected = null) }
+    }
+
+    fun cancelReply() {
+        _uiState.update { it.copy(replyingTo = null) }
+    }
+
+    fun toggleReaction(messageId: String, emoji: String) {
+        val userId = _uiState.value.currentUserId.ifBlank { "me" }
+        extrasStore.toggleReaction(messageId, userId, emoji, conversationId = conversationId)
+        _uiState.update { it.copy(selected = null) }
+    }
+
+    // ---- Family Album ---------------------------------------------------------------
+
+    fun openAlbum() = _uiState.update { it.copy(albumOpen = true) }
+    fun closeAlbum() = _uiState.update { it.copy(albumOpen = false) }
+
+    // ---- chat helpers (summary, translate, rewrite, search, voice) ------------------
+
+    fun catchMeUp() {
+        val state = _uiState.value
+        if (state.catchUpLoading) return
+        _uiState.update { it.copy(catchUpLoading = true) }
+        viewModelScope.launch {
+            val summary = runCatching {
+                ai().catchMeUp(state.messages, state.currentUserId)
+            }.getOrElse { "Could not summarize right now. Check your connection." }
+            _uiState.update { it.copy(catchUpLoading = false, catchUpSummary = summary.ifBlank { null }) }
+        }
+    }
+
+    fun dismissCatchUp() {
+        _uiState.update { it.copy(catchUpSummary = null, catchUpDismissed = true) }
+    }
+
+    fun translateMessage(message: Message) {
+        if (message.body.isBlank()) return
+        _uiState.update { it.copy(selected = null, translatingIds = it.translatingIds + message.id) }
+        viewModelScope.launch {
+            val translated = runCatching { ai().translate(message.body) }
+                .getOrElse { "Translation unavailable offline." }
+            _uiState.update {
+                it.copy(
+                    translatingIds = it.translatingIds - message.id,
+                    translations = if (translated.isNotBlank()) it.translations + (message.id to translated) else it.translations
+                )
+            }
+        }
+    }
+
+    fun dismissTranslation(messageId: String) {
+        _uiState.update { it.copy(translations = it.translations - messageId) }
+    }
+
+    fun rewriteDraft(tone: ToneOption) {
+        val draft = _uiState.value.draft
+        if (draft.isBlank() || _uiState.value.isRewriting) return
+        _uiState.update { it.copy(isRewriting = true) }
+        viewModelScope.launch {
+            val rewritten = runCatching { ai().rewrite(draft, tone) }.getOrDefault(draft)
+            _uiState.update { it.copy(isRewriting = false, draft = rewritten) }
+        }
+    }
+
+    fun toggleSearch() {
+        _uiState.update {
+            if (it.searchOpen) it.copy(searchOpen = false, searchQuery = "", searchResultIds = null, isSearchingAi = false)
+            else it.copy(searchOpen = true)
+        }
+    }
+
+    fun onSearchQueryChange(query: String) {
+        _uiState.update { it.copy(searchQuery = query, searchResultIds = if (query.isBlank()) null else it.searchResultIds) }
+    }
+
+    fun runSmartSearch() {
+        val state = _uiState.value
+        val q = state.searchQuery.trim()
+        if (q.isEmpty() || state.isSearchingAi) return
+        _uiState.update { it.copy(isSearchingAi = true) }
+        viewModelScope.launch {
+            val ids = runCatching { ai().semanticSearch(q, state.messages, state.currentUserId) }
+                .getOrElse {
+                    state.messages.filter { it.body.contains(q, ignoreCase = true) }.map { it.id }.toSet()
+                }
+            _uiState.update { it.copy(isSearchingAi = false, searchResultIds = ids) }
+        }
+    }
+
+    fun transcribeVoice(message: Message) {
+        if (message.kind != MessageKind.VOICE || message.id in _uiState.value.transcribingIds) return
+        _uiState.update { it.copy(transcribingIds = it.transcribingIds + message.id) }
+        viewModelScope.launch {
+            val text = runCatching {
+                val path = loadMedia(message) ?: message.media?.localPath
+                val bytes = path?.let { File(it).takeIf(File::exists)?.readBytes() }
+                if (bytes != null && bytes.isNotEmpty()) ai().transcribeVoice(bytes)
+                else "Audio file not downloaded yet."
+            }.getOrElse { "Could not transcribe right now." }
+            _uiState.update {
+                it.copy(
+                    transcribingIds = it.transcribingIds - message.id,
+                    transcriptions = it.transcriptions + (message.id to text)
+                )
+            }
+        }
     }
 
     companion object {

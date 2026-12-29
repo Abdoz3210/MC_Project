@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AI Enhancements -->
+    <string name="ai_catch_up_banner">لخّصلي اللي فاتني في 3 نقط</string>
+    <string name="ai_catch_up_loading">جاري تلخيص المحادثة…</string>
+    <string name="ai_catch_up_title">✨ ملخص اللي فاتك</string>
+    <string name="ai_translate">ترجم (عربي ↔ إنجليزي)</string>
+    <string name="ai_translating">جاري الترجمة…</string>
+    <string name="ai_translation_label">الترجمة</string>
+    <string name="ai_rewrite">تعديل النبرة</string>
+    <string name="ai_rewrite_warmer">ألطف</string>
+    <string name="ai_rewrite_formal">رسمي</string>
+    <string name="ai_rewrite_shorter">مختصر</string>
+    <string name="ai_smart_search">بحث ذكي</string>
+    <string name="ai_smart_search_hint">ابحث بالمعنى (مثلاً: المطعم اللي ماما بعتته)</string>
+    <string name="ai_smart_search_empty">مفيش رسائل مطابقة</string>
+    <string name="ai_transcribe_voice">✨ تفريغ صوتي</string>
+    <string name="ai_transcribing_voice">جاري تحويل الصوت لنص…</string>
+
+    <!-- Replies, Reactions & Family Album -->
+    <string name="chat_reply">رد</string>
+    <string name="chat_replying_to">رد على %1$s</string>
+    <string name="album_title">ألبوم العيلة</string>
+    <string name="album_empty">مفيش صور اتبعتت في المحادثة دي لسه</string>
+    <string name="album_open">فتح ألبوم العيلة</string>
+
+    <!-- Security & Privacy -->
+    <string name="settings_security">الأمان والخصوصية</string>
+    <string name="settings_biometric_lock">قفل التطبيق بالبصمة</string>
+    <string name="settings_biometric_lock_desc">اطلب البصمة أو الوجه أو رمز القفل عند فتح التطبيق</string>
+    <string name="settings_local_encryption">تشفير محلي AES-256</string>
+    <string name="settings_local_encryption_desc">حماية البيانات المحلية بمفتاح Android Keystore</string>
+    <string name="biometric_title">فتح La Familia</string>
+    <string name="biometric_subtitle">تحقق من هويتك للدخول إلى محادثاتك</string>
+    <string name="biometric_unlock_button">فتح القفل</string>
+</resources>

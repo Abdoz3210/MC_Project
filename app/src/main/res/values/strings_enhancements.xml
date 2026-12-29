@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AI Enhancements -->
+    <string name="ai_catch_up_banner">Catch me up in 3 bullets</string>
+    <string name="ai_catch_up_loading">Summarizing conversation…</string>
+    <string name="ai_catch_up_title">✨ Catch Me Up</string>
+    <string name="ai_translate">Translate (AR ↔ EN)</string>
+    <string name="ai_translating">Translating…</string>
+    <string name="ai_translation_label">Translation</string>
+    <string name="ai_rewrite">Rewrite tone</string>
+    <string name="ai_rewrite_warmer">Warmer</string>
+    <string name="ai_rewrite_formal">Formal</string>
+    <string name="ai_rewrite_shorter">Shorter</string>
+    <string name="ai_smart_search">Smart Search</string>
+    <string name="ai_smart_search_hint">Ask by meaning (e.g. restaurant from mom)</string>
+    <string name="ai_smart_search_empty">No matching messages found</string>
+    <string name="ai_transcribe_voice">✨ Transcribe</string>
+    <string name="ai_transcribing_voice">Transcribing voice note…</string>
+
+    <!-- Replies, Reactions & Family Album -->
+    <string name="chat_reply">Reply</string>
+    <string name="chat_replying_to">Replying to %1$s</string>
+    <string name="album_title">Family Album</string>
+    <string name="album_empty">No photos shared in this chat yet</string>
+    <string name="album_open">Open Family Album</string>
+
+    <!-- Security & Privacy -->
+    <string name="settings_security">Security &amp; privacy</string>
+    <string name="settings_biometric_lock">Biometric app lock</string>
+    <string name="settings_biometric_lock_desc">Require fingerprint, face, or PIN to open La Familia</string>
+    <string name="settings_local_encryption">Local AES-256 encryption</string>
+    <string name="settings_local_encryption_desc">Protect local drafts and private notes with Android Keystore</string>
+    <string name="biometric_title">Unlock La Familia</string>
+    <string name="biometric_subtitle">Verify your identity to access your chats</string>
+    <string name="biometric_unlock_button">Unlock</string>
+</resources>

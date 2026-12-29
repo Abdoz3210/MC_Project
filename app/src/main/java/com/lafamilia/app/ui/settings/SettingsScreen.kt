@@ -142,6 +142,57 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.height(8.dp))
+            SectionTitle(stringResource(R.string.settings_security))
+            BaytCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .toggleable(
+                                value = settings.biometricLockEnabled,
+                                onValueChange = viewModel::setBiometricLock,
+                                role = Role.Switch
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_biometric_lock), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(R.string.settings_biometric_lock_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(checked = settings.biometricLockEnabled, onCheckedChange = null)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .toggleable(
+                                value = settings.localEncryptionEnabled,
+                                onValueChange = viewModel::setLocalEncryption,
+                                role = Role.Switch
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_local_encryption), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(R.string.settings_local_encryption_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(checked = settings.localEncryptionEnabled, onCheckedChange = null)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
             BaytCard { FamilyBoardSection() }
 
             Spacer(Modifier.height(8.dp))

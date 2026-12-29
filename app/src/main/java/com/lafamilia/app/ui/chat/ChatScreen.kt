@@ -56,15 +56,22 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import com.lafamilia.app.agent.ToneOption
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -213,6 +220,12 @@ fun ChatScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = viewModel::toggleSearch) {
+                        Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.ai_smart_search))
+                    }
+                    IconButton(onClick = viewModel::openAlbum) {
+                        Icon(MediaIcons.Gallery, contentDescription = stringResource(R.string.album_open))
+                    }
                     if (state.isGroup) {
                         IconButton(onClick = { onOpenGroupInfo(conversationId) }) {
                             Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.group_open_info))
@@ -233,9 +246,18 @@ fun ChatScreen(
                 Composer(
                     draft = state.draft,
                     isEditing = state.editing != null,
+                    replyingToLabel = state.replyingTo?.let { reply ->
+                        val sender = reply.senderName.ifBlank {
+                            if (reply.senderId == state.currentUserId) stringResource(R.string.group_you) else state.title
+                        }
+                        stringResource(R.string.chat_replying_to, sender) to reply.body.ifBlank { reply.kind.name }
+                    },
+                    isRewriting = state.isRewriting,
                     onDraftChange = viewModel::onDraftChange,
                     onSend = viewModel::submit,
                     onCancelEdit = viewModel::cancelEdit,
+                    onCancelReply = viewModel::cancelReply,
+                    onRewriteTone = viewModel::rewriteDraft,
                     onAttach = { choosingPhoto = true },
                     onCamera = photoPicker::takePhoto,
                     recordingMs = recordingMs,
@@ -245,30 +267,126 @@ fun ChatScreen(
             }
         }
     ) { padding ->
-        if (state.visibleMessages.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(R.string.chat_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // Collapsible AI Semantic Smart Search bar
+            if (state.searchOpen) {
+                Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = state.searchQuery,
+                            onValueChange = viewModel::onSearchQueryChange,
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            placeholder = { Text(stringResource(R.string.ai_smart_search_hint)) },
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        TextButton(onClick = viewModel::runSmartSearch, enabled = !state.isSearchingAi && state.searchQuery.isNotBlank()) {
+                            Text(stringResource(R.string.ai_smart_search))
+                        }
+                        IconButton(onClick = viewModel::toggleSearch) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chat_cancel))
+                        }
+                    }
+                }
+                if (state.isSearchingAi) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
-        } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)
-            ) {
-                items(state.visibleMessages, key = { it.id }) { message ->
-                    val mine = ChatRules.isMine(message, state.currentUserId)
-                    MessageBubble(
-                        message = message,
-                        mine = mine,
-                        onLongClick = { viewModel.select(message) },
-                        onRetry = { if (ChatRules.canRetry(message, state.currentUserId)) viewModel.retry(message) },
-                        loadMedia = viewModel::loadMedia,
-                        onOpenPhoto = { viewing = it }
+
+            // AI Catch Me Up banner / 3-bullet summary card
+            if (state.showCatchUpBanner) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.catchUpLoading) { viewModel.catchMeUp() }
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = if (state.catchUpLoading) stringResource(R.string.ai_catch_up_loading)
+                            else "✨ ${stringResource(R.string.ai_catch_up_banner)}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        IconButton(onClick = viewModel::dismissCatchUp, modifier = Modifier.size(28.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chat_cancel))
+                        }
+                    }
+                }
+            } else if (state.catchUpSummary != null) {
+                Surface(
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.ai_catch_up_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            IconButton(onClick = viewModel::dismissCatchUp, modifier = Modifier.size(28.dp)) {
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chat_cancel))
+                            }
+                        }
+                        Text(
+                            text = state.catchUpSummary.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
+                }
+            }
+
+            if (state.visibleMessages.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = if (state.searchOpen && state.searchResultIds != null) stringResource(R.string.ai_smart_search_empty)
+                        else stringResource(R.string.chat_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)
+                ) {
+                    items(state.visibleMessages, key = { it.id }) { message ->
+                        val mine = ChatRules.isMine(message, state.currentUserId)
+                        val msgExtras = state.extras[message.id]
+                        val reactionCounts = remember(msgExtras?.reactions) {
+                            msgExtras?.reactions.orEmpty().values.groupingBy { it }.eachCount().entries
+                                .sortedByDescending { it.value }.map { it.key to it.value }
+                        }
+                        MessageBubble(
+                            message = message,
+                            mine = mine,
+                            onLongClick = { viewModel.select(message) },
+                            onRetry = { if (ChatRules.canRetry(message, state.currentUserId)) viewModel.retry(message) },
+                            loadMedia = viewModel::loadMedia,
+                            onOpenPhoto = { viewing = it },
+                            onReply = { viewModel.startReply(message) },
+                            replyTo = msgExtras?.replyTo,
+                            reactions = reactionCounts,
+                            onToggleReaction = { emoji -> viewModel.toggleReaction(message.id, emoji) },
+                            translation = state.translations[message.id],
+                            isTranslating = message.id in state.translatingIds,
+                            onDismissTranslation = { viewModel.dismissTranslation(message.id) },
+                            transcription = state.transcriptions[message.id],
+                            isTranscribing = message.id in state.transcribingIds,
+                            onTranscribeVoice = { viewModel.transcribeVoice(message) }
+                        )
+                    }
                 }
             }
         }
@@ -277,6 +395,10 @@ fun ChatScreen(
     state.selected?.let { selected ->
         MessageActionsDialog(
             canModify = ChatRules.canModify(selected, state.currentUserId),
+            canTranslate = selected.body.isNotBlank(),
+            onReact = { emoji -> viewModel.toggleReaction(selected.id, emoji) },
+            onReply = { viewModel.startReply(selected) },
+            onTranslate = { viewModel.translateMessage(selected) },
             onAddToBoard = {
                 viewModel.dismissMenu()
                 if (!IntentHelper.addToFamilyBoard(context, selected.body, conversationId)) {
@@ -286,6 +408,17 @@ fun ChatScreen(
             onEdit = viewModel::startEdit,
             onDelete = viewModel::askDelete,
             onDismiss = viewModel::dismissMenu
+        )
+    }
+    if (state.albumOpen) {
+        FamilyAlbumSheet(
+            messages = state.messages,
+            loadMedia = viewModel::loadMedia,
+            onOpenPhoto = { path ->
+                viewModel.closeAlbum()
+                viewing = path
+            },
+            onDismiss = viewModel::closeAlbum
         )
     }
     if (state.pendingDelete != null) {
@@ -325,18 +458,24 @@ private fun LockedComposer() {
 private fun Composer(
     draft: String,
     isEditing: Boolean,
+    replyingToLabel: Pair<String, String>? = null,
+    isRewriting: Boolean = false,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onCancelEdit: () -> Unit,
+    onCancelReply: () -> Unit = {},
+    onRewriteTone: (ToneOption) -> Unit = {},
     onAttach: () -> Unit = {},
     onCamera: () -> Unit = {},
     recordingMs: Long? = null,
     onRecordStart: () -> Unit = {},
     onRecordEnd: (cancelled: Boolean) -> Unit = {}
 ) {
+    var toneMenuOpen by remember { mutableStateOf(false) }
     Surface(tonalElevation = 3.dp) {
         // Clear of the gesture bar; while the keyboard is up the screen's imePadding already covers it.
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+            if (isRewriting) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (isEditing) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
@@ -349,6 +488,28 @@ private fun Composer(
                         color = MaterialTheme.colorScheme.primary
                     )
                     IconButton(onClick = onCancelEdit) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chat_cancel))
+                    }
+                }
+            } else if (replyingToLabel != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = replyingToLabel.first,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = replyingToLabel.second,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1
+                        )
+                    }
+                    IconButton(onClick = onCancelReply) {
                         Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chat_cancel))
                     }
                 }
@@ -375,8 +536,28 @@ private fun Composer(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
                         shape = RoundedCornerShape(24.dp),
                         colors = pillFieldColors(),
-                        trailingIcon = if (isEditing) null else {
-                            {
+                        trailingIcon = {
+                            if (draft.isNotBlank()) {
+                                Box {
+                                    IconButton(onClick = { toneMenuOpen = true }, enabled = !isRewriting) {
+                                        Icon(Icons.Filled.Star, contentDescription = stringResource(R.string.ai_rewrite))
+                                    }
+                                    DropdownMenu(expanded = toneMenuOpen, onDismissRequest = { toneMenuOpen = false }) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.ai_rewrite_warmer)) },
+                                            onClick = { toneMenuOpen = false; onRewriteTone(ToneOption.WARMER) }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.ai_rewrite_formal)) },
+                                            onClick = { toneMenuOpen = false; onRewriteTone(ToneOption.FORMAL) }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.ai_rewrite_shorter)) },
+                                            onClick = { toneMenuOpen = false; onRewriteTone(ToneOption.SHORTER) }
+                                        )
+                                    }
+                                }
+                            } else if (!isEditing) {
                                 IconButton(onClick = onCamera) {
                                     Icon(MediaIcons.Camera, contentDescription = stringResource(R.string.photo_take))
                                 }

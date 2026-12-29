@@ -37,6 +37,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { repository.setNotifications(enabled) }
     }
 
+    fun setBiometricLock(enabled: Boolean) {
+        viewModelScope.launch { repository.setBiometricLock(enabled) }
+    }
+
+    fun setLocalEncryption(enabled: Boolean) {
+        viewModelScope.launch { repository.setLocalEncryption(enabled) }
+    }
+
     fun reset() {
         viewModelScope.launch { repository.reset() }
     }
