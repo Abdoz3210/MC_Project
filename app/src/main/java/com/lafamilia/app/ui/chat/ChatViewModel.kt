@@ -40,6 +40,8 @@ class ChatViewModel(
     private val _uiState = MutableStateFlow(ChatUiState(currentUserId = repository.currentUserId))
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
 
+    private val stopExtrasSync: (() -> Unit)? = extrasStore.observeRemote(conversationId)
+
     init {
         viewModelScope.launch {
             repository.observeMessages(conversationId).collect { list ->
@@ -113,7 +115,11 @@ class ChatViewModel(
                             if (replyTarget.senderId == state.currentUserId) "You" else state.title.ifBlank { "Member" }
                         }
                         val snippet = replyTarget.body.ifBlank { replyTarget.kind.name }.take(80)
-                        extrasStore.setReply(newest.id, ReplyReference(replyTarget.id, sender, snippet))
+                        extrasStore.setReply(
+                            messageId = newest.id,
+                            replyTo = ReplyReference(replyTarget.id, sender, snippet),
+                            conversationId = conversationId
+                        )
                     }
                 }
             } else {
@@ -207,6 +213,7 @@ class ChatViewModel(
 
     /** Leaving the screen with a delete still waiting: finish it so it isn't lost. */
     override fun onCleared() {
+        stopExtrasSync?.invoke()
         _uiState.value.recentlyDeleted?.let { message ->
             // viewModelScope is already cancelled here, so use a short-lived scope of its own.
             CoroutineScope(Dispatchers.IO).launch { repository.deleteMessage(message) }
@@ -229,7 +236,7 @@ class ChatViewModel(
 
     fun toggleReaction(messageId: String, emoji: String) {
         val userId = _uiState.value.currentUserId.ifBlank { "me" }
-        extrasStore.toggleReaction(messageId, userId, emoji)
+        extrasStore.toggleReaction(messageId, userId, emoji, conversationId = conversationId)
         _uiState.update { it.copy(selected = null) }
     }
 

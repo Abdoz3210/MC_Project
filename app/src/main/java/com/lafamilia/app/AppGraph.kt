@@ -91,7 +91,10 @@ object AppGraph {
         val firestore = FirebaseFirestore.getInstance()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         appScope = scope
-        messageExtras = MessageExtrasStore(app.getSharedPreferences("lafamilia_extras", Context.MODE_PRIVATE))
+        messageExtras = MessageExtrasStore(
+            prefs = app.getSharedPreferences("lafamilia_extras", Context.MODE_PRIVATE),
+            firestore = firestore
+        )
 
         database = Room.databaseBuilder(app, AppDatabase::class.java, "lafamilia.db")
             .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)

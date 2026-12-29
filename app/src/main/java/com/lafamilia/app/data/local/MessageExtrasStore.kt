@@ -1,6 +1,9 @@
 package com.lafamilia.app.data.local
 
 import android.content.SharedPreferences
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,34 +28,94 @@ data class MessageExtras(
 )
 
 /**
- * Lightweight persisted store for message reactions and reply quotes.
- * Kept separate from Firestore/Room schema so existing team sync and tests remain 100% intact.
+ * Offline-first store for message reactions and reply quotes.
+ * Persists locally in SharedPreferences and syncs live via Firestore when attached.
  */
-class MessageExtrasStore(private val prefs: SharedPreferences? = null) {
+class MessageExtrasStore(
+    private val prefs: SharedPreferences? = null,
+    private val firestore: FirebaseFirestore? = null
+) {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val _all = MutableStateFlow<Map<String, MessageExtras>>(loadInitial())
     val all: StateFlow<Map<String, MessageExtras>> = _all.asStateFlow()
 
+    /** Subscribes to live reaction & reply updates for [conversationId]. */
+    fun observeRemote(conversationId: String): (() -> Unit)? {
+        val db = firestore ?: return null
+        val reg: ListenerRegistration = db.collection("conversations")
+            .document(conversationId)
+            .collection("extras")
+            .addSnapshotListener { snapshot, _ ->
+                if (snapshot == null) return@addSnapshotListener
+                val incoming = mutableMapOf<String, MessageExtras>()
+                for (doc in snapshot.documents) {
+                    val rawReactions = (doc.get("reactions") as? Map<*, *>)
+                        ?.mapNotNull { (k, v) ->
+                            val key = k as? String
+                            val value = v as? String
+                            if (key != null && value != null) key to value else null
+                        }?.toMap().orEmpty()
+                    val replyId = doc.getString("replyMessageId")
+                    val reply = if (!replyId.isNullOrBlank()) {
+                        ReplyReference(
+                            messageId = replyId,
+                            senderName = doc.getString("replySenderName").orEmpty(),
+                            snippet = doc.getString("replySnippet").orEmpty()
+                        )
+                    } else null
+                    incoming[doc.id] = MessageExtras(reactions = rawReactions, replyTo = reply)
+                }
+                if (incoming.isNotEmpty()) {
+                    _all.update { current -> current + incoming }
+                    persist()
+                }
+            }
+        return { reg.remove() }
+    }
+
     /** Toggles [emoji] for [userId] on [messageId]. Tapping the same emoji removes it. */
-    fun toggleReaction(messageId: String, userId: String, emoji: String) {
+    fun toggleReaction(messageId: String, userId: String, emoji: String, conversationId: String? = null) {
+        var updatedMap: Map<String, String> = emptyMap()
         _all.update { current ->
             val existing = current[messageId] ?: MessageExtras()
             val updatedReactions = existing.reactions.toMutableMap()
             if (updatedReactions[userId] == emoji) updatedReactions.remove(userId)
             else updatedReactions[userId] = emoji
-            current + (messageId to existing.copy(reactions = updatedReactions))
+            updatedMap = updatedReactions.toMap()
+            current + (messageId to existing.copy(reactions = updatedMap))
         }
         persist()
+        if (!conversationId.isNullOrBlank()) {
+            firestore?.collection("conversations")
+                ?.document(conversationId)
+                ?.collection("extras")
+                ?.document(messageId)
+                ?.set(mapOf("reactions" to updatedMap), SetOptions.merge())
+        }
     }
 
     /** Associates a sent [messageId] with the [replyTo] message it replied to. */
-    fun setReply(messageId: String, replyTo: ReplyReference) {
+    fun setReply(messageId: String, replyTo: ReplyReference, conversationId: String? = null) {
         _all.update { current ->
             val existing = current[messageId] ?: MessageExtras()
             current + (messageId to existing.copy(replyTo = replyTo))
         }
         persist()
+        if (!conversationId.isNullOrBlank()) {
+            firestore?.collection("conversations")
+                ?.document(conversationId)
+                ?.collection("extras")
+                ?.document(messageId)
+                ?.set(
+                    mapOf(
+                        "replyMessageId" to replyTo.messageId,
+                        "replySenderName" to replyTo.senderName,
+                        "replySnippet" to replyTo.snippet
+                    ),
+                    SetOptions.merge()
+                )
+        }
     }
 
     /** Returns grouped reaction counts (emoji -> count) for displaying pills under a bubble. */
